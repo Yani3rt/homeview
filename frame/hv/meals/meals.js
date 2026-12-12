@@ -3,12 +3,12 @@
            /api/meals/recipe?id=, /api/meals/plan, /api/meals/favorites (favorites + usuals from the plan history)
    Writes: POST /api/meals/plan {date, id}  (id null clears the day), POST /api/meals/favorites {id, on}
    Pick a dinner (and ?plan=) opens on Favorites, or Usuals when nothing is hearted yet, then Paprika.
-   Paprika only (config.json meals.provider "paprika", HV.cfg.meals_source): no TheMealDB; All + the top 12 Paprika categories.
+   Paprika only (config.json meals.provider "paprika", HV.cfg.meals_source): no TheMealDB; All + Paprika categories, most-used first.
    Paprika (when config.json has a paprika login): GET /api/meals/paprika?category= ; its recipes' ids start with "p". 
    URL   : ?view=week opens the week; ?plan=YYYY-MM-DD picks a dinner for that day; ?q= starts a search;
            ?open=<recipe id> opens a recipe (handy for screenshots). */
 (function(){
-  var root=document.getElementById('root'),esc=HV.esc,PO=HV.cfg.meals_source==='paprika',TOP=12;
+  var root=document.getElementById('root'),esc=HV.esc,PO=HV.cfg.meals_source==='paprika';
   var CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var PLATE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/></svg>';
   var SEARCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
@@ -33,7 +33,9 @@
          mine:'',favState:'loading',favs:[],usuals:[],pap:false,papCat:'',papInfo:null,papT:null};   // pap: showing Paprika recipes   // mine: 'fav' or 'usual' while one of those chips is showing
 
   root.innerHTML='<div class="ml-banner" id="banner" hidden></div><div class="ml-filters" id="filters">'+
-    '<div class="ml-chips" id="chips"></div><button class="ml-chip" data-random="1">Surprise me</button></div>'+
+    '<div id="rail"><button data-shift="-1" aria-label="Previous categories">'+BACK+'</button>'+
+    '<div class="ml-chips" id="chips"></div><button data-shift="1" aria-label="More categories">'+BACK+'</button></div>'+
+    '<button class="ml-chip" data-random="1">Surprise me</button></div>'+
     '<div class="ml-scroll" id="scroll"><div class="ml-note" id="note"></div><div class="ml-grid" id="grid"></div>'+(PO?'':'<div class="ml-credit">Recipes from TheMealDB (themealdb.com)</div>')+'</div>'+
     '<div class="ml-dt" id="dt"></div><div class="ml-scrim" id="scrim"></div>'+
     '<div class="hv-sheet ml-sheet" id="psheet"><div class="ml-sh"><div style="flex:1;min-width:0"><h2 id="ptitle">Plan dinner</h2></div>'+
@@ -65,8 +67,22 @@
     $('seg').innerHTML='<button data-view="browse" class="'+(S.view==='browse'?'on':'')+'">Browse</button>'+
       '<button data-view="week" class="'+(S.view==='week'?'on':'')+'">Week'+(S.plan?' · '+n+'/7':'')+'</button>';
   }
+  var rail=$('rail'),chips=$('chips'),prev=rail.firstElementChild,next=rail.lastElementChild;
+  function updateArrows(){
+    var start=chips.scrollLeft<=1,end=chips.scrollLeft+chips.clientWidth>=chips.scrollWidth-1;
+    if(prev.disabled!==start)prev.disabled=start;
+    if(next.disabled!==end)next.disabled=end;
+  }
+  function measureChips(){
+    // Compare with the whole rail, not the space left after showing the arrows.
+    rail.classList.toggle('overflow',chips.scrollWidth>rail.clientWidth+1);
+    updateArrows();
+  }
+  chips.onscroll=updateArrows;
+  new ResizeObserver(measureChips).observe(rail);
+  document.fonts.ready.then(measureChips);
+
   function drawChips(){
-    var e=$('chips');
     $('filters').hidden=S.view!=='browse';
     if(S.view!=='browse')return;
     var h=PO?'<button class="ml-chip'+(S.pap&&!S.papCat&&!S.q?' on':'')+'" data-pap="">All'+(S.papInfo&&S.papInfo.count?' <b>'+S.papInfo.count+'</b>':'')+'</button>':
@@ -74,13 +90,15 @@
     h+=
       '<button class="ml-chip fv'+(S.mine==='fav'?' on':'')+'" data-mine="fav">'+HEART+'Favorites'+(S.favs.length?' <b>'+S.favs.length+'</b>':'')+'</button>'+
       (S.usuals.length?'<button class="ml-chip'+(S.mine==='usual'?' on':'')+'" data-mine="usual">Usuals</button>':'');
-    if(PO)(S.papInfo?S.papInfo.categories:S.cats.map(function(c){return c.name;})).slice(0,TOP).forEach(function(c){
-      h+='<button class="ml-chip'+(S.pap&&S.papCat===c?' on':'')+'" data-pap="'+esc(c)+'">'+esc(c)+'</button>';});
-    else if(HV.cfg.paprika)h+='<button class="ml-chip pp'+(S.pap&&!S.papCat?' on':'')+'" data-pap="">Paprika'+(S.papInfo&&S.papInfo.count?' <b>'+S.papInfo.count+'</b>':'')+'</button>';
-    if(PO){}
-    else if(S.pap&&S.papInfo)S.papInfo.categories.slice(0,TOP).forEach(function(c){h+='<button class="ml-chip'+(S.papCat===c?' on':'')+'" data-pap="'+esc(c)+'">'+esc(c)+'</button>';});
-    else S.cats.forEach(function(c){h+='<button class="ml-chip'+(S.cat===c.name?' on':'')+'" data-cat="'+esc(c.name)+'">'+esc(c.name)+'</button>';});
-    e.innerHTML=h;
+    if(!PO&&HV.cfg.paprika)h+='<button class="ml-chip pp'+(S.pap&&!S.papCat?' on':'')+'" data-pap="">Paprika'+(S.papInfo&&S.papInfo.count?' <b>'+S.papInfo.count+'</b>':'')+'</button>';
+    if(PO||(S.pap&&S.papInfo)){
+      var categories=S.papInfo?S.papInfo.categories:S.cats.map(function(c){return c.name;});
+      categories.forEach(function(c){
+        h+='<button class="ml-chip'+(S.pap&&S.papCat===c?' on':'')+'" data-pap="'+esc(c)+'">'+esc(c)+'</button>';
+      });
+    }else S.cats.forEach(function(c){h+='<button class="ml-chip'+(S.cat===c.name?' on':'')+'" data-cat="'+esc(c.name)+'">'+esc(c.name)+'</button>';});
+    chips.innerHTML=h;
+    measureChips();
   }
   function drawBanner(){
     var picking=S.planFor&&S.view==='browse',b=$('banner');
@@ -226,10 +244,15 @@
 
   /* ---------- events ---------- */
   $('seg').onclick=function(e){var b=e.target.closest('[data-view]');if(!b)return;S.view=b.getAttribute('data-view');$('scroll').scrollTop=0;draw();};
-  $('filters').onclick=function(e){var b=e.target.closest('button');if(!b)return;clearTimeout(qt);
+  $('filters').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.dataset.shift){
+      chips.scrollBy({left:Number(b.dataset.shift)*chips.clientWidth*.8,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+      return;
+    }
+    clearTimeout(qt);
     if(b.getAttribute('data-mine')){showMine(b.getAttribute('data-mine'));return;}
     if(b.hasAttribute('data-pap')){S.papCat=b.getAttribute('data-pap');S.cat='';S.q='';$('q').value='';$('qclr').hidden=true;
-      fetchList('/api/meals/paprika'+(S.papCat?'?category='+encodeURIComponent(S.papCat):''));if(!S.papCat)$('chips').scrollLeft=0;return;}
+      fetchList('/api/meals/paprika'+(S.papCat?'?category='+encodeURIComponent(S.papCat):''));if(!S.papCat)chips.scrollLeft=0;return;}
     if(b.getAttribute('data-random')){S.q='';S.cat='';$('q').value='';$('qclr').hidden=true;fetchList('/api/meals/random');return;}
     S.cat=b.getAttribute('data-cat')||'';S.q='';$('q').value='';$('qclr').hidden=true;
     if(S.cat)fetchList('/api/meals/browse?category='+encodeURIComponent(S.cat));else ideas();};

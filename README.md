@@ -139,7 +139,7 @@ With the Home Assistant NWS Alerts integration (see [Smart Home](#smart-home-and
 
 <p><img src="docs/images/meals.jpg" width="49%" alt="Browsing dinner ideas"> <img src="docs/images/dinner.jpg" width="49%" alt="Tonight’s chicken dinner with ingredients, steps and quick timers"></p>
 
-- **Meals** (`/frame/hv/meals/`) opens on "Ideas", a different main-course category each day. Tap a category, search by name, or search a main ingredient ("salmon", "chickpeas"): when a name search finds nothing, the server tries it as an ingredient. "Surprise me" picks a random recipe.
+- **Meals** (`/frame/hv/meals/`) opens on "Ideas", a different main-course category each day. Swipe the category row or tap its arrows when more categories are available. Tap a category, search by name, or search a main ingredient ("salmon", "chickpeas"): when a name search finds nothing, the server tries it as an ingredient. "Surprise me" picks a random recipe.
 - **Favorites and Usuals.** Heart a recipe to add it to Favorites. Usuals are the dinners you plan most often, worked out from the plan history. "Pick a dinner" opens Favorites first, then Usuals if there are no favorites.
 - Tap a recipe to see its ingredients. "Plan for a day" opens a sheet with the next seven days.
 - **Week** shows the next seven days. "Pick a dinner" on an empty day goes back to the recipes in picking mode, so one tap on Plan fills that day. The plan is stored in `data_dir/meal_plan.json`, one recipe per date.
@@ -179,7 +179,7 @@ What this means for HomeView:
 
 If you keep recipes in [Paprika 3](https://www.paprikaapp.com), HomeView can show them in Meals. Put your Paprika account under `paprika` (`email`, `password`, optional `sync_hours`, default 6). The server signs in with the sync API the Paprika apps use and only reads (nothing in your account is changed). It fetches new and changed recipes and their photos and keeps a copy in `data_dir/paprika/`, so Meals still works offline. The password stays in `config.json` on the server.
 
-With Paprika set up, Meals gets a Paprika chip next to TheMealDB's categories. With `"meals": {"provider": "paprika"}` it uses only your Paprika recipes: TheMealDB is never called, and the chips are your most-used Paprika categories.
+With Paprika set up, Meals gets a Paprika chip next to TheMealDB's categories. With `"meals": {"provider": "paprika"}` it uses only your Paprika recipes: TheMealDB is never called, and the category row lists all your populated Paprika categories, most-used first.
 
 ## Shopping list and Apple Reminders
 
