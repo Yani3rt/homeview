@@ -286,6 +286,6 @@
       askStorm=null;
     },function(){});
   }
-  HV.solariumHeader({title:'Weather',onMinute:draw});
+  HV.solariumHeader({title:'Weather',showBrand:false,onMinute:draw});
   loadF();loadT();loadS();setInterval(loadF,30000);setInterval(loadT,600000);setInterval(loadS,300000);
 })();

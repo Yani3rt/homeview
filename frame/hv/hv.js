@@ -209,7 +209,8 @@
   HV.solariumHeader=function(opts){
     var head=document.createElement('header'),clock=document.createElement('time'),timer=document.createElement('a');
     head.className='sol-head';
-    head.innerHTML='<a href="'+HV.SCREENS.launcher+'" aria-label="Back to Solarium"><svg viewBox="0 0 12 22" aria-hidden="true"><path d="M11 1 1 11l10 10"/></svg>Solarium<span>/</span>'+HV.esc(opts.title)+'</a><div></div>';
+    head.innerHTML='<a href="'+HV.SCREENS.launcher+'" aria-label="Back to Solarium"><svg viewBox="0 0 12 22" aria-hidden="true"><path d="M11 1 1 11l10 10"/></svg>'+
+      (opts.showBrand===false?'':'Solarium<span>/</span>')+HV.esc(opts.title)+'</a><div></div>';
     var status=head.querySelector('div');
     timer.href=HV.SCREENS.timer;timer.className='sol-ended';timer.hidden=true;
     status.appendChild(timer);
