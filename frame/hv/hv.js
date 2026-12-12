@@ -108,7 +108,20 @@
       try{localStorage.setItem(k,String(l.toFixed(3)));}catch(e){}cb(l);}catch(e){}};im.src=url;
   }
   HV.setWall=function(w){try{localStorage.setItem('hv-wall',JSON.stringify(w));}catch(e){}paintWall();};
-  if(HV.look==='glass'&&!document.documentElement.hasAttribute('data-solarium')){
+  if(document.documentElement&&document.documentElement.hasAttribute('data-solarium')){
+    // Keep the font comparison in this tab as the user moves between screens.
+    var fontPreview=new URLSearchParams(location.search).get('font');
+    try{
+      if(fontPreview==='main')sessionStorage.setItem('hv-font','main');
+      else if(fontPreview==='solarium')sessionStorage.removeItem('hv-font');
+      else fontPreview=sessionStorage.getItem('hv-font');
+    }catch(e){}
+    if(fontPreview==='main'){
+      var fontSheet=document.createElement('link');
+      fontSheet.rel='stylesheet';fontSheet.href='/frame/hv/main-fonts.css?v=1';
+      document.head.appendChild(fontSheet);
+    }
+  }else if(HV.look==='glass'){
     document.documentElement.classList.add('look-glass');
     // accent text readable over the wallpaper (glass-contrast.css)
     var gl=document.createElement('link');gl.rel='stylesheet';gl.href='/frame/hv/glass-contrast.css?v=1';(document.head||document.documentElement).appendChild(gl);

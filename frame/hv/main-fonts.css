@@ -1,0 +1,6 @@
+/* Opt-in comparison with main. Override only the family in each screen's font shorthand. */
+body.solarium{font-family:var(--sf)}
+body.solarium *{font-family:inherit!important}
+body.solarium :is(.digits,#digits,.wx-degrees,.wx-hour,.reading,#amount,.cl-c b,.round,.hv-stat){
+  font-family:var(--sfr)!important
+}
