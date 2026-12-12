@@ -30,7 +30,8 @@ Screens not yet migrated use the original HomeView kit below.
 - Weather uses `HV.solariumHeader()` without the shortcut dock. Its 25vh footer holds the
   seven-day forecast and conditions. Keep the six-hour pages on native scroll snap, preserve
   the active page on refresh and use home wall hours. Use hourly rain probability even for
-  Now, not the day's maximum. Select a date in place, including from the details list.
+  Now, not the day's maximum. Select a date in place. The temperatures, hourly
+  arc and conditions are readouts, not buttons. Tide details stay in the tide strip.
   Future dates open at 6 AM with their own NOAA curve, sunrise, sunset and peak wind/UV.
   Today returns to the live timeline, rolling tide window and current readings.
 - Timer: the lit arc is the fraction remaining and the sun marks its endpoint. Reuse

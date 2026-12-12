@@ -100,7 +100,7 @@ Without a `backpack` key the built-in list is used. The rules also feed the Tomo
 
 - **Today** (`/frame/hv/today/`): the date, weather and hourly forecast, the next events, tonight's dinner, timers and the shopping count.
 - **Calendar** (`/frame/hv/calendar/`): choose a day on the week strip. Tap the date or the horizon for the full agenda, dinner and calendar filters. Week and Month open the longer views.
-- **Weather** (`/frame/hv/weather/`): swipe the timeline or use the arrows to see up to 24 hours of temperatures and rain chances, six hours at a time. Tap a day to switch the whole forecast to that date. Future days start at 6 AM; swipe back for the overnight hours. Tap Today to return to live conditions and air quality. Tap the current conditions for the full forecast.
+- **Weather** (`/frame/hv/weather/`): swipe the timeline or use the arrows to see up to 24 hours of temperatures and rain chances, six hours at a time. Tap a day to switch the whole forecast to that date. Future days start at 6 AM; swipe back for the overnight hours. Tap Today to return to live conditions and air quality.
 
 ### Weather
 
@@ -126,7 +126,7 @@ Weather and air quality come from [Open-Meteo](https://open-meteo.com/), which n
 
 Both are free and need no key.
 
-- **Tides** come from NOAA CO-OPS. Set `"tides": {"station": "<station id>"}` (find yours at tidesandcurrents.noaa.gov). The dotted line on Weather marks the next high or low tide. Tap it for the 24-hour curve, upcoming tides and water temperature. `king_ft` flags a very high tide at or above that height (feet above MLLW). Predictions are cached 6 hours.
+- **Tides** come from NOAA CO-OPS. Set `"tides": {"station": "<station id>"}` (find yours at tidesandcurrents.noaa.gov). The dotted line on Weather marks the next high or low tide. Tap the curve to switch between the graph and upcoming tides with water temperature when available. `king_ft` flags a very high tide at or above that height (feet above MLLW). Predictions are cached 6 hours.
 - **Hurricane watch** reads active storms from the National Hurricane Center: `"storms": {"basins": ["AL"], "radius_mi": 1500, "near_mi": 400}`. `basins` are `AL` (Atlantic, Gulf and Caribbean), `EP` and `CP`; storms farther than `radius_mi` are left out, and one within `near_mi` (or a hurricane or storm surge alert from Home Assistant) counts as near and is checked every hour. Tap a storm for NHC's 5-day cone and a QR code to open it on a phone.
 
 ### Weather alerts
