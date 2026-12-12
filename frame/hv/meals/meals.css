@@ -8,7 +8,10 @@
 .ml-find input::placeholder{color:var(--ink-2)}
 .ml-clr,#bx{font-size:4vh;min-width:64px;min-height:64px}
 .ml-banner{flex:none;display:flex;align-items:center;font-size:2.9vh}
-.ml-chips{height:max(64px,9vh);flex-shrink:0;display:flex;gap:2.7vw;overflow:auto}
+.ml-filters{display:flex;flex:none;height:max(64px,9vh);gap:1.6vw}
+.ml-chips{display:flex;flex:1;gap:1.6vw;overflow-x:auto;scrollbar-width:none}
+.ml-filters [data-random]{padding-left:1.6vw}
+.ml-filters [data-random]:before{content:"";position:absolute;left:0;height:42%;border-left:1px solid var(--rule)}
 .ml-chips::-webkit-scrollbar,.ml-scroll::-webkit-scrollbar{display:none}
 .ml-chip{display:flex;align-items:center;justify-content:center;min-width:64px;flex-shrink:0;gap:.48vw;
   position:relative;font:350 max(17px,2.5vh) system-ui,sans-serif;white-space:nowrap}

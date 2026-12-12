@@ -32,7 +32,8 @@
          planFor:/^\d{4}-\d{2}-\d{2}$/.test(q('plan'))?q('plan'):'',cur:null,sel:'',busy:false,seq:0,
          mine:'',favState:'loading',favs:[],usuals:[],pap:false,papCat:'',papInfo:null,papT:null};   // pap: showing Paprika recipes   // mine: 'fav' or 'usual' while one of those chips is showing
 
-  root.innerHTML='<div class="ml-banner" id="banner" hidden></div><div class="ml-chips" id="chips"></div>'+
+  root.innerHTML='<div class="ml-banner" id="banner" hidden></div><div class="ml-filters" id="filters">'+
+    '<div class="ml-chips" id="chips"></div><button class="ml-chip" data-random="1">Surprise me</button></div>'+
     '<div class="ml-scroll" id="scroll"><div class="ml-note" id="note"></div><div class="ml-grid" id="grid"></div>'+(PO?'':'<div class="ml-credit">Recipes from TheMealDB (themealdb.com)</div>')+'</div>'+
     '<div class="ml-dt" id="dt"></div><div class="ml-scrim" id="scrim"></div>'+
     '<div class="hv-sheet ml-sheet" id="psheet"><div class="ml-sh"><div style="flex:1;min-width:0"><h2 id="ptitle">Plan dinner</h2></div>'+
@@ -66,8 +67,8 @@
   }
   function drawChips(){
     var e=$('chips');
-    if(S.view!=='browse'){e.innerHTML='';e.style.display='none';return;}
-    e.style.display='';
+    $('filters').hidden=S.view!=='browse';
+    if(S.view!=='browse')return;
     var h=PO?'<button class="ml-chip'+(S.pap&&!S.papCat&&!S.q?' on':'')+'" data-pap="">All'+(S.papInfo&&S.papInfo.count?' <b>'+S.papInfo.count+'</b>':'')+'</button>':
       '<button class="ml-chip'+(!S.cat&&!S.q&&!S.mine&&!S.pap?' on':'')+'" data-cat="">Ideas</button>';
     h+=
@@ -79,7 +80,6 @@
     if(PO){}
     else if(S.pap&&S.papInfo)S.papInfo.categories.slice(0,TOP).forEach(function(c){h+='<button class="ml-chip'+(S.papCat===c?' on':'')+'" data-pap="'+esc(c)+'">'+esc(c)+'</button>';});
     else S.cats.forEach(function(c){h+='<button class="ml-chip'+(S.cat===c.name?' on':'')+'" data-cat="'+esc(c.name)+'">'+esc(c.name)+'</button>';});
-    h+='<button class="ml-chip wk" data-random="1">Surprise me</button>';
     e.innerHTML=h;
   }
   function drawBanner(){
@@ -226,7 +226,7 @@
 
   /* ---------- events ---------- */
   $('seg').onclick=function(e){var b=e.target.closest('[data-view]');if(!b)return;S.view=b.getAttribute('data-view');$('scroll').scrollTop=0;draw();};
-  $('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;clearTimeout(qt);
+  $('filters').onclick=function(e){var b=e.target.closest('button');if(!b)return;clearTimeout(qt);
     if(b.getAttribute('data-mine')){showMine(b.getAttribute('data-mine'));return;}
     if(b.hasAttribute('data-pap')){S.papCat=b.getAttribute('data-pap');S.cat='';S.q='';$('q').value='';$('qclr').hidden=true;
       fetchList('/api/meals/paprika'+(S.papCat?'?category='+encodeURIComponent(S.papCat):''));if(!S.papCat)$('chips').scrollLeft=0;return;}
