@@ -8,14 +8,18 @@ Screens not yet migrated use the original HomeView kit below.
 - Mark the page with `<html data-solarium>` and `<body class="solarium" data-wall="off">`.
   A Glass preference must not change this surface. Use `HV.solariumShell({active:…})`
   for the dock, not `HV.chrome()`. Fill the returned action slot with page-specific content.
-- Upper 75%: a static parchment, peach, terracotta and slate gradient. Lower 25%: warm
-  black, with fine vertical separators and outline icons. Keep the 5.2vw outer margin.
-  Type is light for the time and temperature and regular for smaller labels.
+- Sky (`minmax(0, 1fr)`, ~85%): a static parchment, peach, terracotta and slate gradient.
+  Dock (`--dock-h: max(96px, 15vh)`, ~15%): warm black, with fine vertical separators and
+  outline icons. Keep the 5.2vw outer margin. Type is light for the time and temperature
+  and regular for smaller labels.
 - Home: the clock opens Today, forecast opens Weather, the arc opens Calendar and the sun
-  opens Timer. The right side shows up to three appointments in the next three hours.
+  opens Timer. The timeline is scoped to today’s timed appointments only: the left `-1h`
+  tail shows a recent or in-progress event and the right side shows up to five appointments
+  in the next six hours.
   Cluster closely spaced events into an overflow count without shifting their times.
-  On Home only, place More immediately before Setup. It opens the secondary screens and the confirmed Sleep Mode action.
-- On Home the sun stays at 50vw. Use `Solarium.point()` for both the SVG path and marker positions.
+  On Home only, place More at the end of the dock. It opens Setup, the secondary screens, and the confirmed Sleep Mode action.
+  The Home dock’s left summary slot (beside Shopping) shows Family calendar events — preferring any active all-day event today, otherwise the next future day with Family events (with all-day events taking precedence over timed events on that day, showing the first title plus a `+N` chip when multiple all-day events share the day) — and opens Calendar directly to that day’s sheet.
+- On Home the horizon keeps the symmetric Solarium.point() wave, with the sun at 22vw (today’s timed events only: -1h past/in-progress tail on the left, up to five appointments in the next six hours on the right) and the circular Tonight dinner orb at 92vw.
   The marker layer must have the full dimensions of the orbit, including during transitions.
 - Detail pages pass a title and optional minute-change callback to the shell for the back
   link, clock, finished timers and weather alerts. Don’t add a second clock or status poll.

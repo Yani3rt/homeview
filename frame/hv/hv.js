@@ -189,19 +189,18 @@
       meals:'<path d="M3 2v6a3 3 0 0 0 6 0V2M6 2v20M20 2Q14 4 14 13h6m0-11v20"/>',
       ha:'<path d="M3 10l9-8 9 8v12H3ZM9 22v-9h6v9"/>',
       camera:'<path d="M3 6h4l2-3h6l2 3h4q2 0 2 2v11q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="5"/>',
-      night:'<path d="M10 2a10 10 0 1 0 12 13A9 9 0 0 1 10 2Z"/>',
-      settings:'<path d="M10 2h4l.7 2.7 2.3 1.4 2.8-.7 2 3.4-2.1 2v2.4l2.1 2-2 3.4-2.8-.7-2.3 1.4L14 22h-4l-.7-2.7L7 17.9l-2.8.7-2-3.4 2.1-2v-2.4l-2.1-2 2-3.4 2.8.7 2.3-1.4Z"/><circle cx="12" cy="12" r="3.4"/>'
+      night:'<path d="M10 2a10 10 0 1 0 12 13A9 9 0 0 1 10 2Z"/>'
     };
-    var labels={timer:'Timer',meals:'Meals',ha:'Home',camera:'Camera',night:'Night',settings:'Setup'};
+    var labels={timer:'Timer',meals:'Meals',ha:'Home',camera:'Camera',night:'Night'};
     Object.keys(labels).forEach(function(key){
       var a=document.createElement('a'),unavailable=(key==='ha'&&!CFG.ha)||(key==='camera'&&!CFG.camera);
-      a.href=unavailable?setup+'#household':key==='settings'?setup:HV.SCREENS[key];
+      a.href=unavailable?setup+'#household':HV.SCREENS[key];
       a.setAttribute('aria-label',(unavailable?'Set up ':'')+(key==='ha'?'Smart Home':labels[key]));
       if(key===opts.active)a.setAttribute('aria-current','page');
       a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[key]+'</svg>'+labels[key];
-      if(key==='settings'&&opts.more)nav.appendChild(opts.more);
       nav.appendChild(a);
     });
+    if(opts.more)nav.appendChild(opts.more);
     dock.appendChild(actions);dock.appendChild(nav);document.body.appendChild(dock);
     if(opts.title){
       var head=document.createElement('header'),clock=document.createElement('time'),timer=document.createElement('a');

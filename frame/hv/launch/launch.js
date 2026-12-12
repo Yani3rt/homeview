@@ -1,10 +1,11 @@
-/* Solarium. The sun is fixed at Now; the right-hand side shows the next three hours. */
+/* Solarium. The sun is fixed at Now; the right-hand side shows the next six hours. */
 (function(){
   'use strict';
   var HOUR=3600000, d={}, failed={}, lastMinute=-1, lastAgenda='', timerSpace=Infinity, tickId;
-  // Leave a clear zone for the sun and timer. The next three hours then
-  // occupy 30% of the frame, at a constant ten percent per hour.
-  function future(fraction){return .59+.30*fraction;}
+  // Leave a clear zone around Now (22%) and Tonight (92%). Past (-1h) maps across 5.2%..17%;
+  // the next six hours occupy 30%..84%, leaving room before the Tonight dinner icon.
+  function future(fraction){return .30+.54*fraction;}
+  function past(fraction){return .17+.118*fraction;}
   function $(id){return document.getElementById(id);}
   function text(id,value){
     var node=$(id);
@@ -15,19 +16,24 @@
   function status(name){return failed[name]?'Unavailable':'Loading…';}
 
   HV.solariumShell({active:'launcher',more:$('more')}).appendChild($('summaries').content);
-  $('track').innerHTML=Solarium.horizon();
+  $('track').innerHTML=Solarium.horizon(Solarium.point,22);
+  var nowPoint=Solarium.point(.22),tonightPoint=Solarium.point(.92);
+  $('now').style.left=100*nowPoint.x+'%';
+  $('now').style.top=100*nowPoint.y+'%';
+  $('tonight').style.left=100*tonightPoint.x+'%';
+  $('tonight').style.top=100*tonightPoint.y+'%';
   $('photo').onerror=function(){this.hidden=true;};
   $('photo').onload=function(){this.hidden=false;};
 
   function dinner(){
-    var meal=d.plan&&d.plan.tonight,src=meal&&meal.thumb;
+    var meal=d.plan&&d.plan.tonight,src=meal&&meal.thumb,link=$('tonight');
     if(src&&/themealdb/.test(src))src+='/medium';
     if(!src){$('photo').hidden=true;$('photo').removeAttribute('src');}
     else if($('photo').getAttribute('src')!==src){
       $('photo').hidden=true;$('photo').src=src;
     }
-    text('dinner',meal?meal.name+(meal.total_time?' · '+meal.total_time:''):d.plan?'Plan dinner':status('plan'));
-    $('dinner').closest('a').href=meal?HV.SCREENS.dinner:HV.SCREENS.meals;
+    link.href=meal?HV.SCREENS.dinner:HV.SCREENS.meals;
+    link.setAttribute('aria-label',meal?'Tonight: '+meal.name:'Plan dinner');
   }
   function shopping(){
     var shop=d.shop;
@@ -59,9 +65,9 @@
       if(!celsius&&/C/.test(x.state))n=n*9/5+32;
       var rain=w.nowcast,wet=rain&&rain.state!=='dry'||w.code>=51;
       var cooler=!wet&&w.temp_f>=(celsius?15.6:60)&&w.temp_f<=n-(celsius?1.67:3);
-      return 'Indoor '+Math.round(n)+'°'+(cooler?' · Cooler outside':'');
+      return {text:'Indoor '+Math.round(n)+'°',cooler:cooler};
     }
-    return '';
+    return null;
   }
   function weather(){
     var w=d.frame&&d.frame.weather,ready=w&&w.temp_f!=null;
@@ -71,32 +77,103 @@
     if(ready&&w.lo_f!=null)range.push('L '+Math.round(Math.min(w.temp_f,w.lo_f))+'°');
     text('conditions',ready?[condition(w.code),range.join('  ')].filter(Boolean).join(' · '):
       failed.frame||d.frame?'Forecast unavailable':'Weather');
-    text('indoor',ready?indoor(w):'');
+    var ind=ready?indoor(w):null;
     var stale=d.frame&&(d.frame.stale||(d.frame.warnings||[]).length);
-    if(ready&&stale)text('indoor','Last known forecast');
+    var showCooler=!!(ready&&!stale&&ind&&ind.cooler);
+    var indoorText=ready&&stale?'Last known forecast':ind&&!showCooler?ind.text:'';
+    text('indoor',indoorText);
+    $('indoor').hidden=!indoorText;
+    $('cooler').hidden=!showCooler;
     var n=!stale&&w&&w.nowcast,caption='';
     if(n&&n.state==='start')caption=n.mins>0?'Rain in '+n.mins+'m':'Rain starting now';
     if(n&&n.state==='stop')caption='Rain easing in '+n.mins+'m';
     if(n&&n.state==='rain')caption='Raining now';
     $('rain').hidden=!caption;
     if(caption){
-      var p=Solarium.point(future(Math.min(120,Math.max(0,n.mins||0))/180));
+      var p=Solarium.point(future(Math.min(120,Math.max(0,n.mins||0))/360));
       $('rain').style.left=100*p.x+'%';$('rain').style.top=100*p.y+'%';
       $('rain').querySelector('span').textContent=caption;
     }
   }
 
+  function isFamily(cal){return cal==='family'||HV.calName(cal).toLowerCase()==='family';}
+
+  function upcoming(now){
+    var link=$('upcoming-link'),more=$('next-more');
+    if(!d.frame){
+      if(link.getAttribute('href')!==HV.SCREENS.calendar)link.href=HV.SCREENS.calendar;
+      text('next-day','Up next');
+      text('next-events',status('frame'));
+      more.hidden=true;
+      return;
+    }
+    var todayKey=key(HV.local(new Date(now)));
+    var family=(d.frame.calendar_events||[]).filter(function(e){return isFamily(e.cal);});
+    var next=Solarium.nextDay(todayKey,family,function(v){
+      return key(HV.local(v instanceof Date?v:new Date(v)));
+    },{includeTodayAllDay:true});
+    var href=next?HV.SCREENS.calendar+'?open='+next.offset:HV.SCREENS.calendar;
+    if(link.getAttribute('href')!==href)link.href=href;
+    if(next){
+      var allDay=next.items.filter(function(e){return !!e.all_day;});
+      var label=next.offset===0?'Today':next.offset===1?'Tomorrow':HV.DAYS[next.dow].slice(0,3)+' '+HV.MONTHS[next.mo-1].slice(0,3)+' '+next.d;
+      if(allDay.length){
+        var extra=allDay.length-1;
+        text('next-day',label);
+        text('next-events',allDay[0].title);
+        more.hidden=!extra;
+        if(extra)text('next-more','+'+extra);
+      }else{
+        text('next-day',label+(next.items.length>1?' · '+next.items.length:''));
+        text('next-events',next.items.slice(0,3).map(function(e){
+          return at(new Date(e.start).getTime())+' '+e.title;
+        }).join(' · '));
+        more.hidden=true;
+      }
+      return;
+    }
+    var missing=(d.frame.calendars||[]).some(function(cal){
+      return (isFamily(cal.key)||(cal.name&&cal.name.toLowerCase()==='family'))&&cal.status!=='ok';
+    });
+    text('next-day','Up next');
+    text('next-events',missing?'Family calendar unavailable':'Nothing planned');
+    more.hidden=true;
+  }
+
+  function isTodayTimed(e,now,todayKey){
+    if(HV.isHoliday(e.cal)||e.all_day||!e.start)return false;
+    var s=new Date(e.start),ms=s.getTime();
+    if(!isFinite(ms))return false;
+    if(key(HV.local(s))===todayKey)return true;
+    if(ms<=now&&e.end){
+      var en=new Date(e.end).getTime();
+      if(isFinite(en)&&en>now)return true;
+    }
+    return false;
+  }
+
   function agenda(now){
     var all=d.frame&&d.frame.calendar_events||[];
-    var events=all.filter(function(e){return !HV.isHoliday(e.cal);});
-    var span=Solarium.timeline(now,now+3*HOUR,events);
+    var todayKey=key(HV.local(new Date(now)));
+    var events=all.filter(function(e){return isTodayTimed(e,now,todayKey);});
+    var span=Solarium.timeline(now,now+6*HOUR,events,{max:5,gap:0.19,pastMs:HOUR});
     // Reserve extra space for timer labels near an imminent event.
     timerSpace=span.markers.length?span.markers[0].fraction:Infinity;
     placeTimer();
     var html='',esc=HV.esc;
+    (span.past||[]).forEach(function(mark){
+      var x=past(mark.fraction),p=Solarium.point(x);
+      var dot=Math.max(0,Math.min(100,(x-.052)/.13*100));
+      var e=mark.event,start=new Date(e.start),end=e.end?new Date(e.end):null;
+      var when=mark.ongoing
+        ?'Now'+(end&&!isNaN(end.getTime())?' · until '+HV.hm(end)+(HV.ampm(end)!==HV.ampm()?' '+HV.ampm(end):''):'')
+        :HV.hm(start)+(HV.ampm(start)!==HV.ampm()?' '+HV.ampm(start):'');
+      html+='<a href="'+HV.SCREENS.calendar+'" class="event past'+(mark.ongoing?' ongoing':'')+
+        '" style="top:'+100*p.y+'%;--dot:'+dot.toFixed(2)+'%"><b>'+when+'</b><span>'+esc(e.title)+'</span></a>';
+    });
     span.markers.forEach(function(mark,i){
       var x=future(mark.fraction),p=Solarium.point(x),following=span.markers[i+1];
-      var width=Math.min(.22,(following?future(following.fraction):.99)-x);
+      var width=Math.min(.20,(following?future(following.fraction):.88)-x);
       var e=mark.event,start=new Date(e.start),mins=Math.ceil((start.getTime()-now)/60000);
       var pack=HV.packHit(e.title);
       if(pack&&e.title.toLowerCase().indexOf(pack.item.toLowerCase())!==-1)pack=null;
@@ -113,17 +190,15 @@
     if(!span.markers.length){
       var next=span.next,start=next&&new Date(next.start);
       var missing=d.frame&&(d.frame.calendars||[]).some(function(cal){return cal.status!=='ok';});
-      var heading='Calendar',title=status('frame');
       if(next){
-        heading=HV.dayWord(start,true)+' · '+at(start);
-        title=next.title;
-      }else if(d.frame){
-        title=missing?'Some calendars unavailable':'No upcoming events';
+        html+='<a class="later" href="'+HV.SCREENS.calendar+'"><b>'+esc(HV.dayWord(start,true)+' · '+at(start))+'</b><span>'+esc(next.title)+'</span></a>';
+      }else if(!d.frame||missing){
+        html+='<a class="later" href="'+HV.SCREENS.calendar+'"><b>Calendar</b><span>'+esc(d.frame?'Some calendars unavailable':status('frame'))+'</span></a>';
       }
-      html='<a class="later" href="'+HV.SCREENS.calendar+'"><b>'+esc(heading)+'</b><span>'+esc(title)+'</span></a>';
     }
     if(span.overflow.length)html+='<a class="more" href="'+HV.SCREENS.calendar+'">+'+span.overflow.length+' more</a>';
     if(html!==lastAgenda){$('events').innerHTML=html;lastAgenda=html;}
+    upcoming(now);
   }
   function clock(date){
     var t=HV.local(date);
@@ -132,7 +207,7 @@
   }
   function placeTimer(){
     var timers=HV.state.timers||[];
-    $('now').classList.toggle('left',timerSpace<.09||timers.length>1||
+    $('now').classList.toggle('left',timerSpace<.12||timers.length>1||
       (timers.length===1&&((timers[0].label||'').length>5||timers[0].total>=3600)));
   }
   function tick(){

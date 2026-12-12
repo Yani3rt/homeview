@@ -78,7 +78,7 @@
 @keyframes underline{from{transform:scaleX(.25)}}
 .cl-arc{inset:34vh 0 0;width:100%;color:var(--paper);font:315 2.58vh/1.18 system-ui,sans-serif}
 .solarium .cl-arc:active{transform:none}
-.cl-arc .sol-track{top:16.4vh;height:16.5vh;text-align:left}
+.cl-arc .sol-track{top:auto;bottom:8.5vh;height:16.5vh;text-align:left}
 .cl-now{position:absolute;left:8.5%}
 .cl-now time{position:absolute;bottom:5.3vh;left:-6vw;width:12vw;text-align:center}
 .cl-marker{position:absolute;bottom:5.9vh;left:-.9vh;white-space:nowrap;animation:sol-rise .46s var(--ease) backwards}
@@ -92,7 +92,7 @@
 .cl-list time{flex:0 0 14vw;text-align:left}
 .cl-list i{width:1.35vh;height:1.35vh;border-radius:50%}
 .cl-list span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl-status{position:fixed;bottom:11vh;right:38vw;color:var(--amber);font-size:2.45vh}
+.cl-status{position:fixed;bottom:calc(var(--dock-h) / 2);right:38vw;transform:translateY(50%);color:var(--amber);font-size:2.45vh}
 .sol-actions button{min-width:64px;min-height:64px;width:7.1vw;display:flex;align-items:center;flex-direction:column;
   justify-content:center;gap:1.35vh;font-size:max(16px,2.1vh);font-weight:350}
 .sol-actions{margin-left:-1.85vw}

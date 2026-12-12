@@ -35,6 +35,83 @@ class HorizonTest(unittest.TestCase):
         self.assertEqual(run('S.timeline(0,60,[])'), {'markers': [], 'overflow': [], 'next': None})
         self.assertEqual(run('S.timeline(0,60,[{start:61}]).next.start'), 61)
 
+    def test_timeline_excludes_all_day_from_markers_and_next(self):
+        now = '2026-05-14T22:00-04:00'
+        end = '2026-05-15T04:00-04:00'
+        events = [
+            {'start': '2026-05-14T00:00-04:00', 'end': '2026-05-15T00:00-04:00',
+             'title': 'Active all day', 'all_day': True},
+            {'start': '2026-05-15T00:00-04:00', 'end': '2026-05-16T00:00-04:00',
+             'title': 'School closed', 'all_day': True},
+            {'start': '2026-05-15T09:00-04:00', 'title': 'Dentist'},
+        ]
+        result = run(f'S.timeline(Date.parse("{now}"),Date.parse("{end}"),{json.dumps(events)})')
+        self.assertEqual(result['markers'], [])
+        self.assertEqual(result['overflow'], [])
+        self.assertEqual(result['next']['title'], 'Dentist')
+
+        only_all_day = [e for e in events if e.get('all_day')]
+        empty = run(f'S.timeline(Date.parse("{now}"),Date.parse("{end}"),{json.dumps(only_all_day)})')
+        self.assertEqual(empty, {'markers': [], 'overflow': [], 'next': None})
+
+    def test_timeline_six_hour_options_place_five_and_cluster_close_events(self):
+        events = [
+            {'start': 20, 'title': 'A'},
+            {'start': 50, 'title': 'Too close'},     # gap = 30/360 = 0.083 < 0.18 -> overflow
+            {'start': 90, 'title': 'B'},             # gap = 70/360 = 0.194 >= 0.18
+            {'start': 160, 'title': 'C'},            # gap = 70/360 = 0.194 >= 0.18
+            {'start': 230, 'title': 'D'},            # gap = 70/360 = 0.194 >= 0.18
+            {'start': 300, 'title': 'E'},            # gap = 70/360 = 0.194 >= 0.18 (5th marker)
+            {'start': 360, 'title': 'Sixth'},        # exceeds max=5 -> overflow
+            {'start': 420, 'title': 'Later'},
+        ]
+        result = run(f'S.timeline(0,360,{json.dumps(events)},{{max:5,gap:0.18}})')
+        self.assertEqual([m['event']['title'] for m in result['markers']], ['A', 'B', 'C', 'D', 'E'])
+        self.assertEqual([e['title'] for e in result['overflow']], ['Too close', 'Sixth'])
+        self.assertEqual(result['next']['title'], 'Later')
+
+    def test_timeline_past_window_tracks_recent_and_ongoing_timed_events(self):
+        opts = '{max:5,gap:0.19,pastMs:60}'
+        recent_only = [
+            {'start': -90, 'end': -65, 'title': 'Too old'},
+            {'start': -30, 'end': -10, 'title': 'Recent finished'},
+            {'start': -10, 'end': 30, 'title': 'Holiday', 'all_day': True},
+        ]
+        res = run(f'S.timeline(0,360,{json.dumps(recent_only)},{opts})')
+        self.assertEqual(len(res['past']), 1)
+        self.assertEqual(res['past'][0]['event']['title'], 'Recent finished')
+        self.assertEqual(res['past'][0]['fraction'], -0.5)
+        self.assertFalse(res['past'][0]['ongoing'])
+
+        too_old_and_all_day = [
+            {'start': -90, 'end': -65, 'title': 'Too old'},
+            {'start': -20, 'end': 40, 'title': 'All day', 'all_day': True},
+        ]
+        res_empty = run(f'S.timeline(0,360,{json.dumps(too_old_and_all_day)},{opts})')
+        self.assertEqual(res_empty['past'], [])
+
+        with_ongoing = [
+            {'start': -15, 'end': -5, 'title': 'More recent finished'},
+            {'start': -120, 'end': 30, 'title': 'Long ongoing'},
+            {'start': -5, 'end': 60, 'title': 'All day ongoing', 'all_day': True},
+        ]
+        res_ongoing = run(f'S.timeline(0,360,{json.dumps(with_ongoing)},{opts})')
+        self.assertEqual(len(res_ongoing['past']), 1)
+        self.assertEqual(res_ongoing['past'][0]['event']['title'], 'Long ongoing')
+        self.assertEqual(res_ongoing['past'][0]['fraction'], -1)
+        self.assertTrue(res_ongoing['past'][0]['ongoing'])
+
+    def test_horizon_uses_symmetric_wave_with_configurable_glow(self):
+        self.assertIsNone(run('S.homePoint === undefined ? null : S.homePoint'))
+        svg = run('S.horizon(S.point, 22)')
+        default_svg = run('S.horizon()')
+        # Same symmetric path geometry as the default Solarium.point wave.
+        self.assertEqual(svg.split('<path ')[1:], default_svg.split('<path ')[1:])
+        for stop in ('offset="1%"', 'offset="22%"', 'offset="36%"', 'offset="46%"'):
+            self.assertIn(stop, svg)
+        for stop in ('offset="29%"', 'offset="50%"', 'offset="64%"', 'offset="74%"'):
+            self.assertIn(stop, default_svg)
+
     def test_absolute_instants_across_midnight_and_fall_back(self):
         for start, middle, end in [('2026-05-14T23:30-04:00', '2026-05-15T00:00-04:00', '2026-05-15T00:30-04:00'),
                                    ('2026-11-01T01:00-04:00', '2026-11-01T01:00-05:00', '2026-11-01T02:00-05:00')]:
@@ -58,6 +135,73 @@ class HorizonTest(unittest.TestCase):
         self.assertTrue(run('S.agenda([{start:25},{start:25}],20).dense'))
         self.assertFalse(run('S.agenda([{start:21},{start:30}],20).dense'))
         self.assertEqual(run('S.agenda([{start:10,all_day:true}],20).items'), [{'start':10,'all_day':True}])
+
+    def test_next_day_skips_today_and_orders_all_day_before_timed(self):
+        events = [
+            {'start': '2026-12-11T10:00:00-05:00', 'end': '2026-12-11T11:00:00-05:00', 'title': 'Yesterday'},
+            {'start': '2026-12-12T00:00:00-05:00', 'end': '2026-12-13T00:00:00-05:00', 'title': 'Today all day', 'all_day': True},
+            {'start': '2026-12-12T18:00:00-05:00', 'end': '2026-12-12T19:00:00-05:00', 'title': 'Today dinner'},
+            {'start': '2026-12-14T15:30:00-05:00', 'end': '2026-12-14T16:30:00-05:00', 'title': 'Soccer'},
+            {'start': '2026-12-14T09:00:00-05:00', 'end': '2026-12-14T10:00:00-05:00', 'title': 'Dentist'},
+            {'start': '2026-12-14T00:00:00-05:00', 'end': '2026-12-15T00:00:00-05:00', 'title': 'School closed', 'all_day': True},
+            {'start': '2026-12-16T08:00:00-05:00', 'title': 'Later week'},
+        ]
+        result = run(f'S.nextDay("2026-12-12",{json.dumps(events)})')
+        self.assertEqual(result['offset'], 2)
+        self.assertEqual((result['y'], result['mo'], result['d'], result['dow']), (2026, 12, 14, 1))
+        self.assertEqual([e['title'] for e in result['items']], ['School closed', 'Dentist', 'Soccer'])
+
+    def test_next_day_includes_multiday_all_day_continuing_tomorrow(self):
+        events = [
+            {'start': '2026-12-10T00:00:00-05:00', 'end': '2026-12-14T00:00:00-05:00',
+             'title': 'Family trip', 'all_day': True},
+            {'start': '2026-12-15T10:00:00-05:00', 'title': 'Later'},
+        ]
+        result = run(f'S.nextDay("2026-12-12",{json.dumps(events)})')
+        self.assertEqual(result['offset'], 1)
+        self.assertEqual((result['y'], result['mo'], result['d'], result['dow']), (2026, 12, 13, 0))
+        self.assertEqual([e['title'] for e in result['items']], ['Family trip'])
+
+    def test_next_day_timed_event_ending_at_midnight_does_not_spill_into_tomorrow(self):
+        # Default UTC toKey
+        utc_events = [
+            {'start': '2026-12-12T22:00:00Z', 'end': '2026-12-13T00:00:00Z', 'title': 'Late movie'},
+        ]
+        self.assertIsNone(run(f'S.nextDay("2026-12-12",{json.dumps(utc_events)})'))
+
+        # Timezone-aware dayOf mapper (UTC-5): midnight local is 05:00Z next day
+        local_events = [
+            {'start': '2026-12-12T22:00:00-05:00', 'end': '2026-12-13T00:00:00-05:00', 'title': 'Late movie'},
+            {'start': '2026-12-15T10:00:00-05:00', 'end': '2026-12-15T11:00:00-05:00', 'title': 'Dentist'},
+        ]
+        day_of = 'function(v){var d=v instanceof Date?v:new Date(v);return new Date(d.getTime()-5*36e5).toISOString().slice(0,10);}'
+        result = run(f'S.nextDay("2026-12-12",{json.dumps(local_events)},{day_of})')
+        self.assertEqual(result['offset'], 3)
+        self.assertEqual([e['title'] for e in result['items']], ['Dentist'])
+
+    def test_next_day_returns_null_when_no_future_events_and_handles_dst(self):
+        self.assertIsNone(run('S.nextDay("2026-12-12",[])'))
+        self.assertIsNone(run('S.nextDay("2026-12-12",[{start:"2026-12-12T09:00:00Z"},{start:"invalid"}])'))
+        # Fall-back 25h DST day (2026-11-01 -> 2026-11-02) stays offset 1
+        dst_events = [{'start': '2026-11-02T09:00:00-05:00', 'title': 'Post-DST'}]
+        dst = run(f'S.nextDay("2026-11-01",{json.dumps(dst_events)})')
+        self.assertEqual(dst['offset'], 1)
+        self.assertEqual((dst['y'], dst['mo'], dst['d'], dst['dow']), (2026, 11, 2, 1))
+
+    def test_next_day_include_today_all_day_prioritizes_active_all_day_only(self):
+        events = [
+            {'start': '2026-12-12T10:00:00Z', 'title': 'Timed today'},
+            {'start': '2026-12-12T00:00:00Z', 'end': '2026-12-13T00:00:00Z', 'all_day': True, 'title': 'Spirit Week'},
+            {'start': '2026-12-14T10:00:00Z', 'title': 'Monday timed'},
+        ]
+        today = run(f'S.nextDay("2026-12-12",{json.dumps(events)},null,{{includeTodayAllDay:true}})')
+        self.assertEqual(today['offset'], 0)
+        self.assertEqual([e['title'] for e in today['items']], ['Spirit Week'])
+        # Without an all-day event today, timed-today is still skipped in favor of Monday
+        only_timed_today = [events[0], events[2]]
+        future = run(f'S.nextDay("2026-12-12",{json.dumps(only_timed_today)},null,{{includeTodayAllDay:true}})')
+        self.assertEqual(future['offset'], 2)
+        self.assertEqual([e['title'] for e in future['items']], ['Monday timed'])
 
 
 @unittest.skipUnless(shutil.which('node'), 'requires Node')

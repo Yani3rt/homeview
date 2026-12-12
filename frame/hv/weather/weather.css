@@ -140,7 +140,7 @@
 .wx-place small{font-size:3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx-arc{position:absolute;inset:36vh 0 0;width:100%;color:var(--paper)}
 .solarium .wx-current:active,.solarium .wx-arc:active{transform:none}
-.wx-arc .sol-track{top:14.25vh;height:10.5vh}
+.wx-arc .sol-track{top:auto;bottom:14.25vh;height:10.5vh}
 .wx-arc .sol-track>svg{stroke:rgba(255,232,203,.7)}
 .wx-arc .sol-track>svg path:first-of-type{stroke:#ffdbab;stroke-width:2}
 .wx-arc .sol-dot{width:1.38vh;height:1.38vh;margin:-.69vh}

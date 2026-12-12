@@ -7,7 +7,8 @@
 
   // Keep the markers proportional to elapsed time. Never spread simultaneous
   // appointments out over fictitious times just to make their labels fit.
-  function timeline(nowMs,endMs,events){
+  function timeline(nowMs,endMs,events,opts){
+    var max=(opts&&opts.max)||3,gap=(opts&&opts.gap)||0.3;
     var result={markers:[],overflow:[],next:null};
     var timed=events.filter(function(e){return !e.all_day;}).map(function(e){
       return {event:e,ms:new Date(e.start).getTime()};
@@ -16,11 +17,28 @@
       var x=timed[i];
       if(x.ms>endMs){result.next=x.event;break;}
       var f=(x.ms-nowMs)/(endMs-nowMs),markers=result.markers;
-      if(markers.length===3 || (markers.length && f-markers[markers.length-1].fraction<0.3)){
+      if(markers.length===max || (markers.length && f-markers[markers.length-1].fraction<gap)){
         result.overflow.push(x.event);
       }else{
         markers.push({fraction:f,event:x.event});
       }
+    }
+    if(opts&&opts.pastMs>0){
+      var pastMs=opts.pastMs,best=null;
+      for(var j=0;j<events.length;j++){
+        var e=events[j];
+        if(e.all_day)continue;
+        var s=new Date(e.start).getTime();
+        if(!isFinite(s)||s>nowMs)continue;
+        var en=e.end!=null?new Date(e.end).getTime():NaN;
+        var ongoing=isFinite(en)&&en>nowMs;
+        if(!ongoing&&s<=nowMs-pastMs)continue;
+        var cand={fraction:Math.max(-1,(s-nowMs)/pastMs),event:e,ongoing:ongoing,s:s};
+        if(!best||(cand.ongoing&&!best.ongoing)||(cand.ongoing===best.ongoing&&cand.s>best.s)){
+          best=cand;
+        }
+      }
+      result.past=best?[{fraction:best.fraction,event:best.event,ongoing:best.ongoing}]:[];
     }
     return result;
   }
@@ -72,8 +90,10 @@
   }
 
   // One static SVG: a continuous path and two sets of ticks, not a node per tick.
-  function horizon(shape){
+  function horizon(shape,glow){
     shape=shape||point;
+    var g=glow==null?50:Math.max(0,Math.min(100,glow));
+    var s0=Math.max(0,g-21),s2=Math.min(100,g+14),s3=Math.min(100,g+24);
     var line='',major='',minor='';
     for(var i=0;i<=200;i++){
       var p=shape(i/200),x=i*5,y=10+100*p.y;
@@ -84,11 +104,69 @@
       if(i%25)minor+=tick;else major+=tick;
     }
     return '<svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">'+
-      '<defs><linearGradient id="light"><stop offset="29%" stop-color="#ffdfbf" stop-opacity=".38"/>'+
-      '<stop offset="50%" stop-color="#ffda9e"/><stop offset="62%" stop-color="#ffce90"/>'+
-      '<stop offset="68%" stop-color="#ffe7d2" stop-opacity=".38"/></linearGradient></defs>'+
+      '<defs><linearGradient id="light"><stop offset="'+s0+'%" stop-color="#ffdfbf" stop-opacity=".38"/>'+
+      '<stop offset="'+g+'%" stop-color="#ffda9e"/><stop offset="'+s2+'%" stop-color="#ffce90"/>'+
+      '<stop offset="'+s3+'%" stop-color="#ffe7d2" stop-opacity=".38"/></linearGradient></defs>'+
       '<path d="'+line+'" stroke="url(#light)" stroke-width="1.6"/><path d="'+major+'" stroke-width="1.3"/>'+
       '<path d="'+minor+'" stroke-width="1"/></svg>';
   }
-  window.Solarium={nextSunrise:nextSunrise,point:point,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,agenda:agenda};
+  function dayNum(k){
+    if(typeof k!=='string')return NaN;
+    var p=k.split('-');
+    if(p.length<3)return NaN;
+    return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5);
+  }
+
+  // Next calendar day with at least one event (including all-day and multi-day
+  // events). With opts.includeTodayAllDay, active all-day events today win at offset 0.
+  function nextDay(todayKey,events,dayOf,opts){
+    var today=dayNum(todayKey);
+    if(!isFinite(today)||!events||!events.length)return null;
+    var toKey=dayOf||function(v){
+      return typeof v==='string'?v.slice(0,10):new Date(v).toISOString().slice(0,10);
+    };
+    var parsed=[],min=Infinity;
+    for(var i=0;i<events.length;i++){
+      var e=events[i];
+      if(!e||!e.start)continue;
+      var ms=new Date(e.start).getTime();
+      if(!isFinite(ms))continue;
+      var a=dayNum(toKey(e.start));
+      if(!isFinite(a))continue;
+      var b=a;
+      if(e.all_day&&e.end){
+        var eb=dayNum(toKey(e.end))-1;
+        if(isFinite(eb))b=eb;
+      }else if(e.end){
+        var endMs=new Date(e.end).getTime();
+        if(isFinite(endMs)){
+          var tb=dayNum(toKey(dayOf?new Date(endMs-1000):endMs-1000));
+          if(isFinite(tb))b=tb;
+        }
+      }
+      if(b<a)b=a;
+      var allowToday=!!(opts&&opts.includeTodayAllDay&&e.all_day);
+      if(allowToday?b<today:b<=today)continue;
+      var first=allowToday?(a>today?a:today):(a>today?a:today+1);
+      if(first<min)min=first;
+      parsed.push({event:e,a:a,b:b,ms:ms});
+    }
+    if(!isFinite(min))return null;
+    var items=parsed.filter(function(x){
+      return x.a<=min&&x.b>=min&&(min>today||x.event.all_day);
+    }).sort(function(x,y){
+      return (y.event.all_day?1:0)-(x.event.all_day?1:0)||(x.ms-y.ms);
+    }).map(function(x){return x.event;});
+    var dt=new Date(min*864e5);
+    return {
+      offset:min-today,
+      y:dt.getUTCFullYear(),
+      mo:dt.getUTCMonth()+1,
+      d:dt.getUTCDate(),
+      dow:dt.getUTCDay(),
+      items:items
+    };
+  }
+
+  window.Solarium={nextSunrise:nextSunrise,point:point,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,agenda:agenda,nextDay:nextDay};
 })();

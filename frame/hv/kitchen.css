@@ -8,7 +8,7 @@ button:disabled{opacity:.42;cursor:default}
 .sol-actions svg,.k-action svg{width:3.9vh;height:3.9vh}
 .sol-actions .primary,.k-action.primary{background:var(--peach);color:var(--ink);
   padding:0 2.5vw;height:max(64px,7.6vh);border-radius:20vh;font-weight:400}
-.k-state{display:flex;align-items:center;justify-content:center;height:75vh;font:300 4.8vh system-ui,sans-serif}
+.k-state{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;height:100%;font:300 4.8vh system-ui,sans-serif}
 #sheet{width:70vw;max-height:82vh;border:0;border-radius:3vh;background:var(--paper);
   color:var(--ink);padding:0 3vw 3vh;overflow:auto}
 #sheet[open]{animation:sol-rise .26s var(--ease)}

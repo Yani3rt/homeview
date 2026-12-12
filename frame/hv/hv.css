@@ -172,10 +172,10 @@ html.look-glass .hv-alert-close{background:rgba(255,255,255,.14);color:#fff}
 /* Solarium · live screens share a warm sky and a stable, thumb-sized dock. */
 .solarium{
   --margin:5.2vw;--amber:#ffda99;--paper:#fcf7ef;--night-surface:#1a1918;
-  --small:max(15px,1.85vh);
+  --small:max(15px,1.85vh);--dock-h:max(96px,15vh);
   font-family:"HV SF","Helvetica Neue",system-ui,Roboto,sans-serif;
   font-weight:400;color:#221c19;background:var(--night-surface);
-  display:grid;grid-template-rows:75% 25%;
+  display:grid;grid-template-rows:minmax(0,1fr) var(--dock-h);
 }
 .solarium [hidden]{display:none!important}
 .solarium a{color:inherit;text-decoration:none}

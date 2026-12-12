@@ -1,5 +1,5 @@
 /* The progress arc sits outside the checklist's own scrolling viewport. */
-.solarium{grid-template-rows:78% 22%;--margin:4.65vw}
+.solarium{--margin:4.65vw}
 .sky{background:linear-gradient(#eae6dd,#ebceb4 27%,#e5b58e 49%,#b87964 71%,#383b48)}
 .heading{position:absolute;top:13.5vh;height:12.6vh;left:var(--margin);right:var(--margin);
   display:flex;align-items:baseline;gap:2vw}

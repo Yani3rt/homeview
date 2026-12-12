@@ -1,11 +1,10 @@
-.solarium{grid-template-rows:77.5% 22.5%}
 .sky{background:radial-gradient(ellipse 62% 65% at 45% 33%,rgba(255,219,188,.31),transparent),
   linear-gradient(#e7e0dc,#e9c8b4 27%,#e0a88f 48%,#bb806c 69%,#393c49)}
 .sol-head{top:calc(6.4vh - 32px);left:4.65vw}
 #home{position:absolute;inset:0;animation:sol-rise .5s var(--ease)}
 #notice{position:absolute;inset:18vh 12vw 10vh;display:grid;place-items:center;
   text-align:center;font:300 4vh/1.25 system-ui,sans-serif;overflow-wrap:anywhere}
-#dial{position:absolute;width:56vh;height:56vh;left:27.3%;top:46.8vh;margin:-28vh}
+#dial{position:absolute;width:56vh;height:56vh;left:27.3%;top:56%;margin:-28vh}
 #dial>svg,#hand,#face{position:absolute;inset:0;width:100%;height:100%}
 #dial>svg{fill:none;stroke:#fff3df;stroke-width:2}
 #ticks{stroke-width:1.5}

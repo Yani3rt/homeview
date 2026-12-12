@@ -10,24 +10,30 @@
 #temp{margin-right:.035em}
 .dateline,#indoor{color:#584237;font-size:var(--small);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #indoor{margin-top:.38vh}
+#cooler{align-self:flex-end;display:inline-flex;align-items:center;gap:.55vw;margin-top:1.1vh;
+  padding:.55vh 1.15vw;border-radius:999px;background:#383b48;color:var(--paper);
+  font-size:max(15px,1.85vh);font-weight:500;line-height:1.2;letter-spacing:.01em;
+  box-shadow:0 .4vh 1.6vh rgba(34,28,25,.2)}
+#cooler svg{width:2.2vh;height:2.2vh;fill:none;stroke:#c4d7ff;stroke-width:1.65;
+  stroke-linecap:round;stroke-linejoin:round;flex:none}
 #conditions{white-space:pre}
 
-/* The curve rises from 67% at the edges to 49.8% at the center. */
-.orbit{position:absolute;left:0;right:0;top:49.8vh;height:17.2vh;color:#fff6eb;
+/* The curve sits above the dock, rising 17.2vh from the edges to its central crest. */
+.orbit{position:absolute;left:0;right:0;bottom:9vh;top:auto;height:17.2vh;color:#fff6eb;
   font-size:max(15px,1.9vh);line-height:1.23}
 #track{position:absolute;inset:-10% 0}
 #track svg{width:100%;height:100%;fill:none;stroke:rgba(255,231,210,.42)}
 #events{position:absolute;inset:0;pointer-events:none}
 #events a{pointer-events:auto}
-#now{position:absolute;top:0;left:50%;width:max(64px,10vh);height:max(64px,10vh);transform:translate(-50%,-50%);
+#now{position:absolute;left:22%;top:59.37%;width:max(64px,10vh);height:max(64px,10vh);transform:translate(-50%,-50%);
   display:flex;align-items:center;justify-content:center}
 .sun svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 #progress{stroke:#ffaa72;fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:none}
-.now-label{position:absolute;bottom:88%;left:91%;line-height:1.25;letter-spacing:.02em;white-space:nowrap}
+.now-label{position:absolute;bottom:106%;left:50%;transform:translateX(-50%);text-align:center;line-height:1.25;letter-spacing:.02em;white-space:nowrap}
 #now:not([data-running]) #countdown{display:none}
 #timer-name{display:inline-block;max-width:8vw;vertical-align:bottom;overflow:hidden;text-overflow:ellipsis}
-#now.left .now-label{right:90%;left:auto;text-align:right}
-#countdown{display:block;max-width:21vw;overflow:hidden;text-overflow:ellipsis;
+#now.left .now-label{left:auto;right:10%;transform:none;text-align:right}
+#countdown{display:block;max-width:18vw;overflow:hidden;text-overflow:ellipsis;
   font-variant-numeric:tabular-nums;font-weight:400;letter-spacing:.05em}
 #now.done .now-label{color:#fff;font-weight:600}
 #now.done .sun:before{background:#ff763a}
@@ -39,10 +45,14 @@
 .event:before{width:.95vh;height:.95vh;border-radius:50%;background:currentColor;transform:translate(-50%,50%)}
 .event.next{color:#ffe1aa}
 .event.next:before{width:1.3vh;height:1.3vh;box-shadow:0 0 1.5vh #ffc070}
+.event.past{left:5.2%;width:13vw;opacity:.62;padding:0 0 3vh}
+.event.past.ongoing{opacity:.9}
+.event.past:before,.event.past:after{left:var(--dot,100%)}
+.event.past.ongoing:before{background:#ffe1aa;box-shadow:0 0 1.2vh #ffc070}
 .event b,.later b{font-weight:500}
 .event b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .event span,.later span,.event small{font-size:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.later{left:64%;top:9%;width:30vw;padding-bottom:1.5vh}
+.later{left:36%;top:0;width:42vw;padding-bottom:2.5vh}
 .more{right:var(--margin);top:14%;text-align:right;justify-content:center;padding:0}
 #rain{position:absolute;width:15vw;height:16vh;margin-left:-7.5vw;display:flex;align-items:center;justify-content:center}
 #rain:before{content:"";position:absolute;inset:0 24%;transform:skew(-12deg);
@@ -60,19 +70,26 @@
 #storm{line-height:max(64px,8vh);background:rgba(255,255,255,.34)}
 .sol-cone{display:block;width:100%;max-width:70vh;margin-top:2vh}
 
-/* Seven touch targets on Home, including More before Setup. */
+/* Six touch targets on Home, ending with More. */
 .solarium>#more{display:none} /* Until the shell moves it into the dock. */
-.sol-dock{grid-template-columns:1fr max(34vw,465px)}
 .sol-actions{height:max(64px,10.2vh)}
 .sol-actions a{height:100%;min-width:0;flex:1;display:flex;align-items:center;padding-right:1.5vw}
+.sol-actions .upcoming{flex:1.25;padding-right:1.5vw}
 .sol-actions a+a{border-left:1px solid rgba(255,245,232,.17);padding-left:1.8vw}
-.sol-actions .tonight{flex:1.26;gap:1vw;padding-right:1.25vw}
-.plate{position:relative;flex:none;width:9.4vh;height:9.4vh;border-radius:50%;overflow:hidden;
-  background:#2a2623;border:1px solid rgba(255,245,228,.2);display:flex;align-items:center;justify-content:center}
-.plate svg{width:55%;color:var(--amber)}
-.plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#tonight{position:absolute;left:92%;top:93.82%;transform:translate(-50%,-50%);
+  width:max(64px,9.4vh);height:max(64px,9.4vh);border-radius:50%;overflow:hidden;
+  background:rgba(34,28,25,.76);border:1px solid rgba(255,228,192,.36);
+  box-shadow:0 0 2.4vh rgba(26,20,18,.35);display:flex;align-items:center;justify-content:center;
+  transition:opacity .18s,transform .22s var(--ease)}
+#tonight:active{opacity:.72;transform:translate(-50%,-50%) scale(.94)}
+#tonight svg{width:55%;fill:none;stroke:var(--amber);stroke-linecap:round;stroke-linejoin:round;stroke-width:1.35}
+#tonight img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .summary{display:flex;flex-direction:column;gap:1.1vh;min-width:0;font-size:max(16px,1.22vw)}
-.summary span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.summary>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next-row{display:flex;align-items:center;gap:.65vw;min-width:0}
+.next-row>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{flex:none;padding:.2vh .65vw;border-radius:999px;font-size:max(15px,1.55vh);line-height:1.2;
+  font-weight:500;color:var(--amber);background:rgba(255,218,153,.14);border:1px solid rgba(255,218,153,.28)}
 .kicker{color:#bdb7b0;font-size:max(15px,1.7vh)}
 #menu{position:fixed;margin:auto;border:0;background:var(--night-surface);color:var(--paper);
   padding:7vh 4vw 5vh;width:56vw;border-radius:3vh}
@@ -100,6 +117,7 @@
   #menu[open] nav{animation:rise .32s .05s var(--ease) backwards}
   #rain:not([hidden])::before{animation:shower .6s .24s var(--ease) backwards}
   #photo:not([hidden]){animation:ignite .36s var(--ease)}
+  #cooler:not([hidden]){animation:rise .36s var(--ease)}
   .sol-dock nav svg{transition:transform .22s var(--ease),color .22s}
   .sol-dock nav>:active svg{transform:translateY(-.35vh)}
   #now[data-running] .now-label{animation:rise .35s var(--ease) backwards}
