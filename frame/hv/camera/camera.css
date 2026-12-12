@@ -21,7 +21,7 @@
 #status.live{text-transform:uppercase;letter-spacing:.1em}
 #status.live:before{content:"";width:1vh;height:1vh;border-radius:50%;background:var(--amber)}
 
-#cameras{position:absolute;bottom:3.4vh;left:0;right:0;margin:auto;width:max-content;max-width:95vw;
+#cameras{position:absolute;bottom:3.4vh;left:calc(2.4vw - 6px);width:max-content;max-width:95vw;
   display:flex;gap:max(10px,1vw);overflow-x:auto;scrollbar-width:none;padding:6px}
 #cameras::-webkit-scrollbar{display:none}
 #cameras:empty{display:none}
