@@ -122,7 +122,8 @@
 .wx-current{position:absolute;left:var(--margin);right:var(--margin);top:12.5vh;height:17.5vh;
   display:flex;align-items:center;gap:2.6vw;text-align:left;font:315 3vh system-ui,sans-serif}
 .wx-degrees{font:160 17.8vh/1 system-ui,sans-serif;letter-spacing:-.064em;margin-left:-.03em;white-space:nowrap}
-.wx-min{font-size:.56em;letter-spacing:-.045em;color:rgba(34,28,25,.64)}
+.wx-min{font-size:.76em;letter-spacing:-.045em;color:rgba(34,28,25,.64)}
+.wx-conditions:last-child{margin-left:auto;text-align:right;font-size:5.25vh}
 .wx-conditions small svg{height:.94em;width:.94em;vertical-align:-.06em;margin-right:.25em;stroke-width:1.6}
 .wx-conditions{font-size:4.9vh;letter-spacing:0;text-transform:capitalize}
 .wx-conditions small,.wx-place small{display:block;margin-top:1.25vh;font-size:3.45vh;letter-spacing:.015em}

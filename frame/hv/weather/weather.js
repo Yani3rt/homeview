@@ -308,33 +308,33 @@
     if(!day)selected=null;
     var stale=failed||f.stale,tides=D.tides;
     var hours=(day?day.hours||[]:w.hours24||w.hourly||[]).filter(function(x){return x&&x.t&&x.temp_f!=null;});
-    var data,temperature,summary,headline='',date=selected||key(t);
+    var data,temperature,summary,liveInfo='';
     if(day){
       var peak=null;
       hours.forEach(function(x){if(x.wind!=null&&(peak==null||x.wind>peak))peak=x.wind;});
       data=Object.assign({},day,{days:w.days,is_day:1,wind_mph:peak});
       var prediction=tides&&tides.enabled&&tides.days&&tides.days[selected];
       tides=prediction&&prediction.events.length?Object.assign({enabled:true},prediction):null;
-      headline=dayName(date);
       temperature=deg(day.hi_f)+'<span class="wx-min"> / '+deg(day.lo_f)+'</span>';
       summary=day.precip_pct==null?'':ic(I.drop)+rainPct(day.precip_pct);
+      if(stale)summary+=(summary?' · ':'')+'Saved forecast';
     }else{
       data=Object.assign({},w,{nowcast:stale?null:w.nowcast});
       if(data.hi_f!=null)data.hi_f=Math.max(data.hi_f,data.temp_f);
       if(data.lo_f!=null)data.lo_f=Math.min(data.lo_f,data.temp_f);
       temperature=deg(w.temp_f);
       summary='H '+deg(data.hi_f)+'&emsp;L '+deg(data.lo_f);
-      var n=data.nowcast;
+      var n=data.nowcast,headline='';
       if(stale)headline='Saved forecast';
       else if(n&&n.state==='start'&&typeof n.mins==='number'&&n.mins>=0)headline=n.mins?'Rain in '+n.mins+' min':'Rain starting';
       else if(n&&(n.state==='rain'||n.state==='stop'))headline='Raining now';
       else if(w.feels_f!=null)headline='Feels like '+deg(w.feels_f);
+      var place=(HV.cfg.place?esc(HV.cfg.place)+'&ensp; · &ensp;':'')+t.d+' '+HV.MONTHS[t.mo-1];
+      liveInfo='<span class="wx-place"><span id="headline">'+esc(headline)+'</span><small>'+place+'</small></span>';
     }
-    var place=(HV.cfg.place?esc(HV.cfg.place)+'&ensp; · &ensp;':'')+(+date.slice(8))+' '+HV.MONTHS[+date.slice(5,7)-1];
-    if(day&&stale)place='Saved forecast · '+place;
     var out='<button class="wx-current" aria-label="Open forecast details"><span class="wx-degrees">'+temperature+'</span>'+
       '<span class="wx-conditions">'+wk(data.code,data.is_day)[1]+(summary?'<small>'+summary+'</small>':'')+'</span>'+
-      '<span class="wx-place"><span id="headline"></span><small>'+place+'</small></span></button>';
+      liveInfo+'</button>';
     var line=tideLine(t,tides);
     if(line!==lastTide){
       tide.hidden=!line;tide.innerHTML=line;lastTide=line;
@@ -351,8 +351,6 @@
       }else rail.scrollLeft=page*rail.clientWidth;
     }
     if(lastScene!==out){scene.innerHTML=out;lastScene=out;}
-    var message=document.getElementById('headline');
-    if(message.textContent!==headline)message.textContent=headline;
     if(lastMetrics!==metrics){lastMetrics=metrics;actions.innerHTML=metrics;}
     if(!details.hidden)drawDetails(f,data,hours,tides);
   }
