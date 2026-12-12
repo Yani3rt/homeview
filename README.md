@@ -47,8 +47,8 @@ To start the server when the computer starts, use your system's service manager 
 Solarium (`/frame/hv/`) uses the home's time zone. Tap the clock for Today, the temperature for Weather, or the horizon for Calendar. The next three hours appear to the right of the sun. When events overlap, tap the extra count to open the calendar.
 
 - **Sun:** Opens Timer. When timers are running it shows the earliest countdown. A weather alert and a finished timer can appear together.
-- **Dock:** Tonight opens the recipe, or the meal planner when nothing is planned. Shopping shows the first unchecked items. The six shortcuts open Timer, Meals, Smart Home, Camera, Night and Setup.
-- **Solarium menu:** Today, Calendar, Kids, Photos, Music, Standby and, when available, [Sleep Mode](#smart-home-and-sleep-mode). Night only opens the clock.
+- **Dock:** Tonight opens the recipe, or the meal planner when nothing is planned. Shopping shows the first unchecked items. The shortcuts are Timer, Meals, Smart Home, Camera, Night, More and Setup.
+- **More:** Today, Calendar, Kids, Photos, Music, Standby and, when available, [Sleep Mode](#smart-home-and-sleep-mode). Night only opens the clock.
 
 ## Standby faces and schedule
 
@@ -264,7 +264,7 @@ Locks, garage doors and alarms are not controllable from the frame.
 
 Open it from Home in the launcher dock, Setup > All screens, or the remote command `"screen": "ha"`.
 
-**Sleep Mode.** In the evening (9:30 PM to 3 AM) the Sleep Mode button in the Solarium menu turns on a Home Assistant switch that puts the house to sleep. Tap twice to confirm.
+**Sleep Mode.** In the evening (9:30 PM to 3 AM) the Sleep Mode button under More turns on a Home Assistant switch that puts the house to sleep. Tap twice to confirm.
 
 ## Camera
 

@@ -4,7 +4,7 @@
 
 ## What changed from the reference
 
-- The 16:10 layout gives the horizon more vertical space than the 16:9 reference. The dock has larger labels and touch areas. The Solarium wordmark opens secondary screens.
+- The 16:10 layout gives the horizon more vertical space than the 16:9 reference. The dock has larger labels and touch areas. More opens secondary screens from the Home dock, just left of Setup.
 - The sun stays at the center of Home. Nearby events share a count; Calendar switches to a scrolling list for overlapping appointments. A completed timer and a weather warning can both be opened.
 - Tonight shows only supplied durations and servings. The cooking indicator follows steps, not estimated cooking times. Smart Home uses configured sections and devices. Camera requires a decoded frame and delivery confirmation before showing Live.
 - Night is a separate clock. Standby still rotates scheduled faces. The Setup arc dims the Standby image, not the backlight. Secondary screens such as Today and Music keep their existing layouts.

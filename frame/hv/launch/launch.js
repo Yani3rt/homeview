@@ -14,7 +14,7 @@
   function at(ms){var date=new Date(ms);return HV.hm(date)+' '+HV.ampm(date);}
   function status(name){return failed[name]?'Unavailable':'Loading…';}
 
-  HV.solariumShell({active:'launcher'}).appendChild($('summaries').content);
+  HV.solariumShell({active:'launcher',more:$('more')}).appendChild($('summaries').content);
   $('track').innerHTML=Solarium.horizon();
   $('photo').onerror=function(){this.hidden=true;};
   $('photo').onload=function(){this.hidden=false;};
@@ -217,7 +217,7 @@
   }
 
   var menu=$('menu');
-  $('brand').onclick=function(){
+  $('more').onclick=function(){
     $('kids').href=HV.SCREENS.standby+'?face='+(HV.local().h>=15?'kitty':'kittyam')+'&return=60';
     sleepArm=0;sleepStatus();menu.showModal();
   };

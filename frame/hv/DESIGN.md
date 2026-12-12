@@ -14,7 +14,7 @@ Screens not yet migrated use the original HomeView kit below.
 - Home: the clock opens Today, forecast opens Weather, the arc opens Calendar and the sun
   opens Timer. The right side shows up to three appointments in the next three hours.
   Cluster closely spaced events into an overflow count without shifting their times.
-  The Solarium menu holds secondary destinations and the confirmed Sleep Mode action.
+  On Home only, place More immediately before Setup. It opens the secondary screens and the confirmed Sleep Mode action.
 - On Home the sun stays at 50vw. Use `Solarium.point()` for both the SVG path and marker positions.
   The marker layer must have the full dimensions of the orbit, including during transitions.
 - Detail pages pass a title and optional minute-change callback to the shell for the back

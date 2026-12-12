@@ -199,6 +199,7 @@
       a.setAttribute('aria-label',(unavailable?'Set up ':'')+(key==='ha'?'Smart Home':labels[key]));
       if(key===opts.active)a.setAttribute('aria-current','page');
       a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[key]+'</svg>'+labels[key];
+      if(key==='settings'&&opts.more)nav.appendChild(opts.more);
       nav.appendChild(a);
     });
     dock.appendChild(actions);dock.appendChild(nav);document.body.appendChild(dock);
