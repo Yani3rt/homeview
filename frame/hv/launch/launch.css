@@ -61,6 +61,7 @@
 .sol-cone{display:block;width:100%;max-width:70vh;margin-top:2vh}
 
 /* Seven touch targets on Home, including More before Setup. */
+.solarium>#more{display:none} /* Until the shell moves it into the dock. */
 .sol-dock{grid-template-columns:1fr max(34vw,465px)}
 .sol-actions{height:max(64px,10.2vh)}
 .sol-actions a{height:100%;min-width:0;flex:1;display:flex;align-items:center;padding-right:1.5vw}

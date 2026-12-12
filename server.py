@@ -36,6 +36,12 @@ ROOT = Path(__file__).resolve().parent
 MAX_JSON = 8192
 
 
+class FrameServer(ThreadingHTTPServer):
+    # Frames fetch the shell, scripts and data in bursts. The default backlog
+    # of five can reset LAN connections before the handler sees them on macOS.
+    request_queue_size = max(32, ThreadingHTTPServer.request_queue_size)
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "HomeView/1"
 
@@ -184,7 +190,7 @@ def main(argv=None):
               "Copy config.example.json to config.json and edit it.", file=sys.stderr)
     srv_conf = config.get("server")
     bind, port = a.bind or srv_conf.get("bind", "0.0.0.0"), a.port or int(srv_conf.get("port", 8806))
-    srv = ThreadingHTTPServer((bind, port), partial(Handler, directory=str(ROOT)))
+    srv = FrameServer((bind, port), partial(Handler, directory=str(ROOT)))
     reminders_sync.start()
     print(f"HomeView -> http://{'localhost' if bind in ('0.0.0.0', '') else bind}:{port}/frame/hv/", flush=True)
     try:

@@ -6,7 +6,6 @@ import re
 import threading
 import unittest
 from functools import partial
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 from urllib.parse import urljoin, urlsplit
@@ -27,7 +26,7 @@ class ServerTest(unittest.TestCase):
                        mock.patch.object(weather_api, "fetch", side_effect=OSError("offline"))]
         for p in cls.patches:
             p.start()
-        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(server.Handler, directory=str(server.ROOT)))
+        cls.srv = server.FrameServer(("127.0.0.1", 0), partial(server.Handler, directory=str(server.ROOT)))
         cls.host = "127.0.0.1:%d" % cls.srv.server_port
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
 
