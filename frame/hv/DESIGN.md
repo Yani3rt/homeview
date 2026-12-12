@@ -30,7 +30,9 @@ Screens not yet migrated use the original HomeView kit below.
 - Weather uses `HV.solariumHeader()` without the shortcut dock. Its 25vh footer holds the
   seven-day forecast and conditions. Keep the six-hour pages on native scroll snap, preserve
   the active page on refresh and use home wall hours. Use hourly rain probability even for
-  Now, not the day's maximum. The separate dotted line is the NOAA prediction window.
+  Now, not the day's maximum. Select a date in place, including from the details list.
+  Future dates open at 6 AM with their own NOAA curve, sunrise, sunset and peak wind/UV.
+  Today returns to the live timeline, rolling tide window and current readings.
 - Timer: the lit arc is the fraction remaining and the sun marks its endpoint. Reuse
   `HV.timers()` for deadline order and `HV.timerInfo(t)` for status and countdowns.
   A paused timer has `ends: null` and a frozen `remaining`; never compare null to a time.

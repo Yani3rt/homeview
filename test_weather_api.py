@@ -84,6 +84,16 @@ class WeatherTest(unittest.TestCase):
         self.assertEqual(w["precip_pct"], 0)          # None becomes 0
         self.assertEqual((w["temp_f"], w["hi_f"], w["lo_f"]), (61.5, 70, 45))
 
+    def test_week_uses_each_dates_solar_times_and_peak_uv(self):
+        raw = forecast(self.now)
+        raw['daily']['uv_index_max'] = [7, 0, 9, None, 4, 6, 5]
+        days = W.shape_weather(raw, self.now)['days']
+        self.assertEqual(days[1]['sunrise'], days[1]['date'] + 'T07:05')
+        self.assertEqual(days[6]['sunset'], days[6]['date'] + 'T18:20')
+        self.assertEqual([d['uv_max'] for d in days], raw['daily']['uv_index_max'])
+        self.assertIsNone(days[0]['precip_pct'])
+        self.assertEqual(days[2]['precip_pct'], 0)
+
     def test_hourly_rain_keeps_unknown_distinct_from_zero(self):
         raw = forecast(self.now)
         raw['hourly']['precipitation_probability'][2:5] = [None, 0, 80]

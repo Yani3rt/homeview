@@ -111,6 +111,7 @@ def shape_weather(d, now):
     this_hour = now.replace(minute=0, second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M")
     start = hr["time"].index(this_hour) if this_hour in hr["time"] else 0
 
+    uv_max = day.get("uv_index_max") or []
     ws = hr.get("wind_speed_10m") or []
     rain = hr.get("precipitation_probability") or []
 
@@ -141,8 +142,9 @@ def shape_weather(d, now):
                                                      (d.get("minutely_15") or {}).get("precipitation") or [])],
         "days": [{"date": day["time"][i], "code": day["weather_code"][i],
                   "hi_f": day["temperature_2m_max"][i], "lo_f": day["temperature_2m_min"][i],
-                  "precip_pct": day["precipitation_probability_max"][i] or 0,
-                  # every hour of that day, for the tap-a-day sheet on the Weather screen
+                  "precip_pct": day["precipitation_probability_max"][i],
+                  "sunrise": day["sunrise"][i], "sunset": day["sunset"][i],
+                  "uv_max": uv_max[i] if i < len(uv_max) else None,
                   "hours": [hour(j) for j in range(len(hr["time"])) if hr["time"][j].startswith(day["time"][i])]}
                  for i in range(len(day["time"]))],
     }

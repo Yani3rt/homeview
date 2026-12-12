@@ -110,23 +110,10 @@
 .wx-cone .cn-qr span{font-size:2.4vh;opacity:.85;font-weight:600}
 .wx-cone .wx-cone-x{margin-top:2vh;align-self:flex-start;background:rgba(255,255,255,.16);color:#fff}
 
-/* tap a day: rows look tappable; the day sheet slides up from the bottom (dark, like the screen) */
+/* Day rows return to the selected date on the main forecast. */
 .wx-d{cursor:pointer}
 .wx-d:active{background:rgba(255,255,255,.08);border-radius:1vh}
-.wx-shade{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:49}
-.wx-shade.on{opacity:1;pointer-events:auto}
-.wx-daysheet{background:var(--night-surface);color:var(--paper);padding:3vh 3vw 3.4vh;max-height:none;box-shadow:0 -1vh 4vh rgba(0,0,0,.35)}
-.wx-daysheet .ds-top{display:flex;align-items:center;gap:1.4vw;margin-bottom:2vh}
-.wx-daysheet .ds-t{flex:1;min-width:0}
-.wx-daysheet h2{margin:0;font-size:4.4vh;font-weight:700;letter-spacing:-.02em}
-.wx-daysheet h2 span{font-weight:600;opacity:.7;font-size:.75em}
-.wx-daysheet .ds-s{font-size:2.8vh;font-weight:600;opacity:.92;margin-top:.6vh}
-.wx-daysheet .ds-nav{width:8vh;height:8vh;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:5vh;line-height:1;display:flex;align-items:center;justify-content:center}
-.wx-daysheet .ds-nav[disabled]{opacity:.3}
-.wx-daysheet .ds-x{background:rgba(255,255,255,.16);color:#fff}
-.wx-daysheet .ds-strip{height:21vh;background:rgba(255,255,255,.08);border-radius:var(--r-lg);padding:1.4vh .6vw}
-.wx-daysheet .wx-hc em{font-style:normal;font-size:2vh;font-weight:700;opacity:.75;height:2.4vh}
-.wx-daysheet .ds-k{display:flex;justify-content:flex-end;gap:1.6vw;margin-top:1vh;font-size:2vh;font-weight:600;opacity:.65}
+
 
 /* Solarium · the hourly markers and precipitation share one home-time axis. */
 .solarium{--dock-h:25vh}
@@ -134,7 +121,9 @@
 .wx-load{position:absolute;inset:0;display:grid;place-items:center;font:300 5vh system-ui,sans-serif}
 .wx-current{position:absolute;left:var(--margin);right:var(--margin);top:12.5vh;height:17.5vh;
   display:flex;align-items:center;gap:2.6vw;text-align:left;font:315 3vh system-ui,sans-serif}
-.wx-degrees{font:160 17.8vh/1 system-ui,sans-serif;letter-spacing:-.064em;margin-left:-.03em}
+.wx-degrees{font:160 17.8vh/1 system-ui,sans-serif;letter-spacing:-.064em;margin-left:-.03em;white-space:nowrap}
+.wx-min{font-size:.56em;letter-spacing:-.045em;color:rgba(34,28,25,.64)}
+.wx-conditions small svg{height:.94em;width:.94em;vertical-align:-.06em;margin-right:.25em;stroke-width:1.6}
 .wx-conditions{font-size:4.9vh;letter-spacing:0;text-transform:capitalize}
 .wx-conditions small,.wx-place small{display:block;margin-top:1.25vh;font-size:3.45vh;letter-spacing:.015em}
 .wx-place{margin-left:auto;max-width:36vw;text-align:right;letter-spacing:0;font-size:5.25vh}
@@ -200,6 +189,10 @@
 .wx-low{color:#b8b0a8}
 .wx-range{position:relative;width:57%;height:max(4px,.65vh);border-radius:1vh;background:#373432}
 .wx-range i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:#ce8469}
+.wx-day[aria-pressed="true"]{position:relative}
+.wx-day[aria-pressed="true"]::before{content:"";position:absolute;top:-2.3vh;width:28%;height:3px;border-radius:3px;background:var(--amber)}
+.wx-day[aria-pressed="true"] small,.wx-day[aria-pressed="true"] .wx-icon{color:var(--amber)}
+.wx-day[aria-pressed="true"] .wx-range i{background:var(--amber)}
 .wx-day:active .wx-icon,.wx-metrics:active{color:var(--amber)}
 .wx-metrics{display:flex;flex-direction:column;justify-content:space-between;padding:4.1vh 3.5vw 2vh 3vw;
   border-left:1px solid rgba(255,245,228,.34);font-size:2.15vh}
@@ -219,5 +212,5 @@
 .wx-ic{flex-basis:10vh;height:12vh}
 .wx-bot{flex:none;min-height:calc(7 * 64px + 8vh)}
 .wx .g{background:rgba(255,255,255,.055);box-shadow:none;border-color:rgba(255,255,255,.12)}
-.wx-d,.wx-daysheet button,.wx-cone-x,.wx-storm{min-height:64px}
+.wx-d,.wx-cone-x,.wx-storm{min-height:64px}
 .wx-d{text-align:left}

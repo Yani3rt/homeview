@@ -100,7 +100,7 @@ Without a `backpack` key the built-in list is used. The rules also feed the Tomo
 
 - **Today** (`/frame/hv/today/`): the date, weather and hourly forecast, the next events, tonight's dinner, timers and the shopping count.
 - **Calendar** (`/frame/hv/calendar/`): choose a day on the week strip. Tap the date or the horizon for the full agenda, dinner and calendar filters. Week and Month open the longer views.
-- **Weather** (`/frame/hv/weather/`): swipe the timeline or use the arrows to see up to 24 hours of temperatures and rain chances, six hours at a time. Tap a day in the seven-day strip for its hourly breakdown. The right side shows sunset, wind, UV and air quality. Tap the current conditions for the full forecast.
+- **Weather** (`/frame/hv/weather/`): swipe the timeline or use the arrows to see up to 24 hours of temperatures and rain chances, six hours at a time. Tap a day to switch the whole forecast to that date. Future days start at 6 AM; swipe back for the overnight hours. Tap Today to return to live conditions and air quality. Tap the current conditions for the full forecast.
 
 ### Weather
 
