@@ -1,14 +1,13 @@
-/* The same photographed plate as Tonight, repeated at browsing scale. */
-#root{position:absolute;inset:13vh 4.6vw 0;display:flex;flex-direction:column}
-.ml-top{display:flex;align-items:center;justify-content:space-between;height:11vh}
-.ml-title{margin:0;font:170 9vh/1 system-ui,sans-serif;letter-spacing:0}
-.ml-find{display:flex;align-items:center;gap:.75vw;width:26vw;height:max(66px,7.4vh);border-bottom:1px solid var(--rule)}
+/* Keep the raised recipe names on the darker part of the sky. */
+.sky{background-size:100% 83%;background-repeat:no-repeat;background-color:#383b48}
+#root{position:absolute;inset:max(14vh,calc(8.25vh + 36px)) 4.6vw 0;display:flex;flex-direction:column}
+.sol-head .ml-find{gap:.75vw;width:26vw;flex:none;border-bottom:1px solid var(--rule)}
 .ml-find svg,.ml-x svg{width:3.5vh;height:3.5vh;stroke-width:1.6}
 .ml-find input{min-width:0;flex:1;height:100%;font:350 2.8vh system-ui,sans-serif;border:0;color:inherit;background:none}
 .ml-find input::-webkit-search-cancel-button{display:none}
 .ml-find input::placeholder{color:var(--ink-2)}
 .ml-clr,#bx{font-size:4vh;min-width:64px;min-height:64px}
-.ml-banner{position:absolute;left:22vw;top:0;height:11vh;display:flex;align-items:center;font-size:2.9vh}
+.ml-banner{flex:none;display:flex;align-items:center;font-size:2.9vh}
 .ml-chips{height:max(64px,9vh);flex-shrink:0;display:flex;gap:2.7vw;overflow:auto}
 .ml-chips::-webkit-scrollbar,.ml-scroll::-webkit-scrollbar{display:none}
 .ml-chip{display:flex;align-items:center;justify-content:center;min-width:64px;flex-shrink:0;gap:.48vw;
@@ -38,7 +37,7 @@
 .ml-seg button.on{color:var(--amber)}
 .sol-actions a:first-of-type{padding-left:2.7vw;border-left:1px solid rgba(255,255,255,.24)}
 .week .ml-credit{display:none}
-.ml-wk{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1vw;padding-top:2vh}
+.ml-wk{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1vw;padding-top:9vh}
 .ml-wd{display:flex;flex-direction:column;align-items:center;gap:2vh;text-align:center}
 .ml-wd .d{font-size:2.65vh}
 .ml-wd .r{width:100%;font:360 2.5vh system-ui,sans-serif;color:var(--paper)}

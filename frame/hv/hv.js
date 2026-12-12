@@ -207,7 +207,7 @@
   };
 
   HV.solariumHeader=function(opts){
-    var head=document.createElement('header'),clock=document.createElement('time'),timer=document.createElement('a');
+    var head=document.createElement('header'),clock=opts.headerEnd?null:document.createElement('time'),timer=document.createElement('a');
     head.className='sol-head';
     head.innerHTML='<a href="'+HV.SCREENS.launcher+'" aria-label="Back to Solarium"><svg viewBox="0 0 12 22" aria-hidden="true"><path d="M11 1 1 11l10 10"/></svg>'+
       (opts.showBrand===false?'':'Solarium<span>/</span>')+HV.esc(opts.title)+'</a><div></div>';
@@ -215,12 +215,13 @@
     timer.href=HV.SCREENS.timer;timer.className='sol-ended';timer.hidden=true;
     status.appendChild(timer);
     if(CFG.ha_alerts)alertChip(status,opts);
-    head.appendChild(clock);document.querySelector('.sky').appendChild(head);
+    head.appendChild(opts.headerEnd||clock);document.querySelector('.sky').appendChild(head);
     var stamp='';
     function sync(){
       var now=HV.now(),minute=Math.floor(now.getTime()/60000);
       if(stamp!==minute){
-        stamp=minute;clock.textContent=HV.hm(now)+' '+HV.ampm(now);
+        stamp=minute;
+        if(clock)clock.textContent=HV.hm(now)+' '+HV.ampm(now);
         if(opts.onMinute)opts.onMinute();
       }
       var done=opts.active!=='timer'&&HV.timers()[0];

@@ -21,15 +21,18 @@
   function dayLong(k){var d=pd(k);return HV.DAYS[d.getUTCDay()]+', '+HV.MONTHS[d.getUTCMonth()].slice(0,3)+' '+d.getUTCDate();}
   function img(u,size){return u?String(u)+'/'+(size||'medium'):'';}   // TheMealDB serves /small, /medium, /large
 
-  var dock=HV.solariumShell({title:'Meals',active:'meals'});
+  var find=document.createElement('div');
+  find.className='ml-find';
+  find.setAttribute('role','search');
+  find.innerHTML=SEARCH+
+    '<input id="q" type="search" placeholder="Search recipes" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search recipes">'+
+    '<button class="ml-clr" id="qclr" hidden aria-label="Clear">&times;</button>';
+  var dock=HV.solariumShell({title:'Meals',active:'meals',showBrand:false,headerEnd:find});
   var S={view:q('view')==='week'?'week':'browse',cats:[],cat:'',q:q('q'),results:null,err:'',plan:null,
          planFor:/^\d{4}-\d{2}-\d{2}$/.test(q('plan'))?q('plan'):'',cur:null,sel:'',busy:false,seq:0,
          mine:'',favState:'loading',favs:[],usuals:[],pap:false,papCat:'',papInfo:null,papT:null};   // pap: showing Paprika recipes   // mine: 'fav' or 'usual' while one of those chips is showing
 
-  root.innerHTML='<div class="ml-top"><h1 class="ml-title">Meals</h1><div class="ml-find">'+SEARCH+
-    '<input id="q" type="search" placeholder="Search recipes" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search recipes">'+
-    '<button class="ml-clr" id="qclr" hidden aria-label="Clear">&times;</button></div></div>'+
-    '<div class="ml-chips" id="chips"></div><div class="ml-banner" id="banner" hidden></div>'+
+  root.innerHTML='<div class="ml-banner" id="banner" hidden></div><div class="ml-chips" id="chips"></div>'+
     '<div class="ml-scroll" id="scroll"><div class="ml-note" id="note"></div><div class="ml-grid" id="grid"></div>'+(PO?'':'<div class="ml-credit">Recipes from TheMealDB (themealdb.com)</div>')+'</div>'+
     '<div class="ml-dt" id="dt"></div><div class="ml-scrim" id="scrim"></div>'+
     '<div class="hv-sheet ml-sheet" id="psheet"><div class="ml-sh"><div style="flex:1;min-width:0"><h2 id="ptitle">Plan dinner</h2></div>'+
