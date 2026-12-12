@@ -1,8 +1,50 @@
 # HomeView design kit (frame/hv/)
 
-Every frame screen follows Apple's HomeView idiom. This file is the contract: if a page and this file
-disagree, fix the page. Same font, same look, Apple minimalist, and screens should carry real, useful
-information rather than decoration.
+Solarium is the design contract for the launcher, Weather, Calendar, Timer, Tonight, Meals, Shopping, Smart Home, Camera, Night and Setup. The shared limits below apply to every page.
+Screens not yet migrated use the original HomeView kit below.
+
+## Solarium
+
+- Mark the page with `<html data-solarium>` and `<body class="solarium" data-wall="off">`.
+  A Glass preference must not change this surface. Use `HV.solariumShell({active:…})`
+  for the dock, not `HV.chrome()`. Fill the returned action slot with page-specific content.
+- Upper 75%: a static parchment, peach, terracotta and slate gradient. Lower 25%: warm
+  black, with fine vertical separators and outline icons. Keep the 5.2vw outer margin.
+  Type is light for the time and temperature and regular for smaller labels.
+- Home: the clock opens Today, forecast opens Weather, the arc opens Calendar and the sun
+  opens Timer. The right side shows up to three appointments in the next three hours.
+  Cluster closely spaced events into an overflow count without shifting their times.
+  The Solarium menu holds secondary destinations and the confirmed Sleep Mode action.
+- On Home the sun stays at 50vw. Use `Solarium.point()` for both the SVG path and marker positions.
+  The marker layer must have the full dimensions of the orbit, including during transitions.
+- Detail pages pass a title and optional minute-change callback to the shell for the back
+  link, clock, finished timers and weather alerts. Don’t add a second clock or status poll.
+  Keep “Done” ahead of the timer label so truncation never hides the status. Check the
+  longest names with an alert present, not just in isolation.
+  Weather uses home wall hours, not the browser zone. Calendar shows events in sequence,
+  not to scale, and switches to a list when appointments overlap or exceed three.
+- Timer: the lit arc is the fraction remaining and the sun marks its endpoint. Reuse
+  `HV.timers()` for deadline order and `HV.timerInfo(t)` for status and countdowns.
+  A paused timer has `ends: null` and a frozen `remaining`; never compare null to a time.
+  Interpolate the digits locally but confirm completion against the shared server snapshot.
+- Kitchen pages share `kitchen.css`. Use a circular photo with a plate fallback, and show
+  servings and duration only if supplied. In cooking mode the sun tracks the step number;
+  reuse the plate and keep the frame awake until the user exits.
+- Shopping: the sun marks the completed fraction, including items hidden in Completed.
+  The list scrolls independently of the dock. Move rows only after a successful write.
+- Smart Home: use the configured sections, never infer rooms from names. Bind delayed
+  writes to the entity ID, not the selected section. The dial follows a thermostat’s
+  reported range or the number of available toggle devices on. Scenes are explicit.
+- Camera: keep one native MJPEG image while visible. Require a decoded picture and
+  matching per-viewer delivery status to show Live. Release the feed when hidden.
+- Night has no dock. The single-stroke numerals and crescent sit on a fixed dark sky;
+  shift the foreground every four minutes. Preserve the schedule exit and the return
+  destination for previews. Only show a future sunrise from fresh home-local data.
+- Setup, idle navigation and Standby share `HV.idleCfg`. Save through `HV.saveIdle`.
+  The arc has three real shade stops (0/30/60%); never imply that it changes hardware
+  brightness. The display name and idle settings are local, Household edits are shared.
+- Motion is finite and limited to opacity and transforms; only a completed timer may pulse.
+  Honor reduced motion. No continuous ambient repaint or re-creation of the SVG on a tick.
 
 ## The two frames
 
@@ -23,7 +65,7 @@ Size everything in `vh`/`vw` (or `clamp()` with vh) so one page fits both. Check
 - Keep the DOM small; no libraries, no frameworks. Poll JSON with `HVJson` (ETag/304) from `/frame/shared/cond.js`.
 - All times in the home time zone (config.json `timezone`) through `HV.local()` / `HV.hm()`; never `new Date().getHours()`.
 
-## Look
+## Original kit: other screens
 
 - **Type:** SF Pro (`var(--sf)`) for text, SF Rounded (`var(--sfr)`) for numbers, clocks and big display
   type. Weights 400/600/700 (300 only for one hero number per screen). Tight letter-spacing on large type
@@ -41,13 +83,9 @@ Size everything in `vh`/`vw` (or `clamp()` with vh) so one page fits both. Check
 
 ## Layout and navigation
 
-- No permanent top bar. Every screen gets `HV.chrome()`: a clock chip and a Standby chip top-right,
+- No permanent top bar. Each non-Solarium screen gets `HV.chrome()`: a clock chip and a Standby chip top-right,
   running-timer pills at the bottom. Screens below the Home launcher add a **Back chip top-left**
   (`HV.back(label)`, goes to `/frame/hv/` unless given a URL).
-- **`/frame/hv/` is the Home launcher:** no greeting and no top chips. A big hero card (date, today's events, a clock
-  that becomes the running timer, weather and the rain heads-up), six cards with a thin metallic rim (Up next, Smart
-  Home or Outside, Tonight, Shopping, Photos or Music, Tomorrow) and a dark rail of buttons on the right (Kids, Timer,
-  Camera, Sleep Mode, Settings). Tap a card to open its full screen.
 - **Information density:** every screen answers its question at a glance from 3 m in the hero, then gives
   the details people actually use in a second row. An empty area larger than a quarter of the screen is a
   bug. If data is missing, say what is missing in one line; never show a blank card.
@@ -77,3 +115,9 @@ Writes: `/api/hv/timer`, `/api/hv/command`, `/api/meals/plan`, `/api/meals/shopp
 Headless Chrome (or Playwright) against `http://<server>:8806/...` at 1280x800 and 1920x1080; look at
 the PNGs. Then check: no JS errors, every .js parses as ES5 (acorn with `ecmaVersion: 5`), and every
 number on screen matches the API it came from.
+
+Keep one `?v=` revision per static script and stylesheet across **all** entry pages,
+including Standby and the original kit. Bump every reference when changing the file.
+HTML always refreshes on navigation; unmodified assets can revalidate with 304. Leave
+the server-generated `config.js` unversioned. Run `test_server` and repeat the
+[frame checks](../../docs/solarium-review.md#pending-on-the-physical-frames) before release.

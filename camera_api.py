@@ -41,7 +41,7 @@ _cams = {}           # camera id -> its state (below)
 
 
 def _new_state():
-    return {'proc': None, 'frame': None, 'seq': 0, 'at': 0.0, 'viewers': 0, 'last_seen': 0.0,
+    return {'proc': None, 'frame': None, 'seq': 0, 'at': 0.0, 'viewers': {}, 'last_seen': 0.0,
             'error': None, 'detail': None, 'started': 0.0, 'key': None, 'fails': 0, 'watcher': None}
 
 
@@ -228,7 +228,7 @@ def _watch(cid):
         gone = settings(cid)['id'] != cid
         with _cond:
             st = _st(cid); p = st['proc']; now = time.time()
-            if gone or (st['viewers'] <= 0 and now - st['last_seen'] > LINGER):
+            if gone or (not st['viewers'] and now - st['last_seen'] > LINGER):
                 if p:
                     _kill(p); st['proc'] = None
                 st['frame'] = None
@@ -237,7 +237,7 @@ def _watch(cid):
             if p and now - max(st['at'], st['started']) > STALL:
                 _kill(p); st['proc'] = None; st['fails'] += 1
                 st['error'] = 'The camera is not sending video'
-            if not st['proc'] and (st['viewers'] > 0 or now - st['last_seen'] < LINGER):
+            if not st['proc'] and (st['viewers'] or now - st['last_seen'] < LINGER):
                 _start_locked(cid)
 
 
@@ -257,7 +257,7 @@ def _want(cid):
         _start_locked(cid)
 
 
-def status_doc(watch=False, cid=None):
+def status_doc(watch=False, cid=None, viewer=''):
     """watch=True (the Camera page polls with ?watch=1): someone is looking, keep that camera running."""
     cams, dflt = all_settings()
     conf = settings(cid)
@@ -267,12 +267,15 @@ def status_doc(watch=False, cid=None):
     with _cond:
         st = _st(cid)
         now = time.time()
-        if st['viewers'] > 0:
+        if st['viewers']:
             st['last_seen'] = now
         age = round(now - st['at'], 1) if st['frame'] else None
         live = bool(st['proc'] and st['frame'] and age is not None and age < 4)
+        # A healthy upstream alone does not mean this particular frame is receiving video.
+        if viewer:
+            live = live and any(tag == viewer and now - sent < 4 for tag, sent in st['viewers'].values())
         return {'ok': True, 'enabled': bool(conf['url']), 'id': cid, 'name': conf['name'], 'live': live, 'age': age,
-                'viewers': st['viewers'], 'fps': conf['fps'], 'error': None if live else st['error'],
+                'viewers': len(st['viewers']), 'fps': conf['fps'], 'error': None if live else st['error'],
                 'detail': None if live else st.get('detail'), 'ffmpeg': find_ffmpeg(conf),
                 'cameras': [{'id': c['id'], 'name': c['name']} for c in cams], 'default': dflt}
 
@@ -293,13 +296,14 @@ def latest(cid=None, timeout=8.0):
             _start_locked(cid)
 
 
-def stream(handler, cid=None):
+def stream(handler, cid=None, viewer=''):
+    connection = id(handler)
     cid = settings(cid)['id']
     with _cond:
         st = _st(cid)
-        if st['viewers'] >= MAX_VIEWERS:
+        if len(st['viewers']) >= MAX_VIEWERS:
             handler._json({'ok': False, 'error': 'Too many screens are watching the camera'}, 503); return
-        st['viewers'] += 1; st['last_seen'] = time.time()
+        st['viewers'][connection] = (viewer, 0); st['last_seen'] = time.time()
         _ensure_watcher_locked(cid)
         _start_locked(cid)
     handler.close_connection = True
@@ -323,11 +327,14 @@ def stream(handler, cid=None):
             handler.wfile.write(b'--' + BOUNDARY.encode() + b'\r\nContent-Type: image/jpeg\r\nContent-Length: '
                                 + str(len(jpg)).encode() + b'\r\n\r\n' + jpg + b'\r\n')
             handler.wfile.flush()
+            if viewer:
+                with _cond:
+                    st['viewers'][connection] = (viewer, time.time())
     except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, TimeoutError, OSError):
         pass
     finally:
         with _cond:
-            st['viewers'] = max(0, st['viewers'] - 1); st['last_seen'] = time.time()
+            st['viewers'].pop(connection, None); st['last_seen'] = time.time()
 
 
 def _query(handler):
@@ -340,12 +347,13 @@ def dispatch_get(handler, route):
         return False
     q = _query(handler)
     cid = (q.get('cam') or [None])[0]
+    viewer = (q.get('viewer') or [''])[0][:48]
     if route == '/api/camera/status':
-        handler._json(status_doc(watch=(q.get('watch') or [''])[0] == '1', cid=cid)); return True
+        handler._json(status_doc(watch=(q.get('watch') or [''])[0] == '1', cid=cid, viewer=viewer)); return True
     if not enabled(cid):
         handler._json({'ok': False, 'error': 'No camera is set up in config.json'}, 404); return True
     if route == '/api/camera/stream.mjpg':
-        stream(handler, cid); return True
+        stream(handler, cid, viewer); return True
     if route == '/api/camera/snapshot.jpg':
         jpg = latest(cid)
         if not jpg:

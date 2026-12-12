@@ -1,7 +1,3 @@
-/* HomeView Weather: sky gradient matched to condition and day/night, hourly strip, 7-day range bars, conditions tiles. */
-body{background:#46576b}
-.wx{position:fixed;inset:0;padding:10.5vh 4.5vw 8.5vh;display:flex;flex-direction:column;gap:2vh;color:#fff;background:linear-gradient(180deg,var(--s1,#5f7993),var(--s2,#9db3c8))}
-.wx-load{margin:auto;font-size:4vh;font-weight:700}
 .wx-top{flex:0 0 26vh;display:flex;gap:2vw;min-height:0}
 .wx-hero{flex:1;min-width:0;display:flex;align-items:center;gap:2vw}
 .wx-ic{flex:0 0 15vh;height:17vh}
@@ -85,7 +81,6 @@ body{background:#46576b}
 
 /* one spacing system: the same gap between every card, the same padding inside every card */
 .wx{--gap:1.6vh;--pad:1.6vh;--padx:1.4vw;gap:var(--gap);padding:10.5vh 4.5vw 4.5vh}
-body:has(.hv-tpill) .wx{padding-bottom:11vh}          /* room for running-timer pills only when there are some */
 .wx-top{gap:var(--gap) 2vw}
 .wx-hl{gap:var(--gap)}
 .wx-bot{gap:var(--gap)}
@@ -132,3 +127,50 @@ body:has(.hv-tpill) .wx{padding-bottom:11vh}          /* room for running-timer 
 .wx-daysheet .ds-strip{height:21vh;background:rgba(255,255,255,.08);border-radius:var(--r-lg);padding:1.4vh .6vw}
 .wx-daysheet .wx-hc em{font-style:normal;font-size:2vh;font-weight:700;opacity:.75;height:2.4vh}
 .wx-daysheet .ds-k{display:flex;justify-content:flex-end;gap:1.6vw;margin-top:1vh;font-size:2vh;font-weight:600;opacity:.65}
+
+/* Solarium · the hourly markers and precipitation share one home-time axis. */
+.sky{--margin:4.1vw}
+.wx-load{position:absolute;inset:0;display:grid;place-items:center;font:300 5vh system-ui,sans-serif}
+.wx-current{position:absolute;left:var(--margin);right:var(--margin);top:14.8vh;height:21vh;
+  display:flex;align-items:center;gap:2.6vw;text-align:left;font:315 3vh system-ui,sans-serif}
+.wx-degrees{font:160 20.4vh/1 system-ui,sans-serif;letter-spacing:-.064em;margin-left:-.03em}
+.wx-conditions{font-size:4.9vh;letter-spacing:0;text-transform:capitalize}
+.wx-conditions small,.wx-place small{display:block;margin-top:1.25vh;font-size:3.45vh;letter-spacing:.015em}
+.wx-place{margin-left:auto;max-width:36vw;text-align:right;letter-spacing:0;font-size:5.25vh}
+.wx-place small{font-size:3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-arc{position:absolute;inset:36vh 0 0;width:100%;color:var(--paper)}
+.solarium .wx-current:active,.solarium .wx-arc:active{transform:none}
+.wx-arc .sol-track{top:14.25vh;height:10.5vh}
+.wx-arc .sol-track>svg{stroke:rgba(255,232,203,.7)}
+.wx-arc .sol-track>svg path:first-of-type{stroke:#ffdbab;stroke-width:2}
+.wx-arc .sol-dot{width:1.38vh;height:1.38vh;margin:-.69vh}
+.wx-symbol{position:absolute;width:7.6vh;height:8vh;margin:-11.4vh 0 0 -3.8vh;animation:sol-rise .5s var(--ease) backwards}
+.wx-symbol svg{width:100%;height:100%;overflow:visible}
+.wx-symbol svg *{stroke:currentColor;fill:none;stroke-width:1}
+.wx-symbol.icon-partly,.wx-symbol.icon-sun{color:#ffe6b6}
+.wx-symbol.icon-moon svg{transform:scale(.84)}
+.wx-hour{position:absolute;bottom:3.2vh;line-height:1.16;width:14vw;margin-left:-7vw;font:280 4.5vh system-ui,sans-serif}
+.wx-hour small{display:block;font-size:2.55vh;margin-bottom:.5vh;font-weight:350}
+.wx-rain{position:absolute;width:13vw;height:13vh;transform-origin:top left;transform:skewX(-19deg) rotate(3deg);
+  background:repeating-linear-gradient(90deg,rgba(255,239,222,.35) 0 1px,transparent 1px 1.05vh);
+  -webkit-mask-image:linear-gradient(transparent,#000 20%,transparent 100%);pointer-events:none}
+.wx-metrics{display:flex;align-items:center;text-align:left;min-height:64px}
+.wx-metrics span{font:310 3.8vh system-ui,sans-serif;line-height:1.05;white-space:nowrap}
+.wx-metrics span+span{border-left:1px solid rgba(255,245,228,.36);margin-left:2.8vw;padding-left:2.8vw}
+.wx-metrics small{display:block;font-size:var(--small);font-weight:390;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.25vh}
+.wx-more{margin:0 2vw 0 auto;font-size:2.2vh;color:var(--amber);min-height:64px;min-width:64px}
+
+/* Extended forecast opens on demand, above the horizon and below the day and cone sheets. */
+.wx{position:fixed;inset:0;z-index:10;color:var(--paper);background:linear-gradient(#493937,#292934);
+  overflow:auto;padding:2vh 4.35vw 4vh;animation:sol-rise .3s var(--ease)}
+#close{position:sticky;top:0;float:right;background:var(--paper);color:#231b19;border-radius:4vh;
+  height:64px;padding:0 2vw;z-index:1;font-size:2.6vh}
+.wx #root{display:flex;clear:both;flex-direction:column;gap:1.6vh;padding-top:1.5vh}
+.wx-top{flex-basis:auto;min-height:20vh}
+.wx-hero{gap:1.35vw}
+.wx-t{font-size:14vh}
+.wx-ic{flex-basis:10vh;height:12vh}
+.wx-bot{flex:none;min-height:calc(7 * 64px + 8vh)}
+.wx .g{background:rgba(255,255,255,.055);box-shadow:none;border-color:rgba(255,255,255,.12)}
+.wx-d,.wx-daysheet button,.wx-cone-x,.wx-storm{min-height:64px}
+.wx-d{text-align:left}

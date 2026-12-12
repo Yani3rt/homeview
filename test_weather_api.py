@@ -84,10 +84,17 @@ class WeatherTest(unittest.TestCase):
         self.assertEqual(w["precip_pct"], 0)          # None becomes 0
         self.assertEqual((w["temp_f"], w["hi_f"], w["lo_f"]), (61.5, 70, 45))
 
+    def test_optional_humidity_and_wind_bearing(self):
+        raw = forecast(self.now)
+        self.assertIsNone(W.shape_weather(raw, self.now)["humidity_pct"])
+        raw["current"].update(relative_humidity_2m=68, wind_direction_10m=0)
+        w = W.shape_weather(raw, self.now)
+        self.assertEqual((w["humidity_pct"], w["wind_deg"]), (68, 0))
+
     def test_url_uses_config_location_units_and_zone(self):
         with temp_config(location={"latitude": 51.5, "longitude": -0.12}, timezone="Europe/London", units={"temperature": "celsius", "wind": "kmh"}):
             u = W.weather_url()
-        for part in ("latitude=51.5", "longitude=-0.12", "temperature_unit=celsius", "wind_speed_unit=kmh", "timezone=Europe%2FLondon"):
+        for part in ("relative_humidity_2m", "wind_direction_10m", "latitude=51.5", "longitude=-0.12", "temperature_unit=celsius", "wind_speed_unit=kmh", "timezone=Europe%2FLondon"):
             self.assertIn(part, u)
 
     def test_doc_has_weather_aqi_and_saves_a_last_good_copy(self):

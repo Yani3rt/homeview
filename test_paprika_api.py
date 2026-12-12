@@ -21,7 +21,7 @@ def rec(uid, name, ings, h="h1", **extra):
 class FakePaprika:
     def __init__(self):
         self.calls, self.login_ok, self.recipes = [], True, {
-            U1: rec(U1, "Abuela's Arroz con Pollo", "2 cups rice\n1 lb chicken thighs\nFor the sofrito:\n1 onion, diced\nSalt", rating=5),
+            U1: rec(U1, "Abuela's Arroz con Pollo", "2 cups rice\n1 lb chicken thighs\nFor the sofrito:\n1 onion, diced\nSalt", rating=5, servings="4", total_time="45 min"),
             U2: rec(U2, "Weeknight Tacos", "1 lb ground beef\n8 tortillas", on_favorites=True),
             U3: rec(U3, "Old soup", "water", in_trash=True)}
 
@@ -119,6 +119,13 @@ class MealsTest(Base):
     def test_search_finds_paprika_by_name_and_ingredient(self):
         self.assertEqual([r["name"] for r in M.search("arroz")["results"]], ["Abuela's Arroz con Pollo"])
         self.assertEqual([r["name"] for r in M.search("tortillas")["results"]], ["Weeknight Tacos"])
+
+    def test_tonight_includes_provided_recipe_metadata(self):
+        day = M.today().isoformat()
+        planned = M.set_day(day, "p" + U1)["tonight"]
+        self.assertEqual((planned["servings"], planned["total_time"]), ("4", "45 min"))
+        bare = M.set_day(day, "p" + U2)["tonight"]
+        self.assertFalse(bare.get("total_time") or bare.get("servings"))
 
     def test_plan_and_favorite_a_paprika_recipe(self):
         d = M.set_day(M.today().isoformat(), "p" + U2)

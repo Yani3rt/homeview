@@ -1,18 +1,65 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-solarium>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Home</title>
-<link rel="stylesheet" href="/frame/hv/hv.css?v=7">
-<link rel="stylesheet" href="/frame/hv/launch/launch.css?v=32">
+<title>Solarium · Home</title>
+<link rel="stylesheet" href="/frame/hv/hv.css?v=9">
+<link rel="stylesheet" href="/frame/hv/launch/launch.css?v=34">
 </head>
-<body>
-<main class="h2"><div class="h2-grid" id="grid"></div><nav class="h2-rail" id="rail"></nav></main>
+<body class="solarium" data-wall="off">
+<main class="sky">
+  <button id="brand" aria-haspopup="dialog" aria-controls="menu">Solarium <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h12M2 10h12"/></svg></button>
+  <a class="readout clock" href="/frame/hv/today/" aria-label="Today" aria-describedby="time date">
+    <span class="digits" id="time"></span>
+    <span class="dateline" id="date"></span>
+  </a>
+  <a class="readout weather" href="/frame/hv/weather/">
+    <span class="digits" id="temp">–°</span>
+    <span id="conditions">Weather</span>
+    <span id="indoor"></span>
+  </a>
+  <div class="warnings">
+    <button id="alert" hidden></button>
+    <a id="storm" hidden></a>
+  </div>
+  <div class="orbit">
+    <a id="track" href="/frame/hv/calendar/" aria-label="Open calendar"></a>
+    <div id="events"></div>
+    <a id="rain" href="/frame/hv/weather/" hidden><span></span></a>
+    <a id="now" aria-label="Start timer" href="/frame/hv/timer/">
+      <span class="sun"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" pathLength="100" id="progress"/></svg></span>
+      <span class="now-label">Now<span id="countdown"><span id="timer-name"></span><span id="timer-extra"></span> · <span id="remaining"></span></span></span>
+    </a>
+  </div>
+</main>
+<template id="summaries">
+  <a class="tonight" href="/frame/hv/dinner/">
+    <span class="plate"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 22h24M6 19a10 10 0 0 1 20 0ZM16 9V6m-2 0h4"/></svg><img alt="" id="photo" hidden></span>
+    <span class="summary"><span class="kicker">Tonight</span><span id="dinner">Loading…</span></span>
+  </a>
+  <a href="/frame/hv/shopping/">
+    <span class="summary"><span class="kicker" id="quantity">Shopping</span><span id="shopping">Loading…</span></span>
+  </a>
+</template>
+<dialog class="hv-alert-sheet" id="alert-details" aria-label="Weather alerts"></dialog>
+<dialog id="menu" aria-label="Solarium">
+  <form method="dialog"><button aria-label="Close menu">×</button></form>
+  <nav aria-label="More screens">
+    <a href="/frame/hv/today/"><svg viewBox="0 0 24 24"><path d="M2 17h20M4 21h16M6 17a6 6 0 0 1 12 0M12 3v4m-9 1 3 3m15-3-3 3"/></svg>Today</a>
+    <a href="/frame/hv/calendar/"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</a>
+    <a id="kids"><svg viewBox="0 0 24 24"><path d="M3 12 4 3l6 4h4l6-4 1 9a9 9 0 0 1-18 0ZM8 12v1m8-1v1m-5 3 1 1 1-1"/></svg>Kids</a>
+    <a href="/frame/hv/photos/"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 5-6 6 6"/></svg>Photos</a>
+    <a href="/frame/hv/music/"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg>Music</a>
+    <a href="/frame/hv/standby/"><svg viewBox="0 0 24 24"><path d="M8 4a9 9 0 1 0 8 0m-4-2v10"/></svg>Standby</a>
+    <button id="sleep" hidden>Sleep mode</button>
+  </nav>
+</dialog>
 <script src="/frame/hv/config.js"></script>
 <script src="/frame/shared/cond.js?v=1"></script>
-<script src="/frame/hv/hv.js?v=13"></script>
-<script src="/frame/hv/faces/sched.js?v=3"></script>
-<script src="/frame/hv/launch/launch.js?v=37"></script>
+<script src="/frame/hv/hv.js?v=18"></script>
+<script src="/frame/hv/faces/sched.js?v=4"></script>
+<script src="/frame/hv/solarium.js?v=3"></script>
+<script src="/frame/hv/launch/launch.js?v=40"></script>
 </body>
 </html>

@@ -1,22 +1,29 @@
-/* Night: red/amber on black, readable at backlight 12/255. No white anywhere, no area brighter than --a1. */
-:root{--a1:#b5432c;--a2:#7d2f20;--a3:#62291c;--well:#150a07}
-body.nt{background:#000;color:var(--a1)}
-.nt-stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;cursor:default}
-.nt-shift{width:84vw;display:flex;flex-direction:column;align-items:center;transition:transform 2s linear;will-change:transform}
-.nt-clock{font-size:36vh;line-height:.9;font-weight:300;letter-spacing:-.04em;color:var(--a1);white-space:nowrap}
-.nt-date{font-size:5vh;font-weight:600;color:var(--a2);margin-top:2.4vh;letter-spacing:-.01em}
-.nt-row{display:flex;gap:1.6vw;margin-top:6vh;width:100%;justify-content:center}
-.nt-card{flex:1 1 0;max-width:26vw;min-width:0;background:var(--well);border-radius:var(--r-lg);padding:2.4vh 1.6vw;display:flex;flex-direction:column;gap:.8vh}
-.nt-card h3{margin:0;font-size:2.2vh;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--a3);display:flex;align-items:center;gap:.8vh}
-.nt-card h3 svg{width:2.8vh;height:2.8vh;flex:none}
-.nt-card b{font-family:var(--sfr);font-size:5vh;font-weight:600;line-height:1.05;letter-spacing:-.02em;color:var(--a1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nt-card small{font-size:2.6vh;font-weight:600;color:var(--a2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* chrome pieces, tinted so nothing is white */
-.nt .hv-chip{background:var(--well);color:var(--a2)}
-.nt .hv-tpill{background:var(--well);color:var(--a1);box-shadow:none}
-.nt .hv-tpill i{background:var(--a2)}
-.nt .hv-tpill.done{background:var(--a1);color:#000;animation:none}
-.nt .hv-tpill.done i{background:#000}
-.nt .hv-toast{background:var(--well);color:var(--a1)}
-.nt-card b.ev{white-space:normal;font-size:4.2vh;line-height:1.1;max-height:2.2em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-html.look-glass body,html.look-glass body[class*="wall-"]{background:#000!important}
+/* Keep the background stationary. Only the foreground moves for burn-in protection. */
+body.solarium{display:block;background:#0c0e19;color:#f3dfc8}
+main{position:relative;overflow:hidden;height:100%;background:
+  radial-gradient(ellipse 69% 20% at 51% 89%,rgba(218,146,122,.28),transparent 88%),
+  linear-gradient(#0c0e19,#121422 29%,#202133 53%,#353345 72%,#483744 89%,#282031)}
+#stage,#shift{position:absolute;inset:0}
+#shift{pointer-events:none;animation:nightfall .84s var(--ease)}
+#shift a{pointer-events:auto}
+@keyframes nightfall{from{opacity:0}}
+.brand,#date,#timer{position:absolute;font:340 2vh system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase}
+.brand{left:4.1vw;top:5.2vh;color:#deccbf}
+.stars{position:absolute;left:14vw;top:37vh;width:.27vh;height:.27vh;border-radius:50%;background:currentColor;
+  box-shadow:11vw -22vh,17.5vw -29vh,60.7vw -21vh,70vw -8vh}
+#clock{position:absolute;top:23.55vh;left:5%;width:90%;height:22.85vh;text-align:center}
+#clock svg{display:block;height:100%;margin:auto;fill:none;stroke:currentColor;stroke-width:2.45}
+#date{top:50.45vh;width:100%;text-align:center;padding-left:.32em;font-size:2.35vh;letter-spacing:.32em}
+.orbit{position:absolute;top:62.9vh;left:-2vw;width:104vw;height:16.5vh}
+.orbit>svg:first-child{width:100%;height:100%;fill:none;stroke-width:1}
+.moon{position:absolute;width:7.2vh;height:7.2vh;left:74%;top:22%;margin:-3.6vh;border-radius:50%;
+  background:radial-gradient(ellipse at 65% 66%,rgba(255,210,159,.25),transparent 68%)}
+.orbit:before{content:"";position:absolute;left:74%;top:22%;width:19vh;height:19vh;margin:-9.5vh;
+  background:radial-gradient(circle,rgba(255,216,166,.38),rgba(244,193,136,.09) 38%,transparent 69%)}
+.morning{position:absolute;left:8%;right:8%;top:89.5%;transform:translateY(-50%);
+  display:flex;align-items:center;justify-content:center;gap:4vw;font:350 max(16px,2.12vh) system-ui,sans-serif;letter-spacing:.14em}
+#sunrise{display:flex;gap:1.4vw;flex:none;align-items:center}
+#sunrise svg{width:5.8vh;height:3.4vh;stroke:currentColor;stroke-width:1.5;fill:none}
+#event,#timer{min-width:64px;line-height:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#event{max-width:55vw;letter-spacing:.065em}
+#timer{right:4.1vw;top:calc(6.5vh - 32px);max-width:58vw;letter-spacing:.12em;text-align:right}

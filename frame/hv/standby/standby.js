@@ -11,7 +11,7 @@
    RUN photos in a row. Photos stay up for Settings > Photo interval (hv-idle slide, 15/30/60 s, default 30),
    other faces for Face interval (hv-idle face, 15/30/60/120 s, default 30). Tall photos on a wide frame follow
    Settings > Tall photos (hv-idle tall): 'blur' shows each one whole over a blurred copy (made on the server,
-   ?blur=1), 'pair' shows two side by side, 'both' pairs them and shows a tall photo with no partner left whole. Settings > Appearance (hv-idle shade, 0/30/60) lays that much black over the stage. Severe weather
+   ?blur=1), 'pair' shows two side by side, 'both' pairs them and shows a tall photo with no partner left whole. Setup > Standby dimming (hv-idle shade, 0/30/60) lays that much black over the stage. Severe weather
    (while a Severe/Extreme alert is active) and Now Playing (every other slide while music plays) still
    interrupt whatever is scheduled.
 
@@ -37,10 +37,7 @@ window.HVStandby={
   var NIGHT='/frame/hv/night/'+(Q.get('back')==='faces'?'?back=faces':'');   // the Night clock is its own page
   if(PIN==='night'){location.replace(NIGHT);return;}
   var stage=document.getElementById('stage');
-  var IDLE={slide:30,face:30,shade:0,tall:'both'},RUN=3;   // Settings > When untouched (settings/settings.js)
-  try{var iv=JSON.parse(localStorage.getItem('hv-idle')||'null')||{};
-    if([15,30,60].indexOf(+iv.slide)>=0)IDLE.slide=+iv.slide;if([15,30,60,120].indexOf(+iv.face)>=0)IDLE.face=+iv.face;if([0,30,60].indexOf(+iv.shade)>=0)IDLE.shade=+iv.shade;
-    if(['blur','pair','both'].indexOf(iv.tall)>=0)IDLE.tall=iv.tall;}catch(e){}
+  var IDLE=HV.idleCfg,RUN=3;
   var data={frame:null,photos:[],music:null,plan:null,alerts:[]};
   var seenSevere={};   // severe alert ids already shown: a new one jumps the queue once
   var faceIx=0, slideN=0, cur=null, timer=null, order={deck:[],last:null};
@@ -263,17 +260,22 @@ window.HVStandby={
 
   /* ---------- today (replaces the bare big date) ---------- */
   function todayFace(){
-    var t=HV.local(),key=dayKeyOf(t),wx=data.frame&&data.frame.weather,din=dinnerOn(key),up=upcoming(3),timers=(HV.state.timers||[]).length;
+    var t=HV.local(),key=dayKeyOf(t),wx=data.frame&&data.frame.weather,din=dinnerOn(key),up=upcoming(3);
     var ev='';up.forEach(function(e){var s=HV.local(new Date(e.start));
       ev+='<div class="hv-row"><i style="background:'+HV.calColor(e.cal)+'"></i><span class="t">'+HV.esc(e.title)+'</span><span class="v">'+(dayKeyOf(s)===key?'':HV.dayWord(new Date(e.start))+' ')+whenLabel(e)+'</span></div>';});
     var tomorrow=dayWx(dayKeyOf(addDays(1)));
-    return el('f-today','<div class="l"><div class="d">'+HV.DAYS[t.dow].toUpperCase()+'</div><div class="n">'+t.d+'</div><div class="m">'+HV.MONTHS[t.mo-1]+' '+t.y+'</div></div>'+
+    var d=el('f-today','<div class="l"><div class="d">'+HV.DAYS[t.dow].toUpperCase()+'</div><div class="n">'+t.d+'</div><div class="m">'+HV.MONTHS[t.mo-1]+' '+t.y+'</div></div>'+
       '<div class="r">'+
         (wx&&wx.temp_f!=null?'<div class="hv-card dark wx">'+icon(wxIcon(wx.code,wx.is_day),'big')+'<div><b>'+Math.round(wx.temp_f)+'° '+kind(wx.code,wx.is_day)+'</b><span>'+hilo(wx)+(wx.precip_pct>=30?' · '+wx.precip_pct+'% rain':'')+
           (tomorrow?' · Tomorrow '+Math.round(tomorrow.hi_f)+'°':'')+'</span></div></div>':'')+
         '<div class="hv-card dark"><h3>Coming up</h3>'+(ev||'<div class="hv-empty">Nothing on the calendars for two weeks</div>')+'</div>'+
-        '<div class="hv-card dark din">'+icon('fork','big')+'<div><span>Dinner tonight</span><b>'+(din?HV.esc(din):'Not planned yet')+'</b></div>'+(timers?'<em>'+timers+' timer'+(timers>1?'s':'')+' running</em>':'')+'</div>'+
-      '</div>');
+        '<div class="hv-card dark din">'+icon('fork','big')+'<div><span>Dinner tonight</span><b>'+(din?HV.esc(din):'Not planned yet')+'</b></div><em></em></div></div>');
+    d.updateTimers=function(){
+      var count=(HV.state.timers||[]).length,badge=d.querySelector('.din em');
+      badge.hidden=!count;
+      badge.textContent=count+' timer'+(count===1?'':'s');
+    };
+    d.updateTimers();return d;
   }
 
   /* ---------- coming up: the list, with today's weather and dinner beside it ---------- */
@@ -630,23 +632,31 @@ window.HVStandby={
       '<div><b>'+HV.esc(x.t)+'</b><span>'+HV.esc(x.s)+'</span></div></div>';});
     if(!gr.rows.length)ready+='<div class="bev none"><b>'+(gr.off?'Nothing to plan for, enjoy it':'Nothing special today')+'</b></div>';
     ready+='</div>';
-    /* at home: running timers, an open door, inside, the shopping list */
-    var fs=[],tms=HV.state.timers||[],S=data.shop;
-    tms.slice(0,2).forEach(function(x){fs.push({c:'warn',i:'clock',t:x.label||'Timer',s:'Timer running',tm:x.ends});});
-    if(ind.door)fs.push({c:'warn',i:'warn',t:ind.door.name+' is open',s:'Door sensor'});
-    if(ind.f!=null)fs.push({c:'in '+(ind.f<66?'t-cold':ind.f<71?'t-cool':ind.f<76?'t-comfy':ind.f<80?'t-warm':'t-hot'),i:'house',
-      t:'Inside '+(Math.round(ind.f*10)/10)+'°'+(ind.hum!=null?' · '+Math.round(ind.hum)+'%':''),s:ind.ac?ind.ac.name+(ind.ac.on?' on · '+String(ind.ac.state).toLowerCase():' off'):'Humidity'});
-    if(S){var todo=(S.items||[]).filter(function(x){return !x.checked;}).map(function(x){return x.name;});
-      fs.push(S.left?{c:'blue',i:'cart',t:S.left+' to buy',s:todo.slice(0,4).join(', ')}:{c:'',i:'cart',t:'Nothing on the list',s:'Shopping'});}
-    if(!tms.length&&fs.length<3)fs.push({c:'',i:'clock',t:'No timers running',s:'Kitchen timers'});
-    var home='<div class="bc bhome"><h3>At home</h3>';
-    fs.slice(0,3).forEach(function(x){home+='<div class="bf '+x.c+'"><span class="bfi">'+(BIC[x.i]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+BIC[x.i]+'</svg>':icon(x.i))+'</span>'+
-      '<div><b>'+HV.esc(x.t)+'</b><span>'+HV.esc(x.s)+'</span></div>'+(x.tm?'<u class="tnum btm" data-e="'+x.tm+'"></u>':'')+'</div>';});
-    home+='</div>';
-    var d=el('f-board','<div class="btop">'+hero+wx+'</div><div class="brow">'+cal+ready+home+'</div>');
+    var d=el('f-board','<div class="btop">'+hero+wx+'</div><div class="brow">'+cal+ready+'<div class="bc bhome"></div></div>');
+    d.updateTimers=function(){
+      /* at home: running timers, an open door, inside, the shopping list */
+      var fs=[],tms=HV.timers(),S=data.shop;
+      tms.slice(0,2).forEach(function(x){fs.push({c:'warn',i:'clock',t:x.label||'Timer',s:HV.timerInfo(x).status,tm:x.id});});
+      if(ind.door)fs.push({c:'warn',i:'warn',t:ind.door.name+' is open',s:'Door sensor'});
+      if(ind.f!=null)fs.push({c:'in '+(ind.f<66?'t-cold':ind.f<71?'t-cool':ind.f<76?'t-comfy':ind.f<80?'t-warm':'t-hot'),i:'house',
+        t:'Inside '+(Math.round(ind.f*10)/10)+'°'+(ind.hum!=null?' · '+Math.round(ind.hum)+'%':''),s:ind.ac?ind.ac.name+(ind.ac.on?' on · '+String(ind.ac.state).toLowerCase():' off'):'Humidity'});
+      if(S){var todo=(S.items||[]).filter(function(x){return !x.checked;}).map(function(x){return x.name;});
+        fs.push(S.left?{c:'blue',i:'cart',t:S.left+' to buy',s:todo.slice(0,4).join(', ')}:{c:'',i:'cart',t:'Nothing on the list',s:'Shopping'});}
+      if(!tms.length&&fs.length<3)fs.push({c:'',i:'clock',t:'No timers running',s:'Kitchen timers'});
+      var home='<h3>At home</h3>';
+      fs.slice(0,3).forEach(function(x){home+='<div class="bf '+x.c+'"><span class="bfi">'+(BIC[x.i]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+BIC[x.i]+'</svg>':icon(x.i))+'</span>'+
+        '<div><b>'+HV.esc(x.t)+'</b><span>'+HV.esc(x.s)+'</span></div>'+(x.tm?'<u class="tnum btm" data-id="'+x.tm+'"></u>':'')+'</div>';});
+      d.querySelector('.bhome').innerHTML=home;
+    };
+    d.updateTimers();
     d.tick=function(){
       var c=d.querySelector('.bclk b'),a=d.querySelector('.bclk span');if(c){c.textContent=HV.hm();a.textContent=HV.ampm();}
-      var ts=d.querySelectorAll('.btm'),nw=HV.now().getTime()/1000;for(var j=0;j<ts.length;j++){var l=(+ts[j].getAttribute('data-e'))-nw;ts[j].textContent=l<=0?'Done':HV.mmss(l);}};
+      var timers=HV.timers();
+      Array.prototype.forEach.call(d.querySelectorAll('.btm'),function(node){
+        var t=timers.filter(function(x){return x.id===node.dataset.id;})[0];
+        node.textContent=t?HV.timerInfo(t).text:'';
+      });
+    };
     d.tick();d.fast=true;
     setTimeout(function(){bFit(d);
       var tg=d.querySelector('.btags');while(tg&&tg.children.length>1&&tg.scrollWidth>tg.clientWidth+1)tg.removeChild(tg.lastChild);},0);   // after the slide is in the page: real sizes
@@ -725,6 +735,14 @@ window.HVStandby={
     clearTimeout(timer);
     if(!PIN)timer=setTimeout(show,/photo|depth|plain/.test(d.className)?IDLE.slide*1000:IDLE.face*1000);
   }
+  var timerKey='';
+  HV.on(function(){
+    var next=HV.timers().map(function(t){return t.id+':'+HV.timerInfo(t).status;}).join(',');
+    if(next!==timerKey&&cur&&cur.updateTimers){
+      cur.updateTimers();if(cur.tick)cur.tick();
+    }
+    timerKey=next;
+  });
   setInterval(function(){if(cur&&cur.tick&&(cur.fast||HV.local().s<2))cur.tick();},1000);
   setInterval(function(){load().then(function(){if(!PIN&&HV.facesOn().alert&&newSevere())show();});},60000);
 

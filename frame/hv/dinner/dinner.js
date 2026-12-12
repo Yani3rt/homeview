@@ -1,84 +1,155 @@
-/* Tonight's dinner, with ingredients and a step-by-step cook view. ES5.
-   Reads : GET /api/meals/plan (tonight), /api/meals/recipe?id=, /api/meals/browse (ideas when nothing is planned)
-   Writes: POST /api/hv/timer {action:'start', label, seconds} for the quick timers (config.json "timers")
-   URL   : ?id=<recipe id> shows that recipe instead of tonight's; ?cook=1 opens the steps; ?sheet=ing the ingredients. */
+/* Tonight or ?id=…; ?cook=1 and ?sheet=ing link straight to the kitchen tools. */
 (function(){
-  var root=document.getElementById('root'),esc=HV.esc;
-  function q(k){var m=location.search.match(new RegExp('[?&]'+k+'=([^&]*)'));return m?decodeURIComponent(m[1]):'';}
-  function $(i){return document.getElementById(i);}
-  function img(u,size){return u?String(u)+'/'+(size||'large'):'';}
-  var R=null,step=0,plan=null;
-
+  'use strict';
+  function $(id){return document.getElementById(id);}
+  var root=$('root'),sheet=$('sheet'),esc=HV.esc,query=new URLSearchParams(location.search);
+  var dock=HV.solariumShell({active:'meals',title:'Meals'});
+  var plan,recipe,favorites,step=0,quick=(HV.cfg.timers||[]).slice(0,4);
+  var heart='<path d="M12 21 3.5 12a5.6 5.6 0 1 1 8.5-7 5.6 5.6 0 1 1 8.5 7Z"/>';
+  var fork='<path d="M4 2v6a3 3 0 0 0 6 0V2M7 2v20M20 2q-6 3-6 12h6v8z"/>';
+  function icon(path){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';}
+  function photo(r,size){
+    return '<div class="k-photo">'+icon(fork)+(r.thumb?'<img alt="" src="'+esc(r.thumb)+'/'+size+'" onload="this.className=\'ld\'" onerror="this.remove()">':'')+'</div>';
+  }
+  function planLink(){
+    var path=HV.SCREENS.meals;
+    if(recipe&&(!plan||!plan.tonight||plan.tonight.id!==recipe.id))path+='?open='+encodeURIComponent(recipe.id);
+    else if(plan)path+='?plan='+plan.today;
+    return '<a id="change" href="'+path+'">Meal plan'+icon('<path d="M3 12h18m-7-7 7 7-7 7"/>')+'</a>';
+  }
+  function message(s){
+    root.innerHTML='<div class="k-state">'+esc(s)+'</div>';dock.innerHTML=planLink();
+  }
   function empty(){
-    root.innerHTML='<div class="dn-empty"><div class="eh"><h1>Nothing planned tonight</h1><p>Pick one of these, or open Meals to plan the week.</p></div>'+
-      '<div class="picks" id="picks"><div class="none">Loading ideas</div></div>'+
-      '<div class="ef"><button class="dn-b" id="pick">Open Meals</button>'+(plan&&plan.tomorrow?'<div class="nx">Tomorrow: <b>'+esc(plan.tomorrow.name)+'</b></div>':'')+'</div></div>';
-    $('pick').onclick=function(){location.href='/frame/hv/meals/?plan='+(plan?plan.today:'');};
-    HVJson('/api/meals/random').then(function(a){return HVJson('/api/meals/browse').then(function(b){return (a.results||[]).concat(b.results||[]);});})
-      .then(function(list){
-        var seen={},picks=[],t=HV.local(),n=t.d;
-        list.forEach(function(r){if(!seen[r.id]&&!/^(Dessert|Breakfast|Side|Starter)$/.test(r.category||'')){seen[r.id]=1;picks.push(r);}});   // dinner ideas only
-        if(picks.length>3){var first=picks.shift(),rest=picks.slice((n*3)%Math.max(1,picks.length-2));picks=[first].concat(rest).slice(0,3);}
-        var h='';picks.forEach(function(r){
-          h+='<a class="pk" href="/frame/hv/meals/?open='+encodeURIComponent(r.id)+(plan?'&plan='+plan.today:'')+'"><span class="pp" style="background-image:url(\''+esc(img(r.thumb,'medium'))+'\')"></span>'+
-            '<span class="pi"><b>'+esc(r.name)+'</b><span class="pm"><span class="tm">'+esc([r.category,r.area].filter(Boolean).join(' · ')||'Recipe')+'</span></span></span></a>';});
-        $('picks').innerHTML=h||'<div class="none">No ideas came back. Open Meals to search.</div>';
-      },function(e){$('picks').innerHTML='<div class="none">'+esc((e&&e.message)||'TheMealDB did not answer')+'</div>';});
+    root.innerHTML='<section class="ideas"><h1>Nothing planned tonight</h1><div id="picks">Loading ideas</div></section>';
+    dock.innerHTML=planLink()+(plan.tomorrow?'<a class="tomorrow" href="?id='+encodeURIComponent(plan.tomorrow.id)+'">Tomorrow · '+esc(plan.tomorrow.name)+'</a>':'');
+    function ideas(path){return HVJson('/api/meals/'+path).then(function(d){return d.results;},function(){return null;});}
+    Promise.all([ideas('random'),ideas('browse')]).then(function(lists){
+      if(!lists[0]&&!lists[1]){$('picks').textContent='Recipes unavailable';return;}
+      var seen=Object.create(null);
+      var picks=(lists[0]||[]).concat(lists[1]||[]).filter(function(r){
+        if(seen[r.id]||/^(Dessert|Breakfast|Side|Starter)$/.test(r.category))return false;
+        seen[r.id]=true;return true;
+      });
+      if(picks.length>3){
+        var start=1+HV.local().d%(picks.length-2);
+        picks=[picks[0]].concat(picks.slice(start,start+2));
+      }
+      $('picks').innerHTML=picks.map(function(r){
+        return '<a href="'+HV.SCREENS.meals+'?open='+encodeURIComponent(r.id)+'&amp;plan='+plan.today+'">'+photo(r,'medium')+'<span>'+esc(r.name)+'</span></a>';
+      }).join('')||'No recipes found';
+    });
   }
 
-  function timersHTML(){
-    var ts=HV.cfg.timers||[],h='';
-    ts.slice(0,4).forEach(function(t,i){h+='<button class="glass tq" data-t="'+i+'">'+esc(t.label)+' · '+Math.round(t.seconds/60)+' min</button>';});
-    return h;
+  function orbit(){
+    var marks='';
+    for(var i=0;i<30;i++)marks+='<path transform="rotate('+i*12+' 270 270)" d="M270 2v14"/>';
+    return '<svg viewBox="0 0 540 540" aria-hidden="true"><circle cx="270" cy="270" r="261"/>'+marks+'</svg>';
   }
+  function info(r){
+    var servings=String(r.servings||'').trim();
+    if(/^\d+([–-]\d+)?$/.test(servings))servings='Serves '+servings;
+    return [r.total_time,servings].filter(Boolean).join('　·　');
+  }
+  function count(n,label){return n+' '+label+(n===1?'':'s');}
   function show(){
-    var r=R,tonight=plan&&plan.tonight&&plan.tonight.id===r.id,eb=tonight?'Tonight':plan&&plan.tomorrow&&plan.tomorrow.id===r.id?'Tomorrow':'Recipe';
-    root.innerHTML='<img class="dn-photo" id="ph" alt="" src="'+esc(img(r.thumb))+'"><div class="dn-shade"></div>'+
-      '<div class="dn-info"><div class="eb">'+eb+'</div><h1 class="dn-name">'+esc(r.name)+'</h1>'+
-      '<div class="dn-sub">'+esc([r.category,r.area].filter(Boolean).join(' · '))+'</div>'+
-      '<div class="panels"><div class="gp"><small>Ingredients</small><b>'+r.ingredients.length+'</b><span>'+esc(r.ingredients.slice(0,3).map(function(g){return g.name;}).join(', '))+(r.ingredients.length>3?'…':'')+'</span></div>'+
-        '<div class="gp"><small>Steps</small><b>'+r.steps.length+'</b><span>'+esc(r.steps.length?r.steps[0].slice(0,60)+(r.steps[0].length>60?'…':''):'No steps listed')+'</span></div>'+
-        '<div class="gp go" id="gocook"><small>Ready?</small><b>Cook</b><span>One step at a time</span></div></div>'+
-      '<div class="facts">'+timersHTML()+'</div>'+
-      '<div class="dn-btns"><button class="dn-b main" id="ing">Ingredients</button><button class="dn-b" id="chg">'+(tonight?'Change dinner':'Plan this')+'</button></div></div>'+
-      '<div class="dn-sheet" id="sheet"></div><div class="dn-cook" id="cook"></div>';
-    $('ph').onload=function(){this.className='dn-photo on';};
-    $('ing').onclick=openIng;
-    $('gocook').onclick=function(){openCook(0);};
-    $('chg').onclick=function(){location.href=tonight?'/frame/hv/meals/?plan='+plan.today:'/frame/hv/meals/?open='+encodeURIComponent(r.id);};
-    root.querySelector('.facts').onclick=function(e){var b=e.target.closest('[data-t]');if(!b)return;var t=(HV.cfg.timers||[])[+b.getAttribute('data-t')];
-      HV.post('/api/hv/timer',{action:'start',label:t.label,seconds:t.seconds}).then(function(){HV.toast(t.label+' timer started');},function(x){HV.toast(x.message);});};
+    var r=recipe,day=plan&&plan.tonight&&plan.tonight.id===r.id?'Tonight':
+      plan&&plan.tomorrow&&plan.tomorrow.id===r.id?'Tomorrow':'Recipe';
+    var links=[];
+    if(r.ingredients.length)links.push('<button data-ing>'+count(r.ingredients.length,'ingredient')+'</button>');
+    if(r.steps.length)links.push('<button data-cook>'+count(r.steps.length,'step')+'</button>');
+    if(quick.length)links.push('<button data-timers>Quick timers</button>');
+    var name=r.name||'Untitled recipe';
+    root.innerHTML='<section class="dish"><span>'+day+'</span><h1 class="'+(name.length>80?'extended':name.length>42?'long':name.length>27?'medium':'')+'">'+esc(name)+'</h1>'+
+      (info(r)?'<div class="meta">'+esc(info(r))+'</div>':'')+'</section>'+
+      '<div class="orbit">'+orbit()+photo(r,'large')+'<i class="sun"></i></div>'+
+      '<div class="tools'+(links.length>1?' linked':'')+'">'+links.join('')+'</div>';
+    dock.innerHTML=(r.steps.length?'<button class="primary" data-cook>'+icon('<path fill="currentColor" stroke="none" d="M6 3v18l15-9Z"/>')+'Start cooking</button>':
+      r.ingredients.length?'<button class="primary" data-ing>Ingredients</button>':'')+
+      '<button id="save" disabled></button>'+planLink();
+    updateSave();
   }
-  function openIng(){
-    var r=R,h='<div class="dn-sh"><h2>Ingredients</h2><div class="legend">'+r.ingredients.length+' for '+esc(r.name)+'</div><button class="dn-x" id="sx">Close</button></div><div class="dn-ing">';
-    r.ingredients.forEach(function(g){h+='<div class="dn-row"><b>'+esc(g.name)+'</b><span>'+esc(g.measure)+'</span></div>';});
-    $('sheet').innerHTML=h+'</div>';$('sheet').classList.add('on');
-    $('sx').onclick=function(){$('sheet').classList.remove('on');};
+  function updateSave(){
+    var btn=$('save');if(!btn)return;
+    var on=favorites&&favorites.some(function(r){return r.id===recipe.id;});
+    btn.innerHTML=icon(heart)+(on?'Saved':'Save');
+    btn.disabled=!favorites;btn.setAttribute('aria-pressed',String(!!on));
   }
-  function openCook(i){
-    var r=R,n=r.steps.length;if(!n){HV.toast('This recipe has no steps listed');return;}
-    step=Math.max(0,Math.min(n-1,i));
-    var c=$('cook');
-    c.innerHTML='<div class="ck-top"><button class="dn-x" id="cx">Done</button><div class="ck-n tnum">Step '+(step+1)+' of '+n+'</div><button class="dn-x" id="ci">Ingredients</button></div>'+
-      '<div class="ck-body"><div class="ck-step">'+esc(r.steps[step])+'</div></div>'+
-      '<div class="ck-nav"><button class="dn-b" id="cp"'+(step===0?' disabled':'')+'>Back</button><div class="ck-dots">'+dots(n)+'</div><button class="dn-b main" id="cn">'+(step===n-1?'Finish':'Next')+'</button></div>';
-    c.classList.add('on');document.body.classList.add('hv-cover');
-    function shut(){c.classList.remove('on');document.body.classList.remove('hv-cover');}
-    $('cx').onclick=shut;
-    $('ci').onclick=openIng;
-    $('cp').onclick=function(){openCook(step-1);};
-    $('cn').onclick=function(){if(step===n-1){shut();HV.toast('Enjoy dinner');}else openCook(step+1);};
+  function save(){
+    var btn=$('save'),on=btn.getAttribute('aria-pressed')!=='true';
+    btn.disabled=true;
+    HV.post('/api/meals/favorites',{id:recipe.id,on:on}).then(function(d){
+      favorites=d.favorites;updateSave();
+    },function(e){updateSave();HV.toast(e.message);});
   }
-  function dots(n){var h='',i;if(n>14)return '';for(i=0;i<n;i++)h+='<i'+(i===step?' class="on"':'')+'></i>';return h;}
+  function panel(title,content){
+    sheet.innerHTML='<header><h2 id="sheet-title">'+title+'</h2><button class="close">Close</button></header>'+content;
+    sheet.showModal();sheet.scrollTop=0;
+  }
+  function ingredients(){
+    if(!recipe.ingredients.length){HV.toast('No ingredients listed');return;}
+    panel('Ingredients',recipe.ingredients.map(function(g){
+      return '<div class="ingredient"><span>'+esc(g.name)+'</span><b>'+esc(g.measure)+'</b></div>';
+    }).join(''));
+  }
+  function timers(){
+    panel('Quick timers',quick.map(function(t,i){
+      return '<button class="quick" data-t="'+i+'">'+esc(t.label)+'<span>'+HV.mmss(t.seconds)+'</span></button>';
+    }).join(''));
+  }
+  sheet.onclick=function(e){
+    var b=e.target.closest('button');if(!b)return;
+    sheet.close();
+    if(b.hasAttribute('data-t')){
+      var t=quick[+b.dataset.t];
+      HV.post('/api/hv/timer',{action:'start',label:t.label,seconds:t.seconds}).then(function(){
+        HV.toast(t.label+' timer started');HV.refreshState();
+      },function(x){HV.toast(x.message);});
+    }
+  };
+  function cook(i){
+    var n=recipe.steps.length;
+    if(!n){HV.toast('No steps listed');return;}
+    step=i;
+    if(!$('instruction')){
+      document.body.setAttribute('data-idle','off');
+      root.querySelector('.dish').remove();
+      root.querySelector('.tools').remove();
+      root.insertAdjacentHTML('beforeend','<section class="cooking" aria-live="polite"><div id="step"></div><article id="instruction"></article>'+
+        '<div class="cook-tools">'+(recipe.ingredients.length?'<button data-ing>Ingredients</button>':'')+
+        (quick.length?'<button data-timers>Quick timers</button>':'')+'</div></section>');
+      dock.innerHTML='<button id="exit">Close</button><button id="previous">Back</button><button class="primary" id="next"></button>';
+    }
+    $('step').textContent='Step '+(i+1)+' of '+n;
+    $('instruction').textContent=recipe.steps[i];
+    $('instruction').scrollTop=0;
+    $('previous').disabled=!i;
+    $('next').textContent=i===n-1?'Finish':'Next';
+    root.querySelector('.sun').style.transform='rotate('+((i+1)*360/n)+'deg)';
+  }
+  root.onclick=dock.onclick=function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-ing'))ingredients();
+    else if(b.hasAttribute('data-cook'))cook(0);
+    else if(b.hasAttribute('data-timers'))timers();
+    else if(b.id==='save')save();
+    else if(b.id==='previous')cook(step-1);
+    else if(b.id==='next'&&step<recipe.steps.length-1)cook(step+1);
+    else if(b.id==='exit'||b.id==='next'){document.body.removeAttribute('data-idle');show();}
+  };
 
-  function loadRecipe(id){
-    return HVJson('/api/meals/recipe?id='+encodeURIComponent(id)).then(function(d){R=d.recipe;show();
-      if(q('cook')==='1')openCook(0);if(q('sheet')==='ing')openIng();},
-      function(e){root.innerHTML='<div class="dn-empty"><div class="eh"><h1>That recipe did not load</h1><p>'+esc((e&&e.message)||'TheMealDB did not answer')+'</p></div></div>';});
-  }
-  HV.chrome();HV.back('Home');
+  message('Loading dinner');
   HVJson('/api/meals/plan').then(function(p){plan=p;},function(){}).then(function(){
-    var id=q('id')||(plan&&plan.tonight&&plan.tonight.id);
-    if(id)loadRecipe(id);else empty();
+    var id=query.get('id')||(plan&&plan.tonight&&plan.tonight.id);
+    if(!id){if(plan)empty();else message('Meal plan unavailable');return;}
+    HVJson('/api/meals/favorites').then(function(d){favorites=d.favorites||[];updateSave();},function(){HV.toast('Favorites unavailable');});
+    HVJson('/api/meals/recipe?id='+encodeURIComponent(id)).then(function(d){
+      recipe=d.recipe;
+      if(!recipe){message('Recipe unavailable');return;}
+      recipe.ingredients=recipe.ingredients||[];recipe.steps=recipe.steps||[];
+      show();
+      if(query.get('cook')==='1')cook(0);
+      if(query.get('sheet')==='ing')ingredients();
+    },function(){message('Recipe unavailable');});
   });
 })();

@@ -150,13 +150,14 @@ def item_doc(it, s, unit):
     if s is None:
         d.update(kind='missing', state='Not found in Home Assistant', avail=False); return d
     st = s.get('state')
-    d['avail'] = st not in ('unavailable', 'unknown') or domain in RUN
+    # Scenes/buttons may have no last-run timestamp until their first use.
+    d['avail'] = st != 'unavailable' and (st != 'unknown' or domain in RUN)
     if domain in TOGGLE:
         d.update(kind='toggle', on=st == 'on')
         if domain == 'light':
             modes = a.get('supported_color_modes') or []
-            d['dimmable'] = any(m != 'onoff' for m in modes) or 'brightness' in a
             b = a.get('brightness')
+            d['dimmable'] = any(m not in ('onoff', 'unknown') for m in modes) if modes else isinstance(b, (int, float))
             d['pct'] = int(round(b * 100 / 255.0)) if st == 'on' and isinstance(b, (int, float)) else None
         d['state'] = ('On' + (' · %d%%' % d['pct'] if d.get('pct') is not None else '')) if st == 'on' else 'Off'
     elif domain == 'automation':
@@ -175,7 +176,7 @@ def item_doc(it, s, unit):
         d.update(kind='sensor', state=_fmt_state(s, domain, a), dc=a.get('device_class') or '')
         if domain == 'binary_sensor':
             d['on'] = st == 'on'
-    if st == 'unavailable' and domain not in RUN:
+    if not d['avail']:
         d['state'] = 'Unavailable'
     return d
 

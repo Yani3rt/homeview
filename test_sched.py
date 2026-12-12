@@ -66,6 +66,12 @@ class SchedTest(unittest.TestCase):
                 "return S.isNight(S.load(ON),1,23*60+30);")
         self.assertFalse(r)
 
+    def test_night_ends_at_next_groups_first_block(self):
+        r = run("var s=S.normalize({groups:[{days:[5],blocks:[{start:300,faces:['photos']},{start:1290,faces:['night']}]},"
+                "{days:[6],blocks:[{start:405,faces:['photos']}]}]});"
+                "return [S.isNight(s,5,1289),S.isNight(s,5,1290),S.isNight(s,6,404),S.isNight(s,6,405)];")
+        self.assertEqual(r, [False, True, True, False])
+
     def test_labels(self):
         r = run("return [S.daysLabel([1,2,3,4,5]),S.daysLabel([6,0]),S.daysLabel([0,1,2,3,4,5,6]),S.daysLabel([1,2,3]),"
                 "S.daysLabel([2,4]),S.daysLabel([0]),S.fmt(0),S.fmt(1035),S.blockName(300),S.blockName({start:1380}),S.blockName(S.load(ON).groups[0].blocks[1])];")

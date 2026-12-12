@@ -21,34 +21,45 @@
   function dayLong(k){var d=pd(k);return HV.DAYS[d.getUTCDay()]+', '+HV.MONTHS[d.getUTCMonth()].slice(0,3)+' '+d.getUTCDate();}
   function img(u,size){return u?String(u)+'/'+(size||'medium'):'';}   // TheMealDB serves /small, /medium, /large
 
+  var dock=HV.solariumShell({title:'Meals',active:'meals'});
   var S={view:q('view')==='week'?'week':'browse',cats:[],cat:'',q:q('q'),results:null,err:'',plan:null,
          planFor:/^\d{4}-\d{2}-\d{2}$/.test(q('plan'))?q('plan'):'',cur:null,sel:'',busy:false,seq:0,
-         mine:'',favs:[],usuals:[],pap:false,papCat:'',papInfo:null,papT:null};   // pap: showing Paprika recipes   // mine: 'fav' or 'usual' while one of those chips is showing
+         mine:'',favState:'loading',favs:[],usuals:[],pap:false,papCat:'',papInfo:null,papT:null};   // pap: showing Paprika recipes   // mine: 'fav' or 'usual' while one of those chips is showing
 
   root.innerHTML='<div class="ml-top"><h1 class="ml-title">Meals</h1><div class="ml-find">'+SEARCH+
-    '<input id="q" type="search" placeholder="Search recipes or a main ingredient" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search recipes">'+
-    '<button class="ml-clr" id="qclr" hidden aria-label="Clear">&times;</button></div><div class="ml-seg" id="seg"></div></div>'+
+    '<input id="q" type="search" placeholder="Search recipes" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search recipes">'+
+    '<button class="ml-clr" id="qclr" hidden aria-label="Clear">&times;</button></div></div>'+
     '<div class="ml-chips" id="chips"></div><div class="ml-banner" id="banner" hidden></div>'+
     '<div class="ml-scroll" id="scroll"><div class="ml-note" id="note"></div><div class="ml-grid" id="grid"></div>'+(PO?'':'<div class="ml-credit">Recipes from TheMealDB (themealdb.com)</div>')+'</div>'+
     '<div class="ml-dt" id="dt"></div><div class="ml-scrim" id="scrim"></div>'+
-    '<div class="hv-sheet ml-sheet" id="psheet"><div class="ml-sh"><div style="flex:1;min-width:0"><h2 id="ptitle">Plan dinner</h2><p>Pick a day. A day that already has a dinner gets replaced.</p></div>'+
+    '<div class="hv-sheet ml-sheet" id="psheet"><div class="ml-sh"><div style="flex:1;min-width:0"><h2 id="ptitle">Plan dinner</h2></div>'+
     '<button class="hv-pill" id="pcancel">Cancel</button></div><div class="ml-pds" id="pds"></div><div class="ml-sf"><span class="h" id="phint"></span><button class="hv-pill primary" id="pgo" style="padding:0 4vw">Plan</button></div></div>';
-  HV.chrome({light:true,camera:false,alerts:false,standby:false});HV.back('Home');
+  dock.innerHTML='<div class="ml-seg" id="seg"></div><a href="'+HV.SCREENS.dinner+'">Tonight</a><a href="'+HV.SCREENS.shopping+'">Shopping</a>';
   $('q').value=S.q;$('qclr').hidden=!S.q;
 
   /* ---------- the plan ---------- */
   function plannedOn(id){var w=(S.plan&&S.plan.week)||[],i;for(i=0;i<w.length;i++)if(w[i].meal&&w[i].meal.id===id)return w[i].date;return '';}
   function isFav(id){for(var i=0;i<S.favs.length;i++)if(S.favs[i].id===id)return true;return false;}
-  function loadFavs(){return HVJson('/api/meals/favorites').then(function(d){S.favs=d.favorites||[];S.usuals=d.usuals||[];},function(){});}
+  function loadFavs(){return HVJson('/api/meals/favorites').then(function(d){S.favs=d.favorites||[];S.usuals=d.usuals||[];S.favState='ready';},
+    function(){S.favState='failed';});}
   function ago(day){var t=S.plan?S.plan.today:'',n=t?Math.round((pd(t)-pd(day))/864e5):-1;
     return n===0?'tonight':n===1?'yesterday':n>1?n+' days ago':dayLong(day);}
-  function loadPlan(){return HVJson('/api/meals/plan').then(function(d){S.plan=d;},function(){});}
+  function loadPlan(){
+    var seq=++planSeq;
+    return HVJson('/api/meals/plan').then(function(d){
+      if(seq!==planSeq)return;
+      var changed=S.planError||!S.plan||JSON.stringify(S.plan.week)!==JSON.stringify(d.week);
+      S.plan=d;S.planError=false;
+      return changed;
+    },function(){if(seq===planSeq){S.planError=true;return true;}});
+  }
+  var planSeq=0,recipeSeq=0;
 
   /* ---------- top bar ---------- */
   function drawSeg(){
     var n=S.plan?S.plan.planned_7:0;
     $('seg').innerHTML='<button data-view="browse" class="'+(S.view==='browse'?'on':'')+'">Browse</button>'+
-      '<button data-view="week" class="'+(S.view==='week'?'on':'')+'">Next 7 days'+(S.plan?' · '+n:'')+'</button>';
+      '<button data-view="week" class="'+(S.view==='week'?'on':'')+'">Week'+(S.plan?' · '+n+'/7':'')+'</button>';
   }
   function drawChips(){
     var e=$('chips');
@@ -69,37 +80,42 @@
     e.innerHTML=h;
   }
   function drawBanner(){
-    var b=$('banner'),sc=$('scroll');
-    if(S.planFor&&S.view==='browse'){b.hidden=false;sc.className='ml-scroll pl';
-      b.innerHTML='Picking dinner for '+esc(dayLong(S.planFor))+'. Tap a recipe, then Plan.<button class="hv-pill" id="bx" style="height:5.4vh;margin-left:auto">Stop</button>';
-      $('bx').onclick=function(){S.planFor='';drawBanner();};}
-    else{b.hidden=true;sc.className='ml-scroll'+(S.view==='week'?' wk':'');}
+    var picking=S.planFor&&S.view==='browse',b=$('banner');
+    $('root').classList.toggle('week',S.view==='week');
+    $('root').classList.toggle('picking',!!picking);
+    b.hidden=!picking;
+    if(picking){
+      b.innerHTML=esc(dayLong(S.planFor))+'<button id="bx" aria-label="Cancel picking a day">×</button>';
+      $('bx').onclick=function(){S.planFor='';drawBanner();};
+    }
   }
 
   /* ---------- browse ---------- */
   function card(r){
-    var on=plannedOn(r.id),mt=r.times?(r.times===1?'Once':r.times+' times')+' · '+ago(r.last):[r.category,PO&&r.area==='Paprika'?'':r.area].filter(Boolean).join(' · ')||'Recipe';
-    return '<button class="ml-card" data-id="'+esc(r.id)+'"><div class="ml-ph">'+PLATE+(r.thumb?'<img alt="" src="'+esc(img(r.thumb,'medium'))+'" onload="this.className=\'ld\'">':'')+
+    var on=plannedOn(r.id),mt=r.times?(r.times===1?'Once':r.times+' times')+' · '+ago(r.last):[r.category,PO&&r.area==='Paprika'?'':r.area].filter(Boolean).join(' · ');
+    return '<button class="ml-card" data-id="'+esc(r.id)+'"><div class="k-photo ml-ph">'+PLATE+(r.thumb?'<img alt="" loading="lazy" decoding="async" src="'+esc(img(r.thumb,'medium'))+'" onload="this.className=\'ld\'">':'')+
       (isFav(r.id)?'<span class="ml-fv">'+HEART+'</span>':'')+(on?'<span class="ml-badge pl">'+esc(on===S.plan.today?'Tonight':dayShort(on))+'</span>':'')+'</div>'+
-      '<div class="ml-nm">'+esc(r.name)+'</div><div class="ml-mt">'+esc(mt)+'</div></button>';
+      '<div class="ml-nm">'+esc(r.name)+'</div>'+(r.times?'<div class="ml-mt">'+esc(mt)+'</div>':'')+'</button>';
   }
   function empty(t,s){return '<div class="ml-empty" style="grid-column:1/-1"><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+'</div>';}
   function drawBrowse(){
     var g=$('grid'),n=$('note');
+    if(S.mine&&S.favState!=='ready'){n.textContent='';g.innerHTML=empty(S.favState==='failed'?'Favorites unavailable':'Loading favorites');return;}
     if(S.mine){var L=S.mine==='fav'?S.favs:S.usuals,h2='';
-      n.textContent=S.mine==='fav'?(L.length?'Favorites · '+L.length:''):'Usuals: the dinners you plan most';
-      if(!L.length){g.innerHTML=S.mine==='fav'?empty('No favorites yet','Open a recipe and tap the heart to keep it here'):empty('No usuals yet','Dinners you plan show up here');return;}
+      n.textContent='';
+      if(!L.length){g.innerHTML=S.mine==='fav'?empty('No favorites yet'):empty('No usuals yet');return;}
       L.forEach(function(r){h2+=card(r);});g.innerHTML=h2;return;}
     if(S.err){n.textContent='';g.innerHTML=empty('Recipes did not load',S.err);return;}
     var P=S.pap&&S.papInfo;
     if(P&&S.results&&!S.results.length){n.textContent='';g.innerHTML=P.syncing?empty('Getting your Paprika recipes','The first sync can take a few minutes'):
-      empty(P.error?'Paprika did not sync':'No Paprika recipes here',P.error||(S.papCat?'Nothing in '+S.papCat:'Recipes you add in Paprika show up here'));return;}
-    if(!S.results){n.textContent='';g.innerHTML=empty('Loading recipes',PO?'From Paprika':'From TheMealDB');return;}
-    if(!S.results.length){n.textContent='';g.innerHTML=empty('No recipes found','Try one word, like a main ingredient: chicken, salmon, beans');return;}
-    n.textContent=P?(S.papCat?S.papCat+' · ':PO?'All · ':'Paprika · ')+S.results.length+' recipe'+(S.results.length===1?'':'s')+(P.syncing?' · syncing':P.error?' · '+P.error:''):S.q?S.results.length+' recipe'+(S.results.length===1?'':'s')+' for “'+S.q+'”':S.cat?S.cat+' · '+S.results.length+' recipes':S.idea?'Ideas: '+S.idea:'Ideas';
+      empty(P.error?'Paprika did not sync':'No Paprika recipes here',P.error);return;}
+    if(!S.results){n.textContent='';g.innerHTML=empty('Loading recipes');return;}
+    if(!S.results.length){n.textContent='';g.innerHTML=empty('No recipes found');return;}
+    n.textContent=P&&(P.syncing||P.error)?(P.error||'Syncing Paprika'):'';
     var h='';S.results.slice(0,60).forEach(function(r){h+=card(r);});g.innerHTML=h;
   }
   function fetchList(url){
+    $('scroll').scrollTop=0;
     var my=++S.seq,pap=url.indexOf('/api/meals/paprika')===0;S.mine='';S.pap=pap;if(!pap)S.papCat='';S.results=null;S.err='';draw();
     clearTimeout(S.papT);
     HVJson(url).then(function(d){if(my!==S.seq)return;S.results=d.results||[];
@@ -125,14 +141,15 @@
   /* ---------- the week ---------- */
   function drawWeek(){
     var g=$('grid'),n=$('note'),P=S.plan;
-    if(!P){n.textContent='';g.innerHTML=empty('Loading the plan','');return;}
-    n.textContent=P.planned_7+' of 7 dinners planned. Tap a day to plan or change it.';
+    if(!P||S.planError){n.textContent='';g.innerHTML=empty(S.planError?'Meal plan unavailable':'Loading the plan');return;}
+    n.textContent='';
     var h='';
     P.week.forEach(function(w,i){var m=w.meal,lab=i===0?'Tonight':i===1?'Tomorrow':dayShort(w.date)+' '+pd(w.date).getUTCDate();
-      h+='<div class="ml-wd'+(m?' pl':'')+'">'+(m&&m.thumb?'<div class="bg" style="background-image:url(\''+esc(img(m.thumb))+'\')"></div><div class="sh"></div>':'')+
-        '<div class="d">'+esc(lab)+'</div>'+
-        (m?'<button class="r" data-id="'+esc(m.id)+'">'+esc(m.name)+'</button><div class="acts"><button class="hv-pill" data-pick="'+w.date+'">Change</button><button class="hv-pill" data-clear="'+w.date+'">Clear</button></div>':
-          '<div class="free">Nothing planned</div><div class="acts"><button class="hv-pill primary" data-pick="'+w.date+'">Pick a dinner</button></div>')+'</div>';});
+      var pick=' data-pick="'+esc(w.date)+'"',pic=m&&m.thumb?'<img alt="" src="'+esc(img(m.thumb))+'" onload="this.className=\'ld\'">':'';
+      h+='<div class="ml-wd"><div class="d">'+esc(lab)+'</div>'+
+        (m?'<button class="r" data-id="'+esc(m.id)+'"><div class="k-photo">'+PLATE+pic+'</div><span>'+esc(m.name)+'</span></button>'+
+          '<div class="acts"><button'+pick+'>Change</button><button data-clear="'+esc(w.date)+'">Clear</button></div>':
+          '<button class="r free"'+pick+'><div>+</div>Pick a dinner</button>')+'</div>';});
     g.innerHTML='<div class="ml-wk">'+h+'</div>';
   }
 
@@ -140,24 +157,30 @@
 
   /* ---------- recipe detail ---------- */
   function openRecipe(id){
-    var dt=$('dt');S.cur=null;
+    var dt=$('dt'),seq=++recipeSeq;S.cur=null;
     dt.innerHTML='<div class="ml-dl"><button class="ml-x" id="dx">'+BACK+'Recipes</button><div class="nop">'+PLATE+'</div></div><div class="ml-dr"><div class="ml-src">Loading</div></div>';
     dt.classList.add('on');document.body.classList.add('hv-cover');$('dx').onclick=closeRecipe;
-    HVJson('/api/meals/recipe?id='+encodeURIComponent(id)).then(function(d){S.cur=d.recipe;drawRecipe();},function(e){
+    HVJson('/api/meals/recipe?id='+encodeURIComponent(id)).then(function(d){
+      if(seq!==recipeSeq)return;
+      S.cur=d.recipe;S.cur.ingredients=S.cur.ingredients||[];S.cur.steps=S.cur.steps||[];drawRecipe();
+    },function(e){
+      if(seq!==recipeSeq)return;
       dt.querySelector('.ml-dr').innerHTML='<div class="ml-src">Not available</div><div class="ml-dn">'+esc((e&&e.message)||'That recipe did not load')+'</div>';});
   }
   function drawRecipe(){
     var r=S.cur,dt=$('dt'),on=plannedOn(r.id),ing='';
     r.ingredients.forEach(function(g){ing+='<div class="ml-ir"><span class="t">'+esc(g.name)+'</span><span class="q">'+esc(g.measure)+'</span></div>';});
-    var primary=S.planFor?'Plan for '+(S.plan&&S.planFor===S.plan.today?'tonight':dayShort(S.planFor)):on?'Move to another day':'Plan for a day';
-    dt.innerHTML='<div class="ml-dl"><button class="ml-x" id="dx">'+BACK+'Recipes</button>'+(r.thumb?'<img alt="" src="'+esc(img(r.thumb,'large'))+'" onload="this.className=\'ld\'">':'<div class="nop">'+PLATE+'</div>')+'</div>'+
-      '<div class="ml-dr"><div><div class="ml-src">'+esc([r.category,r.area].filter(Boolean).join(' · ')||'Recipe')+'</div><h2 class="ml-dn">'+esc(r.name)+'</h2>'+
-      '<div class="ml-sub">'+r.ingredients.length+' ingredients · '+r.steps.length+' step'+(r.steps.length===1?'':'s')+(on?' · planned for '+esc(on===S.plan.today?'tonight':dayLong(on)):'')+'</div></div>'+
-      '<div class="ml-ing"><h3>Ingredients</h3>'+ing+'</div>'+
-      '<div class="ml-acts"><button class="hv-pill primary" id="dplan">'+esc(primary)+'</button><button class="hv-pill" id="dcook">Cook now</button>'+
-      '<button class="hv-pill ml-heart'+(isFav(r.id)?' on':'')+'" id="dfav" aria-label="Favorite">'+HEART+'</button></div></div>';
+    var primary=S.planFor?'Plan for '+(S.plan&&S.planFor===S.plan.today?'tonight':dayShort(S.planFor)):on?'Plan another day':'Plan for a day';
+    dt.innerHTML='<div class="ml-dl"><button class="ml-x" id="dx">'+BACK+'Recipes</button><div class="k-photo">'+PLATE+
+      (r.thumb?'<img alt="" src="'+esc(img(r.thumb,'large'))+'" onload="this.className=\'ld\'">':'')+'</div></div>'+
+      '<div class="ml-dr"><h2 class="ml-dn">'+esc(r.name)+'</h2>'+
+      (on?'<div class="ml-sub">Planned for '+esc(on===S.plan.today?'tonight':dayLong(on))+'</div>':'')+
+      '<div class="ml-ing"><h3>Ingredients</h3>'+(ing||'None listed')+'</div>'+
+      '<div class="ml-acts"><button class="k-action primary" id="dplan">'+esc(primary)+'</button>'+
+      (r.steps.length?'<a class="k-action" href="'+HV.SCREENS.dinner+'?id='+encodeURIComponent(r.id)+'&amp;cook=1">Cook now</a>':'')+
+      '<button class="k-action ml-heart" id="dfav" aria-pressed="'+isFav(r.id)+'" aria-label="Favorite">'+HEART+'</button></div></div>';
     $('dx').onclick=closeRecipe;
-    $('dcook').onclick=function(){location.href='/frame/hv/dinner/?id='+encodeURIComponent(r.id);};
+    $('dfav').disabled=S.favState!=='ready';
     $('dfav').onclick=function(){toggleFav(r);};
     $('dplan').onclick=function(){if(S.planFor)planDay(S.planFor,r.id,true);else openPlanSheet();};
   }
@@ -168,11 +191,11 @@
       if(S.cur&&S.cur.id===r.id)drawRecipe();draw();
     },function(e){HV.toast(e.message);}).then(function(){S.busy=false;});
   }
-  function closeRecipe(){$('dt').classList.remove('on');document.body.classList.remove('hv-cover');S.cur=null;}
+  function closeRecipe(){recipeSeq++;$('dt').classList.remove('on');document.body.classList.remove('hv-cover');S.cur=null;}
 
   /* ---------- plan sheet ---------- */
   function openPlanSheet(){
-    var P=S.plan;if(!P||!S.cur)return;
+    var P=S.plan;if(!P||S.planError){HV.toast('Meal plan unavailable');return;}if(!S.cur)return;
     S.sel='';$('ptitle').textContent='Plan '+S.cur.name;
     var h='';P.week.forEach(function(w,i){var m=w.meal;
       h+='<button class="ml-pd '+(m?'pl':'fr')+'" data-day="'+w.date+'">'+(m&&m.thumb?'<span class="bg" style="background-image:url(\''+esc(img(m.thumb,'small'))+'\')"></span><span class="sh"></span>':'')+
@@ -184,7 +207,7 @@
   function planDay(day,id,leave){
     if(S.busy)return;S.busy=true;
     HV.post('/api/meals/plan',{date:day,id:id}).then(function(d){
-      S.plan=d;loadFavs().then(draw);HV.toast(id?'Planned for '+(day===d.today?'tonight':dayLong(day)):'Cleared '+dayLong(day));
+      planSeq++;S.plan=d;S.planError=false;loadFavs().then(draw);HV.toast(id?'Planned for '+(day===d.today?'tonight':dayLong(day)):'Cleared '+dayLong(day));
       closePlanSheet();
       if(leave&&S.planFor){S.planFor='';closeRecipe();S.view='week';}
       else if(S.cur)drawRecipe();
@@ -193,17 +216,18 @@
   }
   $('pds').onclick=function(e){var b=e.target.closest('[data-day]');if(!b)return;S.sel=b.getAttribute('data-day');
     var all=$('pds').querySelectorAll('.ml-pd');for(var i=0;i<all.length;i++)all[i].classList.toggle('sel',all[i]===b);
-    $('phint').textContent=dayLong(S.sel);};
+    var existing=S.plan.days[S.sel];
+    $('phint').textContent=existing?'Replaces '+existing.name:dayLong(S.sel);};
   $('pgo').onclick=function(){if(!S.sel){HV.toast('Choose a day first');return;}planDay(S.sel,S.cur.id,false);};
   $('pcancel').onclick=closePlanSheet;$('scrim').onclick=closePlanSheet;
 
   /* ---------- events ---------- */
-  $('seg').onclick=function(e){var b=e.target.closest('[data-view]');if(!b)return;S.view=b.getAttribute('data-view');draw();};
-  $('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+  $('seg').onclick=function(e){var b=e.target.closest('[data-view]');if(!b)return;S.view=b.getAttribute('data-view');$('scroll').scrollTop=0;draw();};
+  $('chips').onclick=function(e){var b=e.target.closest('button');if(!b)return;clearTimeout(qt);
     if(b.getAttribute('data-mine')){showMine(b.getAttribute('data-mine'));return;}
     if(b.hasAttribute('data-pap')){S.papCat=b.getAttribute('data-pap');S.cat='';S.q='';$('q').value='';$('qclr').hidden=true;
       fetchList('/api/meals/paprika'+(S.papCat?'?category='+encodeURIComponent(S.papCat):''));if(!S.papCat)$('chips').scrollLeft=0;return;}
-    if(b.getAttribute('data-random')){S.q='';S.cat='';$('q').value='';fetchList('/api/meals/random');return;}
+    if(b.getAttribute('data-random')){S.q='';S.cat='';$('q').value='';$('qclr').hidden=true;fetchList('/api/meals/random');return;}
     S.cat=b.getAttribute('data-cat')||'';S.q='';$('q').value='';$('qclr').hidden=true;
     if(S.cat)fetchList('/api/meals/browse?category='+encodeURIComponent(S.cat));else ideas();};
   $('grid').onclick=function(e){
@@ -214,20 +238,21 @@
   };
   var qt=null;
   $('q').oninput=function(){var v=this.value;$('qclr').hidden=!v;clearTimeout(qt);
-    qt=setTimeout(function(){S.q=v.replace(/^\s+|\s+$/g,'');S.cat='';S.view='browse';if(S.q)fetchList('/api/meals/search?q='+encodeURIComponent(S.q));else ideas();},450);};
+    qt=setTimeout(function(){qt=null;S.q=v.replace(/^\s+|\s+$/g,'');S.cat='';S.view='browse';if(S.q)fetchList('/api/meals/search?q='+encodeURIComponent(S.q));else ideas();},450);};
   $('q').onkeydown=function(e){if(e.keyCode===13)this.blur();};
-  $('qclr').onclick=function(){$('q').value='';$('qclr').hidden=true;S.q='';ideas();};
+  $('qclr').onclick=function(){clearTimeout(qt);$('q').value='';$('qclr').hidden=true;S.q='';ideas();};
 
   /* ---------- start ---------- */
   draw();
-  loadPlan().then(draw);
+  loadPlan().then(function(){draw();if(S.cur)drawRecipe();});
   var favsP=loadFavs();
   HVJson('/api/meals/categories').then(function(d){S.cats=d.categories||[];},function(e){S.err=(e&&e.message)||'TheMealDB did not answer';}).then(function(){return favsP;}).then(function(){
-    if(S.q){if(!S.err)fetchList('/api/meals/search?q='+encodeURIComponent(S.q));else draw();}
+    if(S.seq||qt){drawChips();return;}
+    if(S.q){fetchList('/api/meals/search?q='+encodeURIComponent(S.q));}
     else if(S.planFor&&(S.favs.length||S.usuals.length)){S.err='';startPick();}   // works even when TheMealDB is down
     else if(S.err)draw();else ideas();
   });
   if(q('open'))openRecipe(q('open'));
-  favsP.then(function(){if(S.cur)drawRecipe();});   // the heart on a recipe opened before favorites loaded
-  setInterval(function(){if(!$('dt').classList.contains('on'))loadPlan().then(draw);},60000);
+  favsP.then(function(){if(S.cur)drawRecipe();if(S.mine)draw();});   // the heart on a recipe opened before favorites loaded
+  setInterval(function(){if(!document.hidden&&!S.busy&&!$('dt').classList.contains('on'))loadPlan().then(function(changed){if(changed)draw();});},60000);
 })();

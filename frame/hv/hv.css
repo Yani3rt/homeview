@@ -168,3 +168,54 @@ html.look-glass .hv-alert-close{background:rgba(255,255,255,.14);color:#fff}
 .hv-chip.hv-rain span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hv-chip.hv-rain em{font-style:normal;font-weight:600;color:#3b6fb8;margin-left:.3em}
 .hv-chip.hv-rain svg{flex:0 0 auto}
+
+/* Solarium · live screens share a warm sky and a stable, thumb-sized dock. */
+.solarium{
+  --margin:5.2vw;--amber:#ffda99;--paper:#fcf7ef;--night-surface:#1a1918;
+  --small:max(15px,1.85vh);
+  font-family:"HV SF","Helvetica Neue",system-ui,Roboto,sans-serif;
+  font-weight:400;color:#221c19;background:var(--night-surface);
+  display:grid;grid-template-rows:75% 25%;
+}
+.solarium [hidden]{display:none!important}
+.solarium a{color:inherit;text-decoration:none}
+.solarium :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.sky{position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#eae6dd 0%,#ead6be 20%,#eac199 42%,#b87b63 66%,#765653 82%,#383b48 100%)}
+.sol-dock{display:grid;grid-template-columns:1fr max(29vw,400px);align-items:center;
+  padding:0 4.65vw 0 var(--margin);color:var(--paper);background:var(--night-surface)}
+.sol-actions,.sol-dock nav{display:flex;align-items:center;min-width:0}
+.sol-dock nav{justify-content:space-between;padding-left:min(3.6vw,max(16px,calc(29vw - 384px)));
+  border-left:1px solid rgba(255,245,232,.17);height:max(64px,10.2vh)}
+.sol-dock nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.85vh;min-width:64px;min-height:64px;flex:1;height:100%;font-size:max(15px,1.58vh);color:#bdb9b4}
+.sol-dock svg,#brand svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.35}
+.sol-dock nav svg{width:3.35vh;height:3.35vh;color:var(--paper)}
+.sol-dock nav a[aria-current],.sol-dock nav a[aria-current] svg,.sol-dock nav a:active svg{color:var(--amber)}
+.sol-dock a,.solarium button{transition:opacity .18s,transform .22s var(--ease)}
+.sol-dock a:active,.solarium button:active{opacity:.72;transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){
+  .solarium *,.solarium *::before,.solarium *::after{animation:none!important;transition:none!important}
+}
+.solarium .sun{position:relative;width:8.5vh;height:8.5vh;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,204,131,.55),rgba(255,166,102,.13) 71%);
+  box-shadow:inset 0 0 0 .35vh rgba(255,228,192,.16),0 0 4vh rgba(255,173,110,.28)}
+.solarium .sun:before{content:"";position:absolute;inset:19%;border-radius:50%;
+  background:radial-gradient(circle at 58% 43%,#fff2c4,#ffd392 66%,#ffb375);
+  box-shadow:0 0 3vh #ffc27c}
+
+/* Detail pages: the space between the breadcrumb and clock stays clear for urgent actions. */
+.sol-head{position:absolute;top:calc(8.25vh - 32px);left:4.35vw;right:4.35vw;height:64px;
+  display:flex;align-items:center;justify-content:space-between;gap:2vw;font-size:max(15px,1.98vh);
+  text-transform:uppercase;letter-spacing:.14em;white-space:nowrap}
+.sol-head>a,.sol-head div,.sol-ended{display:flex;align-items:center;gap:1.5vw;height:100%}
+.sol-head>a svg{width:1.25vh;height:2.1vh;stroke:currentColor;stroke-width:1.8;fill:none}
+.sol-head .hv-alert,.sol-ended{max-width:23vw;min-height:64px;text-transform:none;letter-spacing:0;font-size:2.25vh}
+.sol-ended{display:block;line-height:64px;overflow:hidden;text-overflow:ellipsis;color:#802b17}
+.sol-track{position:absolute;left:0;right:0;top:50vh;height:16vh;color:var(--paper)}
+.sol-track>svg{position:absolute;top:-10%;width:100%;height:120%;fill:none;stroke:rgba(255,226,196,.55);left:0}
+.sol-track .sun{position:absolute;margin:-4.25vh}
+.sol-dot{position:absolute;width:1.25vh;height:1.25vh;border-radius:50%;margin:-.625vh;background:#ffe6c6}
+@keyframes sol-rise{from{opacity:0;transform:translateY(1.4vh)}to{opacity:1;transform:none}}
+@keyframes sol-light{from{opacity:.4;transform:scale(.66)}to{opacity:1;transform:none}}
+.sol-track .sun{animation:sol-light .72s var(--ease)}

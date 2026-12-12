@@ -39,6 +39,23 @@ class HATest(unittest.TestCase):
     def test_public_config_hides_token(self):
         pub = config.public(); self.assertTrue(pub['ha']); self.assertNotIn('secret-token', repr(pub))
 
+    def test_run_entities_distinguish_never_run_from_unavailable(self):
+        for domain in ('scene', 'script', 'button', 'input_button'):
+            it = {'entity': domain + '.example'}
+            self.assertTrue(HA.item_doc(it, {'state': 'unknown'}, '')['avail'])
+            missing = HA.item_doc(it, {'state': 'unavailable'}, '')
+            self.assertFalse(missing['avail'])
+            self.assertEqual(missing['state'], 'Unavailable')
+
+    def test_brightness_requires_a_capability_or_real_value(self):
+        def dim(**attrs):
+            return HA.item_doc({'entity': 'light.k'}, {'state': 'off', 'attributes': attrs}, '')['dimmable']
+        self.assertFalse(dim(brightness=None))
+        self.assertFalse(dim(supported_color_modes=['onoff'], brightness=None))
+        self.assertFalse(dim(supported_color_modes=['unknown']))
+        self.assertTrue(dim(supported_color_modes=['color_temp'], brightness=None))
+        self.assertTrue(dim(brightness=64))
+
     def test_state_doc(self):
         d = HA.state_doc(); items = {i.get('id'): i for i in d['items']}
         self.assertEqual(d['items'][0], {'kind': 'section', 'name': 'Kitchen'})

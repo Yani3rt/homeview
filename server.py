@@ -104,6 +104,10 @@ class Handler(SimpleHTTPRequestHandler):
         if route.startswith("/api/"):
             self._json({"ok": False, "error": "Not found"}, 404)
             return
+        # HTML selects the versioned JS and CSS. An upgrade can preserve or
+        # backdate mtimes, so refresh the small page even on a warm frame.
+        if route.startswith("/frame/") and route.endswith(("/", ".html")):
+            del self.headers["If-Modified-Since"]
         return super().do_GET()
 
     def do_HEAD(self):

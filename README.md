@@ -1,14 +1,14 @@
-<p align="center"><img src="docs/images/launcher.jpg" alt="The HomeView Home launcher: a greeting and date, tiles for Today, Weather, Smart Home, Tonight, Timer, Shopping and Photos, and a week strip of events and dinners" width="100%"></p>
+<p align="center"><img src="docs/images/launcher.jpg" alt="Solarium at sunset with a timer, upcoming events, forecast, dinner and shopping" width="100%"></p>
 
 # HomeView
 
 HomeView is a home screen in the style of Apple's HomeView, for inexpensive Android photo frames. A small Python server on your home network serves the pages, and each frame shows them full screen in its browser. There are no accounts, no cloud service of its own and no database. Everything specific to your house lives in one file, `config.json`.
 
-The screenshots were taken from this repository with its sample data (a made-up calendar, drawn sample photos and a few TheMealDB recipes).
+The screenshots use sample data. The launcher shows a simulated Miami evening.
 
 ## Features
 
-1. [**Home launcher**](#home-launcher): a greeting, live tiles and a week strip.
+1. [**Home launcher**](#home-launcher): a solar timeline, weather, kitchen timers and quick access to household screens.
 2. [**Standby faces**](#standby-faces-and-schedule): clock and information faces on a day-and-time schedule.
 3. [**Kitty faces**](#kitty-faces-and-backpack-rules): a cat-themed day for the kids, with backpack reminders. Cat image changes per your rules.
 4. [**Weather and calendars**](#today-weather-and-calendars): forecast, air quality, ICS calendars, tides, hurricane watch and weather alerts.
@@ -16,7 +16,7 @@ The screenshots were taken from this repository with its sample data (a made-up 
 6. [**Shopping list**](#shopping-list-and-apple-reminders): every planned ingredient merged, with optional **Apple Reminders** sync. (Apple)
 7. [**Kitchen timers**](#kitchen-timers): shared timers with one-tap quick timers.
 8. [**Music**](#music-sonos-and-spotify): Sonos rooms and Spotify.
-9. [**Smart Home and Sleep Mode**](#smart-home-and-sleep-mode): **Home Assistant** tiles, entities, automations, scenes.
+9. [**Smart Home and Sleep Mode**](#smart-home-and-sleep-mode): **Home Assistant** sections, devices, automations and scenes.
 10. [**Camera**](#camera): live RTSP cameras.
 11. [**Settings**](#settings-and-this-house): per frame and per house, edited on the frame.
 12. [**Remote commands**](#remote-commands): open a screen or start a timer from a phone or automation.
@@ -44,36 +44,32 @@ To start the server when the computer starts, use your system's service manager 
 
 ## Home launcher
 
-The launcher (`/frame/hv/`) is the screen the frame comes back to. From top to bottom:
+Solarium (`/frame/hv/`) uses the home's time zone. Tap the clock for Today, the temperature for Weather, or the horizon for Calendar. The next three hours appear to the right of the sun. When events overlap, tap the extra count to open the calendar.
 
-![The Home launcher: a Rain chip, the Kids paw and Settings, the Today card with the next event, Weather, Smart Home, Tonight, Timer, Shopping and Photos tiles, and the week strip with backpack icons](docs/images/launcher.jpg)
-
-- **Greeting and date line**, with the live time (there is no separate clock button).
-- **Top buttons:** Camera (when a camera is set up), [Sleep Mode](#smart-home-and-sleep-mode) (9:30 PM to 3 AM), the Rain chip when rain is coming, the Kids button (a black button with an orange cat paw) and Settings. The Kids button opens Kitty today before 3 PM and Kitty tomorrow from 3 PM; the face goes back Home after a minute untouched, or at a tap.
-- **Second row of chips**, right-aligned under the buttons, only when they apply: a [weather alert](#weather-alerts) and Cooler outside.
-- **Tiles:** Today (two wide; today's remaining events, "+N more" when some are hidden; once today is over it becomes a Tomorrow card with rain chance, sunrise and tomorrow's first events), Weather (temperature with high and low), Smart Home (or Outside without Home Assistant), Tonight's dinner, Timer (a big timer icon, or the countdown while one runs), Shopping (the first items), and Photos (or Music when Sonos or Spotify is set up).
-- **This week:** seven days starting tomorrow, with events, planned dinners and backpack icons.
+- **Sun:** Opens Timer. When timers are running it shows the earliest countdown. A weather alert and a finished timer can appear together.
+- **Dock:** Tonight opens the recipe, or the meal planner when nothing is planned. Shopping shows the first unchecked items. The six shortcuts open Timer, Meals, Smart Home, Camera, Night and Setup.
+- **Solarium menu:** Today, Calendar, Kids, Photos, Music, Standby and, when available, [Sleep Mode](#smart-home-and-sleep-mode). Night only opens the clock.
 
 ## Standby faces and schedule
 
 When nobody has touched the frame for a while it switches to Standby (`/frame/hv/standby/`) and cycles through faces: Photos, Info, Today, This week, Weather, Tomorrow, Kitty tomorrow, Kitty today, Today board, Coming up, Analog, Numerals, Minimal, Month and the Night clock. Tap to go back Home.
 
-*This animation predates the launcher redesign and the Kitty faces, so its Home screen looks different from today's.*
+![Solarium Night at 10:42 PM with a crescent on the horizon](docs/images/night.jpg)
 
-Settings > Standby faces (`/frame/hv/faces/`) turns faces on and off and sets the schedule for this frame (it is kept in the frame's browser). The week is split into day groups, Weekdays and Weekend by default, and each group into time blocks; each block lists the faces it rotates through, in order. The default blocks are Morning (5 AM), Day (9 AM), Evening (3 PM) and Night (11 PM).
+Setup > Standby > Faces & schedule (`/frame/hv/faces/`) turns faces on and off and sets the schedule for this frame (it is kept in the frame's browser). The week is split into day groups, Weekdays and Weekend by default, and each group into time blocks; each block lists the faces it rotates through, in order. The default blocks are Morning (5 AM), Day (9 AM), Evening (3 PM) and Night (11 PM).
 
-![Settings > Standby faces: the Weekdays Morning block with its faces numbered in order, Kitty today added](docs/images/standby-schedule.jpg)
+![Setup > Standby > Faces & schedule: the Weekdays Morning block with its faces numbered in order, Kitty today added](docs/images/standby-schedule.jpg)
 
-- A block with the Night clock is a night block: when idle the frame shows a dim red clock and what's next (`/frame/hv/night/`) instead of Standby.
+- A block with the Night clock is a night block: when idle the frame shows the dim Solarium clock (`/frame/hv/night/`) instead of Standby. The foreground shifts every four minutes. Sunrise appears only when a current forecast provides it. Tap the next event to open its day, or tap the clock to return Home. Night returns Home when the scheduled block ends; a daytime preview stays until you leave.
 - **Now Playing** takes over while music plays, and **Severe weather** interrupts during a severe alert. Neither is scheduled.
-- Each photo stays up for the Photo interval and each other face for the Face interval (15 seconds to 2 minutes, default 30 seconds). A Photos turn plays three photos in a row. Appearance shades Standby to make it dimmer.
+- Each photo stays up for the Photo interval and each other face for the Face interval (15 seconds to 2 minutes, default 30 seconds). A Photos turn plays three photos in a row. Setup > Display adjusts Standby dimming.
 - `?face=<id>` opens one face, and `&return=<seconds>` goes back Home when untouched.
 
 ## Kid styled faces and school backpack rules
 
 ![Kitty today on a Monday morning with library, PE and picture day stickers, and Kitty tomorrow with a blue dress-up cat and snack money](docs/images/kitty-faces.jpg)
 
-Two Standby faces made for household kids. Neither is in the schedule by default; add them in Settings > Standby faces, or use the Kids button on the launcher.
+Two Standby faces made for household kids. Neither is in the schedule by default; add them in Setup > Standby > Faces & schedule, or use Solarium > Kids.
 
 - **Kitty tomorrow** (afternoon and evening): a speech bubble from the cat, tomorrow's name in rainbow letters, tomorrow's events as cards and the backpack items as stickers.
 - **Kitty today** (mornings): a sunrise sky, today's remaining events, the backpack, and a rain heads-up in cat words. It warns about later rain only when the 2 to 4 PM school pickup window has a 50% or higher chance.
@@ -83,9 +79,9 @@ Two Standby faces made for household kids. Neither is in the schedule by default
 
 ![The picture cats with what brings each one: school day, weekend, rain, rain plus library with the umbrella and puddle, no school, field trip, PE, library, art, music, snack, picture day and the six dress-up colors](docs/images/picture-cats.jpg)
 
-**Backpack rules** turn calendar entries into backpack items. Each rule has the words to look for in an event title (any of several, separated by `|`, not case sensitive), the item, a short note, an icon, and whether it means a day off (no backpack that day; only "No school" is one by default). Rules match all-day entries and timed ones such as an 8 AM class; a matched class shows as a sticker instead of a calendar card. Edit them on any frame in Settings > This house > Backpack (up to 30 rules; "Back to the built-in list" restores the 10 built-in ones).
+**Backpack rules** turn calendar entries into backpack items. Each rule has the words to look for in an event title (any of several, separated by `|`, not case sensitive), the item, a short note, an icon, and whether it means a day off (no backpack that day; only "No school" is one by default). Rules match all-day entries and timed ones such as an 8 AM class; a matched class shows as a sticker instead of a calendar card. Edit them on any frame in Setup > Calendar > Backpack rules (up to 30 rules; "Back to the built-in list" restores the 10 built-in ones).
 
-![Settings > This house > Backpack: the built-in rules, with the Gym clothes rule open for editing](docs/images/backpack-rules.jpg)
+![Setup > Calendar > Backpack rules: the built-in rules, with the Gym clothes rule open for editing](docs/images/backpack-rules.jpg)
 
 In `config.json`:
 
@@ -96,13 +92,15 @@ In `config.json`:
 ]
 ```
 
-Without a `backpack` key the built-in list is used. The rules also feed the Tomorrow face and the backpack icons in the launcher's week strip.
+Without a `backpack` key the built-in list is used. The rules also feed the Tomorrow face and the reminders on the launcher timeline.
 
 ## Today, weather and calendars
 
+<p><img src="docs/images/weather.jpg" width="49%" alt="Hourly forecast with rain approaching"> <img src="docs/images/calendar.jpg" width="49%" alt="Thursday’s schedule and week selector"></p>
+
 - **Today** (`/frame/hv/today/`): the date, weather and hourly forecast, the next events, tonight's dinner, timers and the shopping count.
-- **Calendar** (`/frame/hv/calendar/`): the next seven days with events, forecast and dinners, and a month grid.
-- **Weather** (`/frame/hv/weather/`): now, hourly, 7-day range bars, sunrise and sunset, wind, air quality; tides and hurricane watch when set up.
+- **Calendar** (`/frame/hv/calendar/`): choose a day on the week strip. Tap the date or the horizon for the full agenda, dinner and calendar filters. Week and Month open the longer views.
+- **Weather** (`/frame/hv/weather/`): current conditions, the next five hours, humidity, wind and sunset. Tap Forecast for the full hourly and seven-day views, air quality, tides and hurricane watch when set up.
 
 ### Weather
 
@@ -126,32 +124,26 @@ Weather and air quality come from [Open-Meteo](https://open-meteo.com/), which n
 
 ### Tides and hurricane watch
 
-![The Weather screen with a hurricane tile, a coastal flood alert chip and the Tides tile with the next high tide and a 24-hour curve](docs/images/tides-hurricane.jpg)
-
 Both are free and need no key.
 
-- **Tides** come from NOAA CO-OPS. Set `"tides": {"station": "<station id>"}` (find yours at tidesandcurrents.noaa.gov). The Weather screen gets a Tides tile with the next high and low, a 24-hour curve and the water temperature. `king_ft` flags a very high tide at or above that height (feet above MLLW). Predictions are cached 6 hours.
+- **Tides** come from NOAA CO-OPS. Set `"tides": {"station": "<station id>"}` (find yours at tidesandcurrents.noaa.gov). Weather > Forecast gets a Tides tile with the next high and low, a 24-hour curve and the water temperature. `king_ft` flags a very high tide at or above that height (feet above MLLW). Predictions are cached 6 hours.
 - **Hurricane watch** reads active storms from the National Hurricane Center: `"storms": {"basins": ["AL"], "radius_mi": 1500, "near_mi": 400}`. `basins` are `AL` (Atlantic, Gulf and Caribbean), `EP` and `CP`; storms farther than `radius_mi` are left out, and one within `near_mi` (or a hurricane or storm surge alert from Home Assistant) counts as near and is checked every hour. Tap a storm for NHC's 5-day cone and a QR code to open it on a phone.
 
 ### Weather alerts
 
-![A Coastal Flood Advisory chip on the launcher, tapped to show the alert's full text](docs/images/weather-alert.jpg)
+![Coastal Flood Advisory on the launcher alongside a running timer](docs/images/weather-alert.jpg)
 
-With the Home Assistant NWS Alerts integration (see [Smart Home](#smart-home-and-sleep-mode)), set `"alerts_entity": "sensor.nws_alerts_alerts"` under `home_assistant`. While an alert is active a chip shows on the launcher's second chip row and in the top bar of other screens: orange for Moderate, red for Severe and Extreme; tap it for the full text. `"alerts_min_severity"` (default `"Moderate"`) hides anything below it. A **Severe weather** Standby face shows only while a Severe or Extreme alert is active: a new one jumps the queue, then it comes back every other slide.
+With the Home Assistant NWS Alerts integration (see [Smart Home](#smart-home-and-sleep-mode)), set `"alerts_entity": "sensor.nws_alerts_alerts"` under `home_assistant`. While an alert is active a chip shows at the top of the launcher and in the top bar of other screens: orange for Moderate, red for Severe and Extreme; tap it for the full text. `"alerts_min_severity"` (default `"Moderate"`) hides anything below it. A **Severe weather** Standby face shows only while a Severe or Extreme alert is active: a new one jumps the queue, then it comes back every other slide.
 
 ## Meal planning
 
-![Meals showing Usuals, the dinners planned most often, with how many times and when each is planned next](docs/images/meals-usuals.jpg)
-
-![Meals week, a cook step and the shopping list](docs/images/meals.jpg)
-
-*The second image predates the launcher redesign.*
+<p><img src="docs/images/meals.jpg" width="49%" alt="Browsing dinner ideas"> <img src="docs/images/dinner.jpg" width="49%" alt="Tonight’s chicken dinner with ingredients, steps and quick timers"></p>
 
 - **Meals** (`/frame/hv/meals/`) opens on "Ideas", a different main-course category each day. Tap a category, search by name, or search a main ingredient ("salmon", "chickpeas"): when a name search finds nothing, the server tries it as an ingredient. "Surprise me" picks a random recipe.
-- **Favorites and Usuals.** Heart a recipe to add it to Favorites. Usuals are the dinners you plan most often, worked out from the plan history. "Pick a dinner" opens on them.
+- **Favorites and Usuals.** Heart a recipe to add it to Favorites. Usuals are the dinners you plan most often, worked out from the plan history. "Pick a dinner" opens Favorites first, then Usuals if there are no favorites.
 - Tap a recipe to see its ingredients. "Plan for a day" opens a sheet with the next seven days.
-- **Next 7 days** shows the plan. "Pick a dinner" on an empty day goes back to the recipes in picking mode, so one tap on Plan fills that day. The plan is stored in `data_dir/meal_plan.json`, one recipe per date.
-- **Tonight** (`/frame/hv/dinner/`) shows tonight's recipe with ingredients, one-tap [quick timers](#kitchen-timers), and a cook view with one step per screen. With nothing planned, it suggests three recipes.
+- **Week** shows the next seven days. "Pick a dinner" on an empty day goes back to the recipes in picking mode, so one tap on Plan fills that day. The plan is stored in `data_dir/meal_plan.json`, one recipe per date.
+- **Tonight** (`/frame/hv/dinner/`) shows the recipe, with time and servings when available. **Start cooking** shows one step at a time, with ingredients and [quick timers](#kitchen-timers) within reach. The sun moves around the plate as you advance. With nothing planned, Tonight suggests up to three recipes.
 
 The plan, favorites, timers and checked-off items are kept on the server, so every frame shows the same thing.
 
@@ -191,14 +183,14 @@ With Paprika set up, Meals gets a Paprika chip next to TheMealDB's categories. W
 
 ## Shopping list and Apple Reminders
 
-![The Shopping screen: hand-added items with counts, and Buy again cards](docs/images/shopping.jpg)
+![Six items left on the shopping list and two completed](docs/images/shopping.jpg)
 
-Shopping (`/frame/hv/shopping/`) lists every ingredient of the dinners planned in the next 7 (or 14) days, plus anything you add by hand.
+Shopping (`/frame/hv/shopping/`) shows your shared list. Tap an item to move it to **Completed**; tap it there to put it back. The sun tracks how much of the list is complete. Set `"shopping": {"from_meals": true}` to include ingredients from planned dinners and switch between 7 and 14 days.
 
 - **Merged ingredients.** The same ingredient in two recipes is one line: "2 cloves" plus "3 cloves" of garlic shows "5 cloves". Amounts are only added when the units match (tsp, tbsp, cup, g, kg, ml, l, oz, lb, cloves, cans and plain counts); other amounts such as "to taste" or "1 (12 oz.) can" are listed next to each other. Checked items are shared by every frame.
-- **Your own items** (milk, paper towels) go in the box at the top; the newest is at the top of the list. An item you add that a recipe also needs ("Eggs" and the recipe's "egg") becomes one line. Hand-added items have − n + counts and an x to remove them. Up to 100 hand-added items. From a script or phone: `POST /api/meals/shopping {"add": "milk"}` (same origin as the frame).
-- **Clear checked** unchecks the recipe ingredients and drops the hand-added items you checked off, since you bought them.
-- **Buy again** cards hold the things you buy often: tap one to put it on the list (it fades out until it's bought). Edit the cards on the frame (Edit).
+- **Add item** puts new groceries at the top of the list. An item you add that a recipe also needs ("Eggs" and the recipe's "egg") becomes one line. Use **Edit** to adjust quantities or remove hand-added items. Up to 100 hand-added items. From a script or phone: `POST /api/meals/shopping {"add": "milk"}` (same origin as the frame).
+- **Completed → Edit → Clear checked** unchecks the recipe ingredients and drops the hand-added items you checked off, since you bought them.
+- **Add item → Buy again** holds the things you buy often. Tap one to put it on the list or use **Edit** to change what is saved.
 
 **Apple Reminders sync (optional, Mac server only).** The list can stay in sync with an Apple Reminders list, so Siri and your phone see it, through [remindctl](https://github.com/openclaw/remindctl) (`brew install steipete/tap/remindctl`):
 
@@ -212,7 +204,11 @@ Every unchecked item (hand-added ones and the planned dinners' ingredients) beco
 
 ## Kitchen timers
 
-Timer (`/frame/hv/timer/`) has a column of quick timers (one tap starts one) next to the usual picker. Timers are shared by every frame. The quick timers (up to four) are set once for the house in Settings > This house, or in `config.json` as `"timers": [{"label": "Pasta", "seconds": 600}]`, and also show on the Tonight screen. A timer can also be started [remotely](#remote-commands).
+![Pasta timer with pause, extend and stop controls](docs/images/timer.jpg)
+
+Timer (`/frame/hv/timer/`) shares up to six timers across frames. Tap a quick timer to start it immediately, or choose a duration and tap Start. Tap a side timer to bring it onto the dial. Pause, Resume, +1 min and Stop apply only to that timer. Pausing keeps its remaining time and its slot, even after a reload. The total duration cannot exceed six hours. Finished timers remain for one minute unless dismissed.
+
+The quick timers (up to four) are set once for the house in Setup > Meals > Quick timers, or in `config.json` as `"timers": [{"label": "Pasta", "seconds": 600}]`, and also show on the Tonight screen. A timer can also be started [remotely](#remote-commands).
 
 ## Music: Sonos and Spotify
 
@@ -242,10 +238,12 @@ New Spotify developer apps start in development mode, which only works for accou
 
 ## Smart Home and Sleep Mode
 
-Smart Home (`/frame/hv/ha/`) shows a hand-picked list of Home Assistant entities as tiles, and a launcher tile (in place of Outside) shows how many are on. The server talks to Home Assistant; the frames never see its address or token, and can only act on the entities you list.
+![Living room thermostat, lights, fan and scenes](docs/images/ha.jpg)
+
+Smart Home (`/frame/hv/ha/`) shows your selected Home Assistant entities. Use the arrows to move between sections. With no section markers, all devices share one view. The server talks to Home Assistant; the frames never see its address or token, and can only act on the entities you list.
 
 1. In Home Assistant, open your profile > Security > Long-lived access tokens > Create token.
-2. Add to `config.json` (`title` names the screen):
+2. Add to `config.json` (`title` names the ungrouped devices):
 
    ```json
    "home_assistant": {
@@ -258,15 +256,21 @@ Smart Home (`/frame/hv/ha/`) shows a hand-picked list of Home Assistant entities
    }
    ```
 
-What each kind does: lights, switches, fans and input booleans toggle (dimmable lights also get a brightness button); climate shows the temperature, a setpoint with - and +, and a mode picker; scenes, scripts and buttons run; automations are enabled or disabled; sensors and binary sensors are shown. Locks, garage doors and alarms are not controllable from the frame.
+- Tap a light, switch, fan or input boolean to toggle it. Drag a dimmable light’s slider or tap its icon for brightness presets.
+- With a thermostat, the dial shows the current temperature. Use − and + to adjust a single setpoint. Tap the mode to change it, or another thermostat to bring it to the dial. Without a thermostat, the dial counts active switches, lights and fans.
+- The dock runs scenes configured for the current section. Scripts and buttons run when tapped; automation switches enable or disable them. Sensors are read-only.
 
-Open it from the launcher tile, Settings > Open a screen, or the remote command `"screen": "ha"`.
+Locks, garage doors and alarms are not controllable from the frame.
 
-**Sleep Mode.** In the evening (9:30 PM to 3 AM) a Sleep Mode button on the launcher turns on a Home Assistant switch that puts the house to sleep. Tap twice to confirm.
+Open it from Home in the launcher dock, Setup > All screens, or the remote command `"screen": "ha"`.
+
+**Sleep Mode.** In the evening (9:30 PM to 3 AM) the Sleep Mode button in the Solarium menu turns on a Home Assistant switch that puts the house to sleep. Tap twice to confirm.
 
 ## Camera
 
-An RTSP camera on your network (most IP cameras and NVRs) can be shown on the Camera screen (`/frame/hv/camera/`). A camera button appears left of the clock on every screen, Camera is listed in Settings > Open a screen, and the remote command `{"action": "open", "screen": "camera"}` opens it.
+![Front door view from a sample video, with three cameras to choose from](docs/images/camera.jpg)
+
+An RTSP camera on your network (most IP cameras and NVRs) can be shown on the Camera screen (`/frame/hv/camera/`). The launcher has a Camera shortcut, Camera is listed in Setup > All screens, and the remote command `{"action": "open", "screen": "camera"}` opens it.
 
 The frames' browser cannot play RTSP, and decoding H.264 would be too much for them, so the server runs `ffmpeg` to read the camera and send small JPEG frames (MJPEG) to every frame that is watching. Each camera has its own ffmpeg, which runs only while that camera is watched and stops 20 seconds after the last viewer closes it. The camera address and password stay in `config.json`.
 
@@ -281,24 +285,24 @@ The frames' browser cannot play RTSP, and decoding H.264 would be too much for t
    ]
    ```
 
-   - The screen opens on the camera marked `"default": true` (or the first one). Each camera gets a chip at the bottom left; tap one to switch. Entries without a `url` are ignored. The older single `"camera": {...}` still works.
+   - The screen opens on the camera marked `"default": true` (or the first one). Tap a camera name in the dock to switch feeds. Entries without a `url` are ignored. The older single `"camera": {...}` still works.
    - `fps` (1-25) and `width` (never upscaled) set what is sent to the frames; `quality` is the JPEG quality, 2 (best) to 31 (smallest). 640 wide at 10 fps is about 150 KB/s per frame.
    - If ffmpeg is not on the PATH (launchd), add `"ffmpeg": "/opt/homebrew/bin/ffmpeg"`.
-3. Open the Camera screen. Tap the picture to switch between the whole picture and filling the screen.
+3. Open the Camera screen. Tap the picture to switch between the whole picture and filling the screen. **Live** requires both a decoded image and recent video delivery to this frame. Leaving the page or hiding it closes the stream.
 
 Check it from any browser: `http://<server>:8806/api/camera/status`, or `.../api/camera/snapshot.jpg`. Add `?cam=<id>` for another camera; the id is its name in lowercase letters and digits (`?cam=backyard`). `/frame/hv/camera/?cam=backyard` opens the screen on that camera.
 
 ## Settings and This house
 
-**Settings** (`/frame/hv/settings/`) is for this frame only:
+![Display settings for Standby dimming and idle time](docs/images/settings.jpg)
 
-- When untouched: after how many minutes, and whether to switch to Standby or stay on.
-- The look (Light or Glass) and the background. Glass backgrounds come from `wallpapers_dir`.
-- Appearance: Standby's brightness.
-- How long each photo and each other face stays up, which Standby faces are on, and the [Standby schedule](#standby-faces-and-schedule).
-- Open a screen.
+**Setup** (`/frame/hv/settings/`) keeps these preferences on the current frame:
 
-**Settings > This house** (`/frame/hv/house/`) edits what every frame shares: the home name and place name, `units`, quick `timers`, the calendars' names, colors and holiday flags, and the `backpack` rules. It writes them to `config.json` and keeps the previous version as `config.json.bak`. Calendar links, passwords, keys and tokens are never sent to the frames and cannot be changed from them; edit those in the file.
+- **Display:** stay on or enter Standby after 1, 3, 5 or 10 minutes. Tap or drag the arc to dim Standby by 0%, 30% or 60%. This shades the picture, not the hardware backlight.
+- **Standby:** set the photo and face intervals, choose how portrait photos fit and edit the [faces and schedule](#standby-faces-and-schedule).
+- **This display:** name the frame and check resolution, photo count and music services. **All screens** opens the screen directory.
+
+**Calendar** and **Meals** link to the planner and shared calendar, backpack and timer settings. **Household > Home & units** (`/frame/hv/house/`) edits what every frame shares: the home name and place name, `units`, quick `timers`, the calendars' names, colors and holiday flags, and the `backpack` rules. It writes them to `config.json` and keeps the previous version as `config.json.bak`. Calendar links, passwords, keys and tokens are never sent to the frames and cannot be changed from them; edit those in the file.
 
 ## Remote commands
 
@@ -310,7 +314,7 @@ curl -X POST http://<server>:8806/api/hv/command \
   -d '{"action": "open", "screen": "dinner"}'
 ```
 
-Screens: `dinner`, `shopping`, `standby`, `today`, `timer`, `meals`, `weather`, `calendar`, `music`, `photos`, `camera`, `ha`. Timers start the same way at `/api/hv/timer` with `{"action": "start", "label": "Pasta", "seconds": 600}`.
+Screens: `dinner`, `shopping`, `standby`, `today`, `timer`, `meals`, `weather`, `calendar`, `music`, `photos`, `camera`, `ha`. Timers start the same way at `/api/hv/timer` with `{"action": "start", "label": "Pasta", "seconds": 600}`. Use the returned `timer.id` to send `{"action":"pause","id":"…"}` to the same endpoint. Other actions are `resume`, `extend` (one minute) and `cancel`.
 
 ### From Home Assistant (configuration.yaml):
 
@@ -365,7 +369,7 @@ Copy `config.example.json` to `config.json`. Every key is optional; a missing ke
 | `server` | `{"bind": "0.0.0.0", "port": 8806}` | Address and port to listen on. `0.0.0.0` means every network interface |
 | `data_dir` | `"data"` | Where the server keeps its state: the meal plan, timers, caches, the Spotify token |
 | `photos_dir` | `"samples/photos"` | A folder of JPEG, PNG or WebP photos (see [Photos](#photos)) |
-| `wallpapers_dir` | `"wallpapers"` | Images offered under Settings > Background for the Glass look |
+| `wallpapers_dir` | `"wallpapers"` | Wallpapers for secondary Glass screens only; Solarium ignores them |
 | `fonts_dir` | `"fonts"` | Optional `sf-pro.woff2` and `sf-rounded.woff2` (see [Fonts](#fonts)) |
 | `calendars` | see [Calendars](#calendars) | ICS calendar links |
 | `sonos` | `{"enabled": false, "hosts": []}` | Turn Sonos on; optionally list speaker IP addresses ([Sonos](#sonos)) |
@@ -390,7 +394,7 @@ The pages are designed for Apple's SF Pro and SF Rounded. They are not included,
 
 ## Screens and paths
 
-![Home, Today, Weather, Meals week, Tonight, Shopping, Music, Settings, Standby faces and This house](docs/images/screens.jpg)
+The Solarium screenshots use sample household data. See [integration checks and frame testing](docs/solarium-review.md) for the review setup.
 
 | Screen | Path | See |
 |---|---|---|
@@ -409,8 +413,8 @@ The pages are designed for Apple's SF Pro and SF Rounded. They are not included,
 | Photos | `/frame/hv/photos/` | [Photos](#photos) |
 | Camera | `/frame/hv/camera/` | [Camera](#camera) |
 | Smart Home | `/frame/hv/ha/` | [Smart Home](#smart-home-and-sleep-mode) |
-| Settings | `/frame/hv/settings/` | [Settings](#settings-and-this-house) |
-| This house | `/frame/hv/house/` | [Settings](#settings-and-this-house) |
+| Setup | `/frame/hv/settings/` | [Settings](#settings-and-this-house) |
+| Household | `/frame/hv/house/` | [Settings](#settings-and-this-house) |
 
 ## How it fits together
 

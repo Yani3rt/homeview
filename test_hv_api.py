@@ -1,6 +1,7 @@
 """hv_api: timers and remote commands, against a temp data folder (no server, no devices)."""
 import io, json, tempfile, time, unittest
 from pathlib import Path
+from unittest import mock
 import hv_api as HV
 from testutil import temp_config
 
@@ -39,6 +40,70 @@ class HVTest(unittest.TestCase):
         HV._save({'timers': [{'id': 'a', 'label': 'x', 'total': 5, 'ends': time.time() - 30},
                              {'id': 'b', 'label': 'y', 'total': 5, 'ends': time.time() - 90}], 'command': None, 'seq': 0})
         self.assertEqual([t['id'] for t in HV.state_doc()['timers']], ['a'])
+
+    def change(self, action, timer):
+        return self.post('/api/hv/timer', {'action': action, 'id': timer['id']})
+
+    @mock.patch('hv_api.time.time')
+    def test_pause_survives_reload_and_extends_before_and_after_resume(self, clock):
+        clock.return_value = 1000
+        t = HV.start_timer('Pasta', 720)['timer']
+        clock.return_value = 1226.25
+        frozen = self.change('pause', t).out['timer']
+        self.assertIsNone(frozen['ends'])
+        self.assertEqual(frozen['remaining'], 493.75)
+        clock.return_value = 9000
+        self.assertEqual(HV.state_doc()['timers'], [frozen])
+        self.assertEqual(json.loads(HV._state_file().read_text())['timers'], [frozen])
+        more = self.change('extend', t).out['timer']
+        self.assertEqual((more['ends'], more['remaining'], more['total']), (None, 553.75, 780))
+        resumed = self.change('resume', t).out['timer']
+        self.assertNotIn('remaining', resumed)
+        self.assertEqual(resumed['ends'], 9553.75)
+        clock.return_value += 8
+        more = self.change('extend', t).out['timer']
+        self.assertEqual((more['ends'], more['total']), (9613.75, 840))
+        clock.return_value = 9673.74
+        self.assertEqual(HV.state_doc()['timers'], [more])
+        clock.return_value = 9673.75
+        self.assertEqual(HV.state_doc()['timers'], [])
+
+    @mock.patch('hv_api.time.time')
+    def test_invalid_transitions_do_not_write(self, clock):
+        clock.return_value = 100
+        t = HV.start_timer('Eggs', 60)['timer']
+        def reject(action, timer=t):
+            before = HV._state_file().read_bytes()
+            self.assertEqual(self.change(action, timer).code, 400)
+            self.assertEqual(HV._state_file().read_bytes(), before)
+        reject('resume')
+        for action in ('pause', 'extend', 'resume', 'cancel'):
+            reject(action, {'id': 'missing'})
+            self.assertEqual(self.post('/api/hv/timer', {'action': action}).code, 400)
+        self.assertEqual(self.change('pause', t).code, 200)
+        reject('pause')
+        self.assertEqual(self.change('resume', t).code, 200)
+        clock.return_value = 160
+        for action in ('pause', 'extend', 'resume'):
+            reject(action)
+        self.assertEqual(self.change('cancel', t).out['removed'], 1)
+        self.assertEqual(HV.state_doc()['timers'], [])
+
+    def test_paused_timers_use_slots_and_obey_six_hour_limit(self):
+        t = HV.start_timer('Slow cook', 6*3600-60)['timer']
+        self.assertEqual(self.change('extend', t).out['timer']['total'], 6*3600)
+        self.assertEqual(self.change('extend', t).code, 400)
+        self.change('pause', t)
+        frozen = HV.state_doc()['timers'][0]
+        self.assertEqual(self.change('extend', t).code, 400)
+        self.assertEqual(HV.state_doc()['timers'], [frozen])
+        for _ in range(HV.MAX_TIMERS-1):
+            self.change('pause', HV.start_timer('Other', 90)['timer'])
+        with self.assertRaises(ValueError):
+            HV.start_timer('One too many', 60)
+        self.assertEqual(self.change('cancel', t).out['removed'], 1)
+        HV.start_timer('Replacement', 60)
+        self.assertEqual(len(HV.state_doc()['timers']), HV.MAX_TIMERS)
 
     def test_command_rejects_unknown_screen(self):
         self.assertEqual(self.post('/api/hv/command', {'action': 'open', 'screen': 'settings'}).code, 400)

@@ -41,6 +41,22 @@
   HV.ampm=function(d){return HV.local(d).h<12?'AM':'PM';};
   HV.mmss=function(sec){sec=Math.max(0,Math.ceil(sec));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
     return h?h+':'+pad(m)+':'+pad(s):m+':'+pad(s);};
+  // Keep selection local to a frame. Deadlines (including finished timers)
+  // precede frozen timers, whose null ends must never compare as zero.
+  HV.timers=function(){
+    return (HV.state.timers||[]).slice().sort(function(a,b){
+      if(a.ends==null)return b.ends==null?0:1;
+      return b.ends==null?-1:a.ends-b.ends;
+    });
+  };
+  HV.timerInfo=function(t){
+    var paused=t.ends==null,left=paused?t.remaining:Math.max(0,t.ends-HV.now().getTime()/1000);
+    // Local time interpolates the digits only. Another frame may have paused
+    // or extended the timer since this snapshot; only the server confirms Done.
+    var done=!paused&&t.ends<=HV.state.now;
+    return {left:left,paused:paused,done:done,text:done?'Done':HV.mmss(left),
+      status:paused?'Paused':done?'Finished':'Timer running'};
+  };
   /* the day of a Date, as every screen words it: 'Today', 'Tomorrow', 'Thursday' up to 6 days ahead, then
      'Wed, Oct 21' (a bare weekday a week out reads as this week's). short: 'Thu' and 'Wed 21'. */
   HV.dayWord=function(d,short){
@@ -92,7 +108,7 @@
       try{localStorage.setItem(k,String(l.toFixed(3)));}catch(e){}cb(l);}catch(e){}};im.src=url;
   }
   HV.setWall=function(w){try{localStorage.setItem('hv-wall',JSON.stringify(w));}catch(e){}paintWall();};
-  if(HV.look==='glass'){
+  if(HV.look==='glass'&&!document.documentElement.hasAttribute('data-solarium')){
     document.documentElement.classList.add('look-glass');
     // accent text readable over the wallpaper (glass-contrast.css)
     var gl=document.createElement('link');gl.rel='stylesheet';gl.href='/frame/hv/glass-contrast.css?v=1';(document.head||document.documentElement).appendChild(gl);
@@ -141,7 +157,7 @@
     ['today','Today','Big date, weather, next events, dinner',1],['week','This week','Seven days: events, dinner, weather',1],
     ['weather','Weather','Now, the next 7 days and hours',1],['tomorrow','Tomorrow','Tomorrow: weather, backpack, school week',1],['kitty','Kitty tomorrow','Tomorrow for the kids: calendar, backpack and a cat',1],['kittyam','Kitty today','Today for the kids: calendar, backpack, rain heads-up and a cat',1],['board','Today board','Clock, rain chart, today, get ready, home',1],['up','Coming up','The next two weeks of calendars',1],
     ['analog','Analog','Clock with date, weather, next event, dinner',1],['numerals','Numerals','Giant 12 3 6 9, color by day',1],
-    ['minimal','Minimal','Soft rose clock',1],['night','Night clock','Dim red clock and what\'s next; shows on its own',1],['month','Month','Calendar grid with the big date',0],
+    ['minimal','Minimal','Soft rose clock',1],['night','Night clock','Dim clock and what\'s next; shows on its own',1],['month','Month','Calendar grid with the big date',0],
     ['alert','Severe weather','Only while a Severe or Extreme weather alert is active',1]];
   HV.facesOn=function(){var on={};HV.FACES.forEach(function(f){on[f[0]]=!!f[3];});
     try{var v=JSON.parse(localStorage.getItem('hv-faces')||'null');if(v)for(var k in v)if(k in on)on[k]=!!v[k];}catch(e){}return on;};
@@ -162,6 +178,57 @@
   HV.SCREENS={standby:'/frame/hv/standby/',timer:'/frame/hv/timer/',dinner:'/frame/hv/dinner/',
     shopping:'/frame/hv/shopping/',today:'/frame/hv/today/',calendar:'/frame/hv/calendar/',weather:'/frame/hv/weather/',launcher:'/frame/hv/',
     meals:'/frame/hv/meals/',music:'/frame/hv/music/',photos:'/frame/hv/photos/',night:'/frame/hv/night/',camera:'/frame/hv/camera/',ha:'/frame/hv/ha/'};
+  // Solarium pages supply their own actions on the left, with stable navigation on the right.
+  HV.solariumShell=function(opts){
+    var dock=document.createElement('footer'),nav=document.createElement('nav');
+    var actions=document.createElement('div'),setup='/frame/hv/settings/';
+    dock.className='sol-dock';actions.className='sol-actions';
+    nav.setAttribute('aria-label','Quick access');
+    var icons={
+      timer:'<path d="M12 2a10 10 0 1 1-7 2.9M12 2v4m0 6L7.5 7"/>',
+      meals:'<path d="M3 2v6a3 3 0 0 0 6 0V2M6 2v20M20 2Q14 4 14 13h6m0-11v20"/>',
+      ha:'<path d="M3 10l9-8 9 8v12H3ZM9 22v-9h6v9"/>',
+      camera:'<path d="M3 6h4l2-3h6l2 3h4q2 0 2 2v11q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="5"/>',
+      night:'<path d="M10 2a10 10 0 1 0 12 13A9 9 0 0 1 10 2Z"/>',
+      settings:'<path d="M10 2h4l.7 2.7 2.3 1.4 2.8-.7 2 3.4-2.1 2v2.4l2.1 2-2 3.4-2.8-.7-2.3 1.4L14 22h-4l-.7-2.7L7 17.9l-2.8.7-2-3.4 2.1-2v-2.4l-2.1-2 2-3.4 2.8.7 2.3-1.4Z"/><circle cx="12" cy="12" r="3.4"/>'
+    };
+    var labels={timer:'Timer',meals:'Meals',ha:'Home',camera:'Camera',night:'Night',settings:'Setup'};
+    Object.keys(labels).forEach(function(key){
+      var a=document.createElement('a'),unavailable=(key==='ha'&&!CFG.ha)||(key==='camera'&&!CFG.camera);
+      a.href=unavailable?setup+'#household':key==='settings'?setup:HV.SCREENS[key];
+      a.setAttribute('aria-label',(unavailable?'Set up ':'')+(key==='ha'?'Smart Home':labels[key]));
+      if(key===opts.active)a.setAttribute('aria-current','page');
+      a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[key]+'</svg>'+labels[key];
+      nav.appendChild(a);
+    });
+    dock.appendChild(actions);dock.appendChild(nav);document.body.appendChild(dock);
+    if(opts.title){
+      var head=document.createElement('header'),clock=document.createElement('time'),timer=document.createElement('a');
+      head.className='sol-head';
+      head.innerHTML='<a href="'+HV.SCREENS.launcher+'" aria-label="Back to Solarium"><svg viewBox="0 0 12 22" aria-hidden="true"><path d="M11 1 1 11l10 10"/></svg>Solarium<span>/</span>'+HV.esc(opts.title)+'</a><div></div>';
+      var status=head.querySelector('div');
+      timer.href=HV.SCREENS.timer;timer.className='sol-ended';timer.hidden=true;
+      status.appendChild(timer);
+      if(CFG.ha_alerts)alertChip(status,opts);
+      head.appendChild(clock);document.querySelector('.sky').appendChild(head);
+      var stamp='';
+      function sync(){
+        var now=HV.now(),minute=Math.floor(now.getTime()/60000);
+        if(stamp!==minute){
+          stamp=minute;clock.textContent=HV.hm(now)+' '+HV.ampm(now);
+          if(opts.onMinute)opts.onMinute();
+        }
+        var done=opts.active!=='timer'&&HV.timers()[0];
+        if(done&&!HV.timerInfo(done).done)done=null;
+        timer.hidden=!done;
+        // Keep completion visible when the label is ellipsized beside an alert.
+        if(done)timer.textContent='Done · '+(done.label||'Timer');
+      }
+      HV.on(sync);setInterval(sync,5000);
+    }
+    return actions;
+  };
+
   var SEEN='hv-cmd-seen';
   function seen(){try{return +localStorage.getItem(SEEN)||0;}catch(e){return 0;}}
   function setSeen(n){try{localStorage.setItem(SEEN,String(n));}catch(e){}}
@@ -173,43 +240,68 @@
     if(location.pathname===url.split('?')[0]&&!/\?/.test(url))return;
     location.href=url;
   }
-  var first=true;
+  // A successful timer write refreshes immediately. Discard any older GET
+  // still in flight and let only the newest request schedule the next poll.
+  var first=true,pollId=0,pollTimeout;
   function poll(){
-    HVJson('/api/hv/state').then(function(d){
-      if(d&&d.ok){
+    var id=++pollId,delay=3000;
+    clearTimeout(pollTimeout);
+    return HVJson('/api/hv/state').then(function(d){
+      if(id===pollId&&d&&d.ok){
+        (d.timers||[]).forEach(function(t){
+          if(t.ends>d.now)delay=Math.min(delay,Math.ceil((t.ends-d.now)*1000)+60);
+        });
         skew=d.now*1000-Date.now();HV.state=d;
         if(first){first=false;if(d.command&&!seen())setSeen(d.command.seq);} // a frame's first ever load: don't act
         act(d.command);
         subs.forEach(function(fn){try{fn(d);}catch(e){}});
+        return true;
       }
-    },function(){}).then(function(){setTimeout(poll,3000);});
+    },function(){return false;}).then(function(ok){
+      if(id===pollId)pollTimeout=setTimeout(poll,delay);
+      return ok;
+    });
   }
+  HV.refreshState=poll;
   poll();
 
-  /* Idle return (Settings > When untouched): localStorage 'hv-idle'
-     {mode: off|photos, minutes: 1|3|5|10; an old 'dim' acts as photos}. After that many minutes with no touch, go to Standby,
-     or to the night clock while the Standby schedule has it (faces/sched.js; 23:00-05:00 when that isn't loaded).
-     Pages opt out with <body data-idle="off"> (Standby, Night, Timer, Cook). Typing or an open sheet holds it. */
-  HV.nightNow=function(){var t=HV.local();
+  /* One per-frame settings model for Setup, idle navigation and the Standby player. */
+  HV.nightNow=function(t){
+    t=t||HV.local();
     if(window.HVSched)return HVSched.isNight(HVSched.load(HV.facesOn()),t.dow,t.h*60+t.mi);
-    return t.h>=23||t.h<5;};
-  HV.idleTarget=function(){
-    if(HV.nightNow())return '/frame/hv/night/';
-    return '/frame/hv/standby/';
+    return t.h>=23||t.h<5;
   };
+  HV.idleTarget=function(){return HV.nightNow()?HV.SCREENS.night:HV.SCREENS.standby;};
   (function(){
-    var cfg={mode:'photos',minutes:3};
-    try{var v=JSON.parse(localStorage.getItem('hv-idle')||'null');if(v){if(['off','photos','dim'].indexOf(v.mode)>=0)cfg.mode=v.mode;if([1,3,5,10].indexOf(+v.minutes)>=0)cfg.minutes=+v.minutes;}}catch(e){}
-    var q=(location.search.match(/[?&]idle=(\d+)/)||[])[1];if(q)cfg.minutes=+q/60;   // ?idle=SECONDS, for tests
+    var choices=HV.idleOptions={mode:['photos','off'],minutes:[1,3,5,10],slide:[15,30,60],
+      face:[15,30,60,120],shade:[0,30,60],tall:['blur','pair','both']};
+    function clean(v){
+      var cfg={mode:'photos',minutes:3,slide:30,face:30,shade:0,tall:'both'};
+      Object.keys(cfg).forEach(function(key){
+        if(v&&choices[key].indexOf(v[key])>=0)cfg[key]=v[key];
+      });
+      return cfg;
+    }
+    var saved;
+    try{saved=JSON.parse(localStorage.getItem('hv-idle'));}catch(e){}
+    HV.idleCfg=clean(saved);
+    HV.saveIdle=function(change){
+      HV.idleCfg=clean(Object.assign({},HV.idleCfg,change));
+      try{localStorage.setItem('hv-idle',JSON.stringify(HV.idleCfg));return true;}
+      catch(e){return false;}
+    };
+    var q=(location.search.match(/[?&]idle=(\d+)/)||[])[1]; // seconds, tests only
     var stamp=Date.now();
     function touch(){stamp=Date.now();}
     ['pointerdown','keydown','wheel','touchstart'].forEach(function(n){document.addEventListener(n,touch,{capture:true,passive:true});});
     document.addEventListener('visibilitychange',touch);
     function held(){var b=document.body,e=document.activeElement;if(!b||b.getAttribute('data-idle')==='off')return true;
-      if(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))return true;
-      return !!document.querySelector('.hv-sheet.on,.sheet.on,.dn-sheet.on,.dn-cook.on,.ml-dt.on');}
-    HV.idleCfg=cfg;
-    setInterval(function(){if(cfg.mode==='off'||held())return;if(Date.now()-stamp>=cfg.minutes*60000){stamp=Date.now();location.href=HV.idleTarget();}},5000);
+      if(e&&e.type!=='range'&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName))return true;
+      return !!document.querySelector('dialog[open],.hv-sheet.on,.sheet.on,.dn-sheet.on,.dn-cook.on,.ml-dt.on');}
+    setInterval(function(){
+      if(HV.idleCfg.mode==='off'||held())return;
+      if(Date.now()-stamp>=(q?+q*1000:HV.idleCfg.minutes*60000)){touch();location.href=HV.idleTarget();}
+    },5000);
   })();
 
   /* top-left Back chip for screens below the Home launcher */
@@ -301,10 +393,10 @@
     if(opts.timers===false)return;
     var t=document.createElement('div');t.className='hv-timers';document.body.appendChild(t);
     function drawTimers(){
-      var now=HV.now().getTime()/1000,h='';
-      (HV.state.timers||[]).forEach(function(x){var left=x.ends-now;
-        h+='<button class="hv-tpill tnum'+(left<=0?' done':'')+'" data-id="'+x.id+'"><i></i>'+HV.esc(x.label)+' · '+(left<=0?'Done':HV.mmss(left))+'</button>';});
-      t.innerHTML=h;
+      var h='';
+      HV.timers().forEach(function(x){var info=HV.timerInfo(x);
+        h+='<button class="hv-tpill tnum'+(info.done?' done':'')+'" data-id="'+x.id+'"><i></i>'+HV.esc(x.label)+' · '+(info.paused?'Paused · ':'')+info.text+'</button>';});
+      if(t.innerHTML!==h)t.innerHTML=h;
     }
     t.onclick=function(){location.href=HV.SCREENS.timer;};
     HV.on(drawTimers);setInterval(drawTimers,1000);

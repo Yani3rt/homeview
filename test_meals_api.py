@@ -75,6 +75,11 @@ class Base(unittest.TestCase):
 
 
 class ParsingTest(unittest.TestCase):
+    def test_sparse_recipe_has_no_invented_time_or_steps(self):
+        r = M.recipe_doc(meal("14", "Pantry soup", [], instructions="", strMealThumb=None))
+        self.assertEqual((r["thumb"], r["ingredients"], r["steps"]), ("", [], []))
+        self.assertFalse(r.get("servings") or r.get("total_time"))
+
     def test_parse_measures(self):
         self.assertEqual(M.parse_measure("1 1/2 cups"), (Fraction(3, 2), "cup"))
         self.assertEqual(M.parse_measure("1½ cups"), (Fraction(3, 2), "cup"))
@@ -289,6 +294,16 @@ class ShoppingTest(Base):
         self.assertTrue(by["garlic"]["added"])
         self.assertTrue(by["garlic"]["meals"])           # still says which dinner needs it
         self.assertEqual(sum(1 for k in by if k == "garlic"), 1)
+
+    def test_clear_selected_fortnight_keeps_merged_ingredients_checked(self):
+        self.plan([(0, "1"), (10, "3")])
+        M.add_item("Garlic")
+        M.add_item("Milk")
+        M.dispatch_post(None, "/api/meals/shopping", {"clear_all": True, "days": 14})
+        d = M.shopping_doc(14)
+        self.assertEqual(d["left"], 0)
+        self.assertTrue(d["items"])
+        self.assertFalse(any(x["added"] for x in d["items"]))
 
     def test_remove_and_clear(self):
         self.plan([(0, "1")])

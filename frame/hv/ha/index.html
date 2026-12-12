@@ -1,23 +1,36 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en" data-solarium><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Devices</title>
-<link rel="stylesheet" href="/frame/hv/hv.css?v=7">
-<link rel="stylesheet" href="/frame/hv/ha/ha.css?v=2">
+<title>Solarium · Smart Home</title>
+<link rel="stylesheet" href="/frame/hv/hv.css?v=9">
+<link rel="stylesheet" href="ha.css?v=3">
 </head>
-<body>
-<main class="hv-screen ha">
-  <header id="hdr" hidden><h1 class="hv-title" id="title">Devices</h1><div class="hv-sub" id="sub">Loading</div></header>
-  <div class="ha-scroll" id="scroll"><div id="list"></div></div>
+<body class="solarium" data-wall="off">
+<main class="sky">
+  <div id="notice" role="status">Connecting</div>
+  <div id="home" hidden>
+    <section id="dial" hidden>
+      <svg viewBox="0 0 600 600" aria-hidden="true">
+        <path d="M102.01 497.99A280 280 0 1 1 497.99 497.99"/>
+        <path id="ticks"/>
+      </svg>
+      <div id="hand"><i class="sun"></i></div>
+      <div id="face"></div>
+    </section>
+    <section id="room">
+      <div class="selector">
+        <button id="prev" aria-label="Previous section"><svg viewBox="0 0 20 36"><path d="M19 1 2 18l17 17"/></svg></button>
+        <h1 id="name" aria-live="polite"></h1>
+        <button id="next" aria-label="Next section"><svg viewBox="0 0 20 36"><path d="M1 1l17 17L1 35"/></svg></button>
+      </div>
+      <div id="list"></div>
+    </section>
+  </div>
 </main>
-<div class="ha-shade" id="shade"></div>
-<div class="hv-sheet ha-sheet" id="sheet"></div>
+<dialog id="sheet" aria-labelledby="title"></dialog>
 <script src="/frame/hv/config.js"></script>
 <script src="/frame/shared/cond.js?v=1"></script>
-<script src="/frame/hv/hv.js?v=13"></script>
-<script src="/frame/hv/faces/sched.js?v=3"></script>
-<script src="/frame/hv/ha/ha.js?v=2"></script>
-</body>
-</html>
+<script src="/frame/hv/hv.js?v=18"></script>
+<script src="/frame/hv/faces/sched.js?v=4"></script>
+<script src="ha.js?v=3"></script>
+</body></html>

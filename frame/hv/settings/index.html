@@ -1,25 +1,37 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en" data-solarium><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Display settings</title>
-<link rel="stylesheet" href="/frame/hv/hv.css?v=7">
-<link rel="stylesheet" href="/frame/hv/settings/settings.css?v=2">
+<title>Solarium · Setup</title>
+<link rel="stylesheet" href="/frame/hv/hv.css?v=9">
+<link rel="stylesheet" href="settings.css?v=3">
 </head>
-<body>
-<main class="hv-screen st">
-  <header><h1 class="hv-title round">Settings</h1></header>
-  <div class="st-cols">
-    <section class="st-col" id="colL"></section>
-    <section class="st-col" id="colR"></section>
-  </div>
-  <footer class="st-foot" id="links"></footer>
+<body class="solarium" data-wall="off">
+<main class="sky">
+  <nav id="sections" aria-label="Setup">
+    <button data-tab="display" aria-pressed="true"><span>Display</span></button>
+    <button data-tab="standby"><span>Standby</span></button>
+    <button data-tab="calendar"><span>Calendar</span></button>
+    <button data-tab="meals"><span>Meals</span></button>
+    <button data-tab="household"><span>Household</span></button>
+  </nav>
+  <section id="panel" aria-labelledby="title">
+    <div class="heading"><h1 id="title">Standby dimming</h1><output for="shade" id="amount"></output></div>
+    <div id="arc">
+      <svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 105Q500 -69 1000 105"/>
+        <path id="lit" d="M0 105Q500 -69 1000 105" pathLength="100"/>
+        <path id="ticks"/>
+      </svg>
+      <div id="marker"><i class="sun"></i></div>
+      <input id="shade" aria-labelledby="title" type="range" min="0" max="60" step="30">
+    </div>
+    <div id="rows"></div>
+  </section>
 </main>
+<dialog id="sheet" aria-labelledby="choice"></dialog>
 <script src="/frame/hv/config.js"></script>
 <script src="/frame/shared/cond.js?v=1"></script>
-<script src="/frame/hv/hv.js?v=13"></script>
+<script src="/frame/hv/hv.js?v=18"></script>
 <script src="/frame/hv/faces/sched.js?v=4"></script>
-<script src="/frame/hv/settings/settings.js?v=22"></script>
-</body>
-</html>
+<script src="settings.js?v=24"></script>
+</body></html>

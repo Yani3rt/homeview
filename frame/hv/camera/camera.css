@@ -1,18 +1,22 @@
-/* Camera: the live feed, full screen on black. Only opacity is animated (old WebView). */
-body.cam{background:#000;color:#fff;overflow:hidden;height:100vh}
-.cam-feed{position:fixed;left:0;top:0;width:100vw;height:100vh;object-fit:contain;background:#000;opacity:0;transition:opacity .3s}
-.cam-feed.on{opacity:1}
-.cam-feed.fill{object-fit:cover}
-.cam-msg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:3.4vh;font-weight:600;
-  color:rgba(235,235,245,.85);max-width:70vw;transition:opacity .3s}
-.cam-msg small{display:block;margin-top:1.4vh;font-size:2.4vh;font-weight:400;color:rgba(235,235,245,.6)}
-.cam-msg.off{opacity:0;pointer-events:none}
-.cam-tags{position:fixed;left:1.6vw;bottom:2.8vh;right:1.6vw;display:flex;flex-wrap:wrap-reverse;z-index:40;pointer-events:none}
-.cam-tag{height:6.5vh;padding:0 2.4vh;margin:1.2vh 1.2vh 0 0;border-radius:999px;display:flex;align-items:center;
-  background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.22);color:rgba(235,235,245,.7);font:inherit;font-size:2.6vh;font-weight:600;
-  -webkit-tap-highlight-color:transparent;outline:none;pointer-events:auto}
-.cam-tag i{width:1.4vh;height:1.4vh;margin-right:1.2vh;border-radius:50%;background:#8e8e93;display:none}
-.cam-tag.cur{background:rgba(255,255,255,.9);border-color:#fff;color:#000}
-.cam-tag.cur i{display:block}
-.cam-tag.live i{background:#ff3b30}
-.cam-tags.one .cam-tag{background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.22);color:#fff;pointer-events:none}
+.solarium{grid-template-rows:78.5% 21.5%}
+.sol-head{top:calc(5.6vh - 32px);left:4.65vw;right:4vw}
+#picture,#picture img,#picture:after{position:absolute;inset:0;width:100%;height:100%}
+#picture img{object-fit:cover;opacity:0;transition:opacity .38s var(--ease)}
+#picture.fit img{object-fit:contain;background:#181716}
+#picture:after{content:"";background:linear-gradient(rgba(255,229,197,.87),rgba(255,229,197,.66) 8%,transparent 21%),
+  linear-gradient(transparent 66%,rgba(15,12,11,.57)),radial-gradient(ellipse 60% 45% at 5% 97%,rgba(18,15,14,.54),transparent)}
+#picture:disabled{cursor:default}
+#picture:enabled img{opacity:1}
+#picture:active{transform:none;opacity:1}
+#caption{position:absolute;bottom:4.6vh;left:4.1vw;right:4.1vw;display:flex;gap:2.3vw;align-items:center;
+  color:var(--paper);pointer-events:none;text-shadow:0 1px 9px rgba(0,0,0,.56);animation:sol-rise .45s var(--ease)}
+h1{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font:135 8.2vh/1.1 system-ui,sans-serif;letter-spacing:.015em}
+#status{display:flex;align-items:center;gap:.85vw;font:360 2.85vh system-ui,sans-serif}
+#status.live{font-size:2.25vh;letter-spacing:.12em;text-transform:uppercase;flex:none;margin-top:1vh}
+#status.live:before,.sol-actions [aria-pressed=true]:after{content:"";width:1.1vh;height:1.1vh;border-radius:50%;
+  background:#ffca80;box-shadow:0 0 1.25vh #ffb564;animation:sol-light .45s var(--ease)}
+.sol-actions{overflow-x:auto;gap:5vw;white-space:nowrap;padding-right:3vw;scrollbar-width:none}
+.sol-actions button{position:relative;flex:none;min-width:64px;height:max(72px,10vh);font:360 2.6vh system-ui,sans-serif}
+.sol-actions [aria-pressed=true]{color:var(--amber)}
+.sol-actions [aria-pressed=true]:after{position:absolute;left:50%;top:83%;margin-left:-.55vh}

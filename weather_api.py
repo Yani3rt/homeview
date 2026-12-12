@@ -3,7 +3,7 @@ for GET /api/frame. Fetched on demand and cached in memory; the last good copy i
 <data_dir>/frame_cache.json so a restart or a failed fetch still shows the last forecast.
 
 Document shape (what the pages read):
-  weather   {temp_f, feels_f, code, is_day, wind_mph, hi_f, lo_f, precip_pct, sunrise, sunset, next_sunrise,
+  weather   {temp_f, feels_f, code, is_day, wind_mph, wind_deg, humidity_pct, hi_f, lo_f, precip_pct, sunrise, sunset, next_sunrise,
              hourly[7], hours24[24], days[7]}    temperatures are in the configured unit; the _f names are kept
              because every page reads them
   aqi       {us_aqi, band} or null
@@ -53,7 +53,7 @@ def weather_url():
     q = {
         "latitude": loc["latitude"], "longitude": loc["longitude"], "timezone": c["timezone"],
         "temperature_unit": unit, "wind_speed_unit": wind,
-        "current": "temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m",
+        "current": "temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m,wind_direction_10m",
         "hourly": "temperature_2m,weather_code,precipitation_probability,is_day,uv_index,wind_speed_10m",
         "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max",
         "minutely_15": "precipitation", "forecast_minutely_15": 16,       # the next 4 hours, for "rain in 20 minutes"
@@ -124,6 +124,8 @@ def shape_weather(d, now):
         "code": cur["weather_code"],
         "is_day": cur["is_day"],
         "wind_mph": cur["wind_speed_10m"],
+        "humidity_pct": cur.get("relative_humidity_2m"),
+        "wind_deg": cur.get("wind_direction_10m"),
         "hi_f": day["temperature_2m_max"][0],
         "lo_f": day["temperature_2m_min"][0],
         "precip_pct": day["precipitation_probability_max"][0] or 0,

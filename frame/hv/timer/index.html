@@ -1,14 +1,40 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-solarium><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>Timer</title>
-<link rel="stylesheet" href="/frame/hv/hv.css?v=7">
-<link rel="stylesheet" href="/frame/hv/timer/timer.css?v=2">
-</head><body class="tm" data-wall="off" data-idle="off">
-<div id="stage"></div>
+<title>Solarium · Timer</title>
+<link rel="stylesheet" href="/frame/hv/hv.css?v=9">
+<link rel="stylesheet" href="timer.css?v=3">
+</head><body class="solarium" data-wall="off" data-idle="off">
+<main class="sky">
+  <div class="dial">
+    <svg viewBox="0 0 600 600" aria-hidden="true">
+      <defs>
+        <radialGradient id="sunlight" gradientUnits="userSpaceOnUse" cx="300" cy="300" r="288">
+          <stop offset="87.5%" stop-color="#ff9e56" stop-opacity="0"/>
+          <stop offset="93%" stop-color="#ffb370" stop-opacity=".64"/>
+          <stop offset="93.2%" stop-color="#fff1d4"/>
+          <stop offset="94.3%" stop-color="#fff1d4"/>
+          <stop offset="94.5%" stop-color="#ffb370" stop-opacity=".64"/>
+          <stop offset="100%" stop-color="#ff9e56" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path id="minor"/><path id="major"/>
+      <circle cx="300" cy="300" r="270"/>
+      <circle id="arc" cx="300" cy="300" r="270" pathLength="100" transform="rotate(-90 300 300)"/>
+    </svg>
+    <div id="hand"><i class="sun"></i></div>
+    <div id="face">
+      <span id="label"></span>
+      <span id="digits" role="timer"></span>
+      <span id="duration"></span>
+    </div>
+  </div>
+  <div id="left" class="side"></div>
+  <div id="right" class="side"></div>
+</main>
 <script src="/frame/hv/config.js"></script>
-<script src="/frame/shared/cond.js"></script>
-<script src="/frame/hv/hv.js?v=13"></script>
-<script src="/frame/hv/faces/sched.js?v=3"></script>
-<script src="/frame/hv/timer/timer.js?v=4"></script>
+<script src="/frame/shared/cond.js?v=1"></script>
+<script src="/frame/hv/hv.js?v=18"></script>
+<script src="/frame/hv/faces/sched.js?v=4"></script>
+<script src="timer.js?v=5"></script>
 </body></html>

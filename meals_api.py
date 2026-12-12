@@ -274,7 +274,8 @@ def set_day(day, rid):
     r = recipe(rid)                         # outside the lock: may fetch
     with _lock:
         d = load_plan()
-        d["days"][day] = {"id": r["id"], "name": r["name"], "thumb": r["thumb"], "category": r["category"], "area": r["area"]}
+        d["days"][day] = {k: r[k] for k in ("id", "name", "thumb", "category", "area", "servings", "total_time")
+                          if k in r}
         _save_plan(d)
     return plan_doc()
 
@@ -543,10 +544,10 @@ def remove_item(key):
     return {"ok": True}
 
 
-def clear_all():
+def clear_all(days=7):
     """Empty the shopping list: every hand-added item goes (checked or not). With shopping.from_meals on, the
     planned dinners' ingredients can't be removed, so they're checked off instead."""
-    keep = [x["key"] for x in shopping_doc()["items"] if not x["added"]] if from_meals() else []
+    keep = [x["key"] for x in shopping_doc(days)["items"] if x["meals"]] if from_meals() else []
     with _lock:
         d = load_plan()
         n = len(d["added"]) + len(keep)
@@ -679,7 +680,7 @@ def dispatch_post(handler, route, payload):
     if route == "/api/meals/shopping" and "qty" in payload:
         return set_qty(payload.get("key"), payload.get("qty"))
     if route == "/api/meals/shopping" and payload.get("clear_all"):
-        return clear_all()
+        return clear_all(14 if payload.get("days") == 14 else 7)
     if route == "/api/meals/shopping" and "remove" in payload:
         return remove_item(payload.get("remove"))
     if route == "/api/meals/shopping":

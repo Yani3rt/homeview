@@ -1,5 +1,7 @@
 """camera_api: settings, the ffmpeg command, error wording and the disabled case (no ffmpeg, no camera)."""
+import time
 import unittest
+from unittest.mock import patch
 import camera_api as C
 import config
 from testutil import temp_config
@@ -66,6 +68,19 @@ class CameraTest(unittest.TestCase):
             h = FakeHandler('/api/camera/status?cam=frontdoor'); C.dispatch_get(h, '/api/camera/status')
             self.assertEqual((h.out['id'], h.out['default']), ('frontdoor', 'backyard'))
             self.assertEqual(len(h.out['cameras']), 3); self.assertNotIn('secret', repr(h.out))
+
+    def test_live_is_specific_to_the_watching_frame(self):
+        now = time.time()
+        st = C._new_state()
+        st.update(proc=True, frame=b'frame', at=now,
+                  viewers={1: ('kitchen', now), 2: ('office', now - 12)})
+        with temp_config(cameras=[{'name': 'Door', 'url': 'rtsp://x/1'}]), patch.dict(C._cams, door=st):
+            for viewer, live in [('kitchen', True), ('office', False), ('disconnected', False), ('', True)]:
+                h = FakeHandler('/api/camera/status?cam=door&viewer=' + viewer)
+                C.dispatch_get(h, '/api/camera/status')
+                self.assertEqual(h.out['viewers'], 2)
+                self.assertEqual(h.out['live'], live)
+                self.assertNotIn('kitchen', repr(h.out))
 
     def test_first_camera_is_default_and_legacy_still_works(self):
         with temp_config(cameras=[{'name': 'A', 'url': 'rtsp://x/1'}, {'name': 'B', 'url': 'rtsp://x/2'}]):

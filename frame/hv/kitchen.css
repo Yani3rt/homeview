@@ -1,0 +1,28 @@
+/* Solarium kitchen surfaces: large, quiet actions and warm paper sheets. */
+.solarium{--peach:#ffc185;--ink:#231c19;--rule:rgba(66,44,25,.18);--paper:#fcf7ef;
+  --red:#963c24;--ink-2:#70574b;--fill:#ecded1;--card:var(--paper)}
+button:disabled{opacity:.42;cursor:default}
+.sol-actions{gap:2.7vw}
+.sol-actions button,.sol-actions a,.k-action{min-width:64px;min-height:64px;display:inline-flex;
+  justify-content:center;align-items:center;gap:1vw;font:340 2.55vh system-ui,sans-serif;white-space:nowrap}
+.sol-actions svg,.k-action svg{width:3.9vh;height:3.9vh}
+.sol-actions .primary,.k-action.primary{background:var(--peach);color:var(--ink);
+  padding:0 2.5vw;height:max(64px,7.6vh);border-radius:20vh;font-weight:400}
+.k-state{display:flex;align-items:center;justify-content:center;height:75vh;font:300 4.8vh system-ui,sans-serif}
+#sheet{width:70vw;max-height:82vh;border:0;border-radius:3vh;background:var(--paper);
+  color:var(--ink);padding:0 3vw 3vh;overflow:auto}
+#sheet[open]{animation:sol-rise .26s var(--ease)}
+#sheet::backdrop{background:rgba(30,20,14,.4)}
+#sheet header{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:1;
+  background:var(--paper);padding:2vh 0;border-bottom:1px solid var(--rule)}
+#sheet h2{margin:0;font:320 5.2vh system-ui,sans-serif;letter-spacing:-.03em}
+#sheet button{min-width:64px;min-height:64px;font-size:2.6vh}
+#sheet .close{border-radius:10vh;padding:0 2vw;background:var(--fill)}
+.k-photo{position:relative;overflow:hidden;border-radius:50%;aspect-ratio:1;
+  background:radial-gradient(circle,#eed3b2 48%,#e1c29e 50%,#fff0d7 56%,#f9e8d3 67%,#e2c6ab 69%,#fff4de 70%);
+  box-shadow:0 2.2vh 3.8vh -1.1vh rgba(40,18,10,.49)}
+.k-photo img,.k-photo>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.k-photo>svg{width:35%;height:35%;margin:auto;color:#8f6649;fill:none;stroke:currentColor;stroke-width:1.1}
+.k-photo img{opacity:0;transition:opacity .45s var(--ease)}
+.k-photo img.ld{opacity:1}
+.k-photo img:not([src]){display:none}

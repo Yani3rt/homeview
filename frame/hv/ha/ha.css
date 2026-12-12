@@ -1,62 +1,78 @@
-/* Devices (Home Assistant): a hand-picked list of tiles, Apple Home style. On = bright card, off = gray fill. */
-.ha{padding-bottom:3vh}
-.ha header{padding-right:22vw}
-.ha-scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin:0 -1vw;padding:0 1vw 9vh}
-.ha-sec{margin:2.6vh 0 1.4vh;font-size:2.6vh;font-weight:700;color:var(--ink-2);letter-spacing:.02em;text-transform:uppercase}
-.ha-sec:first-child{margin-top:0}
-.ha-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.8vh 1.4vw}
-.tile{position:relative;height:19vh;border-radius:var(--r-lg);padding:2.2vh 1.4vw;background:var(--fill);color:var(--ink);
-  display:flex;flex-direction:column;justify-content:space-between;text-align:left;min-width:0;overflow:hidden;transition:transform .12s}
-.tile:active{transform:scale(.97)}
-.tile.on{background:var(--card);box-shadow:0 .15vh .6vh rgba(0,0,0,.08)}
-.tile .ic{flex:0 0 auto;width:6.4vh;height:6.4vh;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(120,120,128,.18);color:var(--ink-2)}
-.tile .ic svg{width:3.4vh;height:3.4vh}
-.tile.on .ic{background:var(--yellow);color:#5a4500}
-.tile.k-automation.on .ic{background:var(--green);color:#fff}
-.tile.k-run .ic{background:var(--blue);color:#fff}
-.tile.k-sensor .ic{background:rgba(120,120,128,.18);color:var(--ink-2)}
-.tile.k-sensor.on .ic{background:var(--orange);color:#3d2500}
-.tile .nm{font-size:2.8vh;font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile .st{font-size:2.5vh;font-weight:600;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.4vh}
-.tile.on .st{color:var(--ink-2)}
-.tile .val{font-family:var(--sfr);font-size:4.6vh;font-weight:600;letter-spacing:-.03em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile.off{opacity:.45}
-.tile.busy{opacity:.7}
-/* brightness button on dimmable lights (top right, a full touch target) */
-.tile .more{position:absolute;top:1.2vh;right:1vw;width:8vh;height:8vh;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink-3)}
-.tile .more svg{width:3.2vh;height:3.2vh}
-/* climate: two columns wide */
-.tile.k-climate{grid-column:span 2}
-.tile.k-climate .top{display:flex;align-items:center;gap:1vw;padding-right:12vw;min-width:0}
-.tile.k-climate .top>div{min-width:0}
-.tile.k-climate .row{display:flex;align-items:flex-end;justify-content:space-between;gap:1vw}
-.tile.k-climate .cur{font-family:var(--sfr);font-size:7.4vh;font-weight:600;letter-spacing:-.04em;line-height:.9}
-.tile.k-climate .cur small{font-family:var(--sf);font-size:2.3vh;font-weight:600;color:var(--ink-3);letter-spacing:0;margin-left:.6vw}
-.tile.k-climate .set{display:flex;align-items:center;gap:1vw}
-.tile.k-climate .set b{font-family:var(--sfr);font-size:4.4vh;font-weight:600;min-width:9vh;text-align:center;font-variant-numeric:tabular-nums}
-.tile.k-climate .set button{width:8vh;height:8vh;border-radius:50%;background:rgba(120,120,128,.18);font-size:4.4vh;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center}
-.tile.k-climate .mode{position:absolute;top:2vh;right:1.4vw;height:6.4vh;padding:0 2.2vh;border-radius:999px;background:rgba(120,120,128,.18);font-size:2.4vh;font-weight:700;display:flex;align-items:center}
-.tile.k-climate.on .ic{background:var(--orange);color:#3d2500}
-.tile.k-climate.cool .ic{background:var(--blue);color:#fff}
-.ha-msg{font-size:3vh;font-weight:600;color:var(--ink-3);padding:2vh 0}
-/* sheet: brightness steps or climate modes */
-.ha-shade{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:49}
-.ha-shade.on{opacity:1;pointer-events:auto}
-.ha-sheet h2{margin:0 0 2.4vh;font-size:4vh;font-weight:700}
-.ha-opts{display:flex;flex-wrap:wrap;gap:1.6vh 1.2vw}
-.ha-opts button{height:9vh;min-width:13vw;padding:0 2.4vw;border-radius:999px;background:var(--fill);font-size:3vh;font-weight:700}
-.ha-opts button.on{background:var(--yellow);color:#5a4500}
-.ha-sheet .close{margin-top:3vh;height:8vh;padding:0 4vw;border-radius:999px;background:var(--fill);font-size:3vh;font-weight:600}
-/* glass look */
-html.look-glass .tile{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18)}
-html.look-glass .tile.on{background:rgba(255,255,255,.88);color:#1d1d1f;border-color:transparent}
-html.look-glass .tile.on .st{color:#6e6e73}
-html.look-glass .tile.on .more{color:#8e8e93}
-html.look-glass .tile:not(.on) .ic{background:rgba(255,255,255,.18);color:#fff}
-html.look-glass .tile.on .set button,html.look-glass .tile.on .mode{background:rgba(0,0,0,.08)}
-html.look-glass .ha-opts button{background:rgba(255,255,255,.14);color:#fff}
-html.look-glass .ha-opts button.on{background:var(--yellow);color:#5a4500}
-html.look-glass .ha-sheet .close{background:rgba(255,255,255,.14);color:#fff}
-html.look-glass .tile.on .cur small{color:#8e8e93}
-/* fans: blue when on */
-.tile.d-fan.on .ic{background:var(--blue);color:#fff}
+.solarium{grid-template-rows:77.5% 22.5%}
+.sky{background:radial-gradient(ellipse 62% 65% at 45% 33%,rgba(255,219,188,.31),transparent),
+  linear-gradient(#e7e0dc,#e9c8b4 27%,#e0a88f 48%,#bb806c 69%,#393c49)}
+.sol-head{top:calc(6.4vh - 32px);left:4.65vw}
+#home{position:absolute;inset:0;animation:sol-rise .5s var(--ease)}
+#notice{position:absolute;inset:18vh 12vw 10vh;display:grid;place-items:center;
+  text-align:center;font:300 4vh/1.25 system-ui,sans-serif;overflow-wrap:anywhere}
+#dial{position:absolute;width:56vh;height:56vh;left:27.3%;top:46.8vh;margin:-28vh}
+#dial>svg,#hand,#face{position:absolute;inset:0;width:100%;height:100%}
+#dial>svg{fill:none;stroke:#fff3df;stroke-width:2}
+#ticks{stroke-width:1.5}
+#hand{transition:transform .55s var(--ease);pointer-events:none}
+#hand .sun{position:absolute;width:7vh;height:7vh;left:50%;top:3.333%;margin:-3.5vh;animation:sol-light .6s var(--ease)}
+#face{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#face .label{max-width:37vh;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  text-transform:uppercase;letter-spacing:.23em;padding-left:.23em;font:400 2.45vh system-ui,sans-serif}
+.reading{font:110 21vh/1.13 system-ui,sans-serif;letter-spacing:.01em;color:#170f0b}
+.reading.wide{font-size:14vh;line-height:1.695}
+.set{display:flex;justify-content:center;align-items:center;gap:1.1vw;min-height:64px;font:360 2.9vh system-ui,sans-serif}
+.set button{min-width:64px;min-height:64px;color:#fff5e3;display:grid;place-items:center}
+.set svg{width:3.4vh;height:3.4vh;stroke-width:1.55}
+.mode{position:absolute;bottom:1vh;color:var(--paper);min-width:88px;min-height:64px;font:350 2.4vh system-ui,sans-serif}
+#room{position:absolute;left:56%;right:8.2%;top:18.4vh;bottom:5vh;display:flex;flex-direction:column}
+#dial[hidden]+#room{left:23%;right:23%}
+.selector{display:flex;align-items:center;justify-content:space-between;gap:.3vw;min-height:11vh}
+.selector button{display:grid;place-items:center;min-width:64px;height:max(64px,9vh)}
+.sky .selector svg{stroke-width:2;height:3.55vh;width:2vh}
+h1{margin:0;flex:1;text-align:center;font:155 7.25vh/1.1 system-ui,sans-serif;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.005em}
+h1.long{font-size:5.2vh}
+#list{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1vh .6vw}
+#list:empty{display:none}
+#room.alone{justify-content:center}
+.row,.device{display:flex;align-items:center;gap:1.65vw}
+.row{min-height:12.55vh}
+.dense .row{min-height:10.2vh}
+.dense .device{font-size:3.1vh}
+.dense .row>svg,.dense .dim{height:6.3vh}
+.dense{scroll-snap-type:y proximity}
+.dense .row{scroll-snap-align:start}
+.row>svg,.dim{width:7.8vh;height:8.3vh;min-width:64px;min-height:64px;flex:none}
+.dim svg{width:100%;height:100%}
+.sky svg{fill:none;stroke:currentColor;stroke-width:1.12;stroke-linecap:round;stroke-linejoin:round}
+.row>svg,.dim svg{stroke-width:.81}
+.controls,.device .label{flex:1;min-width:0}
+.device{width:100%;min-height:64px;justify-content:space-between;text-align:left;
+  font:295 3.65vh/1.15 system-ui,sans-serif;overflow-wrap:anywhere}
+.device .value{max-width:52%;font-size:2.9vh;text-align:right}
+.switch{flex:none;position:relative;width:7.7vh;height:3.9vh;border:2px solid #ffead6;border-radius:5vh}
+.switch i{position:absolute;width:3vh;height:3vh;top:50%;left:.32vh;transform:translateY(-50%);
+  background:#ffe9cb;border-radius:50%;box-shadow:inset 0 0 0 1px #fff7e8}
+[aria-checked=true] .switch{background:#e49f59;border-color:#e49f59}
+[aria-checked=true] .switch i{transform:translate(calc(3.7vh - 2px),-50%)}
+.changed .switch i{animation:slide-off .24s var(--ease)}
+.changed[aria-checked=true] .switch i{animation-name:slide-on}
+@keyframes slide-on{from{transform:translateY(-50%)}}
+@keyframes slide-off{from{transform:translate(calc(3.7vh - 2px),-50%)}}
+.brightness{display:flex;align-items:center;gap:1.5vw;color:#fff8e8;font:300 2.85vh system-ui,sans-serif}
+.brightness output{width:7.7vh;text-align:center}
+input[type=range]{flex:1;min-width:64px;height:64px;margin:0;appearance:none;-webkit-appearance:none;
+  background:linear-gradient(var(--paper),var(--paper)) center/100% 2px no-repeat}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:2.1vh;height:2.1vh;
+  border-radius:50%;background:#fff0ce;box-shadow:0 0 2.3vh .5vh #ffc683}
+button:disabled,.unavailable{opacity:.6;cursor:default}
+.sol-actions{gap:3.8vw;overflow-x:auto;white-space:nowrap;padding-right:2vw;scrollbar-width:none}
+.sol-actions>span{text-transform:uppercase;letter-spacing:.18em;font-size:max(15px,1.9vh)}
+.sol-actions button{flex:none;display:flex;align-items:center;gap:1.15vw;min-height:64px;min-width:64px;
+  font:340 2.55vh system-ui,sans-serif}
+.sol-actions svg{width:4.3vh;height:4.3vh;stroke-width:1}
+.sol-actions [aria-pressed=true],.sol-actions button:active{color:var(--amber)}
+dialog{width:58vw;max-height:74vh;border:0;border-radius:3vh;padding:3vh 3vw;background:#fff7ed;color:#231c19}
+dialog[open]{animation:sol-rise .24s var(--ease)}
+dialog::backdrop{background:rgba(32,20,15,.44)}
+dialog header,dialog section{display:flex;align-items:center;gap:1vw;justify-content:space-between}
+dialog h2{font:300 4.5vh system-ui,sans-serif;overflow-wrap:anywhere;margin:0}
+dialog section{margin-top:3vh;flex-wrap:wrap}
+dialog button{min-height:64px;min-width:76px;font-size:2.8vh;padding:0 1.4vw;border-radius:2vh;background:#efdfd0}
+dialog button[aria-pressed=true]{background:#ffc686}

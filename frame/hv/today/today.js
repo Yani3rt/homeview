@@ -253,8 +253,8 @@
   /* ---------- at home: running timers, an open door, inside, the shopping list, music, bad air.
      Each row opens its own screen. Rows that only say "nothing" fill in last. ---------- */
   function facts(){
-    var out=[],i,tms=HV.state.timers||[],S=D.shop,aq=D.frame&&D.frame.aqi,M=D.music;
-    for(i=0;i<tms.length&&i<2;i++)out.push({c:'warn',i:'timer',t:tms[i].label||'Timer',s:'Timer running',tm:tms[i].ends,u:'timer/',pri:1});
+    var out=[],i,tms=HV.timers(),S=D.shop,aq=D.frame&&D.frame.aqi,M=D.music;
+    for(i=0;i<tms.length&&i<2;i++)out.push({c:'warn',i:'timer',t:tms[i].label||'Timer',s:HV.timerInfo(tms[i]).status,tm:tms[i].id,u:'timer/',pri:1});
     if(HV.cfg.ha&&D.ha){
       var door=haFind(function(x){return x.kind==='sensor'&&/door|window|opening/.test(x.dc||'')&&x.on;});
       if(door)out.push({c:'warn',i:'door',t:door.name+' is open',s:'Since the last check',u:'ha/',pri:1});
@@ -280,12 +280,15 @@
     var fs=facts(),h='<h3>At home</h3>',i;
     for(i=0;i<fs.length;i++){var x=fs[i];
       h+='<a class="td-f '+x.c+'" href="/frame/hv/'+x.u+'"><span class="ic">'+ico(x.i)+'</span><div><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></div>'+
-        (x.tm?'<u class="tnum tmv" data-e="'+x.tm+'"></u>':'')+'</a>';}
+        (x.tm?'<u class="tnum tmv" data-id="'+x.tm+'"></u>':'')+'</a>';}
     put('hs',h);tickT();
   }
   function tickT(){
-    var els=document.querySelectorAll('.tmv'),now=HV.now().getTime()/1000,i;
-    for(i=0;i<els.length;i++){var l=(+els[i].getAttribute('data-e'))-now;els[i].textContent=l<=0?'Done':HV.mmss(l);}
+    var timers=HV.timers();
+    Array.prototype.forEach.call(document.querySelectorAll('.tmv'),function(node){
+      var t=timers.filter(function(x){return x.id===node.dataset.id;})[0];
+      node.textContent=t?HV.timerInfo(t).text:'';
+    });
   }
 
   function all(){drawDate();drawWx();drawEv();drawDn();drawHs();}

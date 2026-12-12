@@ -2,12 +2,14 @@
 Network calls (Open-Meteo, TheMealDB) are replaced, so this runs offline."""
 import http.client
 import json
+import re
 import threading
 import unittest
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
+from urllib.parse import urljoin, urlsplit
 
 import meals_api
 import server
@@ -56,6 +58,59 @@ class ServerTest(unittest.TestCase):
             st, ct, body, _ = self.req("GET", path)
             self.assertEqual(st, 200, path); self.assertIn("text/html", ct)
             self.assertIn(b"/frame/hv/config.js", body) if name != "send" else None
+
+    def test_frame_pages_refresh_even_when_upgrade_preserves_timestamps(self):
+        for route in ("/frame/hv/", "/frame/hv/weather/index.html"):
+            _, _, html, response = self.req("GET", route)
+            cached = {"If-Modified-Since": response.getheader("Last-Modified")}
+            status, _, refreshed, _ = self.req("GET", route, headers=cached)
+            self.assertEqual(status, 200, route)
+            self.assertEqual(refreshed, html)
+
+    def test_frame_cache_reuses_one_revision_per_asset(self):
+        revisions = {}
+        for page in sorted((server.ROOT / "frame/hv").rglob("index.html")):
+            route = "/" + page.parent.relative_to(server.ROOT).as_posix() + "/"
+            _, _, html, response = self.req("GET", route)
+            self.assertEqual(response.getheader("Cache-Control"), "no-cache", route)
+            for ref in re.findall(r'(?:src|href)="([^"]+\.(?:css|js)(?:\?[^"]*)?)"', html.decode()):
+                asset = urljoin(route, ref)
+                path = urlsplit(asset).path
+                if path in revisions:
+                    self.assertEqual(asset, revisions[path], route)
+                    continue
+                revisions[path] = asset
+                status, _, _, response = self.req("GET", asset)
+                self.assertEqual(status, 200, asset)
+                self.assertEqual(response.getheader("Cache-Control"), "no-cache", asset)
+                if path != "/frame/hv/config.js":
+                    self.assertRegex(asset, r"\?v=\w+$")
+                    modified = response.getheader("Last-Modified")
+                    status, _, body, _ = self.req("GET", asset, headers={"If-Modified-Since": modified})
+                    self.assertEqual((status, body), (304, b""), asset)
+
+    def test_solarium_pages_share_the_horizon(self):
+        for path in ("", "weather/", "calendar/"):
+            _, _, page, _ = self.req("GET", "/frame/hv/" + path)
+            self.assertIn(b"/frame/hv/solarium.js", page)
+            self.assertIn(b"data-solarium", page)
+            self.assertIn(b'data-wall="off"', page)
+        st, ct, _, _ = self.req("GET", "/frame/hv/solarium.js")
+        self.assertEqual(st, 200)
+        self.assertIn("javascript", ct)
+
+    def test_night_and_setup_ignore_wallpaper_and_only_night_opts_out_of_idle(self):
+        for screen in ('night', 'settings'):
+            _, _, page, _ = self.req("GET", "/frame/hv/" + screen + "/")
+            self.assertIn(b'data-solarium', page)
+            self.assertIn(b'data-wall="off"', page)
+            self.assertEqual(b'data-idle="off"' in page, screen == 'night')
+
+    def test_timer_uses_solarium_and_never_idles(self):
+        _, _, page, _ = self.req("GET", "/frame/hv/timer/")
+        self.assertIn(b"data-solarium", page)
+        self.assertIn(b'data-idle="off"', page)
+        self.assertIn(b'data-wall="off"', page)
 
     def test_root_redirects_to_the_launcher(self):
         st, _, _, r = self.req("GET", "/")

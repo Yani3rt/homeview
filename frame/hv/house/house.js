@@ -143,7 +143,14 @@
   });
 
   HV.chrome({light:true});HV.back('Settings','/frame/hv/settings/');
-  function load(){HVJson('/api/settings').then(function(d){D=d;draw();},function(){
+  function load(){HVJson('/api/settings').then(function(d){
+    D=d;draw();
+    var section=location.hash.slice(1);
+    if(/^(calendars|timers|backpack)$/.test(section)){
+      var target=document.querySelector('[data-save="'+section+'"]');
+      if(target)target.closest('.st-grp').scrollIntoView({block:'start'});
+    }
+  },function(){
     document.getElementById('colL').innerHTML='<p class="st-note">The server did not answer. Tap to try again.</p>';
     document.getElementById('colL').onclick=function(){this.onclick=null;load();};});}
   load();

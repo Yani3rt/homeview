@@ -1,12 +1,13 @@
 """HomeView shared state: kitchen timers, remote "open this screen" commands, wallpapers and fonts.
 
 Every frame polls GET /api/hv/state (small, ETag'd by cond.js) every few seconds. It carries
-  timers   running kitchen timers, shared by all frames: [{id, label, total, ends}] (ends = unix seconds)
+  timers   shared kitchen timers: [{id, label, total, ends}] (ends = unix seconds)
+           Paused timers have ends=null and remaining in seconds.
   command  the latest remote command {seq, action, screen?, at} for frames to act on once
   now      server time, so frames can correct their own clock drift for countdowns
 
 Writes (POST, JSON):
-  /api/hv/timer    {"action":"start","label":"Pasta","seconds":600} | {"action":"cancel","id":"..."}
+  /api/hv/timer    {"action":"start","label":"Pasta","seconds":600} | {"action":"pause|resume|extend|cancel","id":"..."}
   /api/hv/command  {"action":"open","screen":"dinner|shopping|standby|today|timer|meals|camera|..."}
      e.g. from a phone shortcut or a home automation:  curl -X POST -H 'Origin: http://<host>:<port>' ...
 
@@ -20,6 +21,7 @@ import config
 
 WALL_TYPES = {'.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp'}
 MAX_TIMERS = 6
+MAX_SECONDS = 6 * 3600
 _lock = threading.Lock()
 
 SCREENS = ('dinner', 'shopping', 'standby', 'today', 'timer', 'meals', 'weather', 'calendar', 'music', 'photos', 'camera', 'ha')
@@ -36,7 +38,7 @@ def _load():
         d = {}
     d.setdefault('timers', []); d.setdefault('command', None); d.setdefault('seq', 0)
     now = time.time()
-    d['timers'] = [t for t in d['timers'] if t['ends'] > now - 60]   # keep a finished timer a minute so it can ring
+    d['timers'] = [t for t in d['timers'] if t['ends'] is None or t['ends'] > now - 60]   # keep a finished timer a minute so it can ring
     return d
 
 
@@ -48,29 +50,52 @@ def _save(d):
 def state_doc():
     with _lock:
         d = _load()
-    return {'ok': True, 'now': round(time.time(), 1), 'timers': d['timers'], 'command': d['command']}
+        return {'ok': True, 'now': time.time(), 'timers': d['timers'], 'command': d['command']}
 
 
 def start_timer(label, seconds):
     label = str(label or 'Timer').strip()[:24] or 'Timer'
     seconds = int(seconds)
-    if not 5 <= seconds <= 6 * 3600:
+    if not 5 <= seconds <= MAX_SECONDS:
         raise ValueError('Timer length must be between 5 seconds and 6 hours')
     with _lock:
         d = _load()
         if len(d['timers']) >= MAX_TIMERS:
-            raise ValueError('Six timers are already running')
-        t = {'id': uuid.uuid4().hex[:8], 'label': label, 'total': seconds, 'ends': round(time.time() + seconds, 1)}
+            raise ValueError('All six timer slots are in use')
+        t = {'id': uuid.uuid4().hex[:8], 'label': label, 'total': seconds, 'ends': time.time() + seconds}
         d['timers'].append(t); _save(d)
     return {'ok': True, 'timer': t}
 
 
-def cancel_timer(id=None, label=None):
+def change_timer(timer_id, action):
+    """Apply one change to a shared timer by ID, including dismissal after expiry."""
     with _lock:
-        d = _load(); before = len(d['timers'])
-        d['timers'] = [t for t in d['timers'] if not (t['id'] == id or (label and t['label'] == label))]
+        d = _load()
+        timer = next((t for t in d['timers'] if t['id'] == timer_id), None)
+        if not timer:
+            raise ValueError('Timer not found')
+        if action == 'cancel':
+            d['timers'].remove(timer)
+            _save(d)
+            return {'ok': True, 'removed': 1}
+        now = time.time()
+        paused = timer['ends'] is None
+        if not paused and timer['ends'] <= now:
+            raise ValueError('Timer has finished')
+        if action == 'pause' and not paused:
+            timer['remaining'] = timer['ends'] - now
+            timer['ends'] = None
+        elif action == 'resume' and paused:
+            timer['ends'] = now + timer.pop('remaining')
+        elif action == 'extend':
+            if timer['total'] + 60 > MAX_SECONDS:
+                raise ValueError('Timer cannot exceed 6 hours')
+            timer['total'] += 60
+            timer['remaining' if paused else 'ends'] += 60
+        else:
+            raise ValueError('Timer is already paused' if paused else 'Timer is already running')
         _save(d)
-    return {'ok': True, 'removed': before - len(d['timers'])}
+    return {'ok': True, 'timer': timer}
 
 
 def send_command(cmd):
@@ -139,8 +164,8 @@ def dispatch_post(handler, route):
         if route == '/api/hv/timer':
             if payload.get('action') == 'start':
                 r = start_timer(payload.get('label'), payload.get('seconds', 0))
-            elif payload.get('action') == 'cancel':
-                r = cancel_timer(id=str(payload.get('id', '')))
+            elif payload.get('action') in ('pause', 'resume', 'extend', 'cancel'):
+                r = change_timer(payload.get('id'), payload['action'])
             else:
                 raise ValueError('Unknown timer action')
         else:
