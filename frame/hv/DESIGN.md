@@ -25,8 +25,12 @@ Screens not yet migrated use the original HomeView kit below.
   link, clock, finished timers and weather alerts. Don’t add a second clock or status poll.
   Keep “Done” ahead of the timer label so truncation never hides the status. Check the
   longest names with an alert present, not just in isolation.
-  Weather uses home wall hours, not the browser zone. Calendar shows events in sequence,
-  not to scale, and switches to a list when appointments overlap or exceed three.
+  Calendar shows events in sequence, not to scale, and switches to a list when appointments
+  overlap or exceed three.
+- Weather uses `HV.solariumHeader()` without the shortcut dock. Its 25vh footer holds the
+  seven-day forecast and conditions. Keep the six-hour pages on native scroll snap, preserve
+  the active page on refresh and use home wall hours. Use hourly rain probability even for
+  Now, not the day's maximum. The separate dotted line is the NOAA prediction window.
 - Timer: the lit arc is the fraction remaining and the sun marks its endpoint. Reuse
   `HV.timers()` for deadline order and `HV.timerInfo(t)` for status and countdowns.
   A paused timer has `ends: null` and a frozen `remaining`; never compare null to a time.

@@ -81,7 +81,7 @@
     var out=w.temp_f;
     if(out<=inside-COOL_BY&&out>=COOL_MIN)return {i:'win',t:'Cooler outside',s:R(out)+'\u00b0 out, '+R(inside)+'\u00b0 in \u00b7 open the windows?'};
     for(var i=1;i<hrs.length&&i<=6;i++){var h=hrs[i];
-      if(h.temp_f<=inside-COOL_BY&&h.temp_f>=COOL_MIN&&h.precip_pct<40)
+      if(h.temp_f<=inside-COOL_BY&&h.temp_f>=COOL_MIN&&h.precip_pct!=null&&h.precip_pct<40)
         return {i:'win',t:'Cooler outside after '+hr12(+h.t.slice(11,13)).replace('a',' AM').replace('p',' PM'),s:R(h.temp_f)+'\u00b0 out then, '+R(inside)+'\u00b0 in now'};}
     return null;
   }
@@ -102,12 +102,16 @@
   /* UV: now, in words, and the high stretch of the day (WHO bands) */
   function uvWord(v){return v<3?'Low':v<6?'Moderate':v<8?'High':v<11?'Very high':'Extreme';}
   function tile(ico,lab,val,sub){return '<div class="g wx-tl"><h5>'+ic(ico)+lab+'</h5><div><b>'+val+'</b><span>'+esc(sub||'')+'</span></div></div>';}
+  function uvNow(u,t){
+    var hour=key(t)+'T'+pad(t.h)+':00',hours=u&&u.hours||[];
+    for(var i=0;i<hours.length;i++)if(hours[i].t===hour)return hours[i].uv;
+    return null;
+  }
   function uvTile(u){
     if(!u)return tile(I.sun,'UV index','—','');
-    var t=HV.local(),key=t.y+'-'+HV.pad(t.mo)+'-'+HV.pad(t.d)+'T'+HV.pad(t.h)+':00',now=null,i;
-    for(i=0;i<(u.hours||[]).length;i++)if(u.hours[i].t===key)now=u.hours[i].uv;
+    var t=HV.local(),hour=key(t)+'T'+pad(t.h)+':00',now=uvNow(u,t);
     var dark=now===null||now<0.5,big=dark?Math.round(u.max):Math.round(now);
-    var sub=u.high_from?(dark&&key>u.high_until?'Peaked at '+Math.round(u.max)+' today':'High '+hr12(+u.high_from.slice(11,13))+'\u2013'+hr12(+u.high_until.slice(11,13)))
+    var sub=u.high_from?(dark&&hour>u.high_until?'Peaked at '+Math.round(u.max)+' today':'High '+hr12(+u.high_from.slice(11,13))+'\u2013'+hr12(+u.high_until.slice(11,13)))
       :(dark?'Peak today':'Peak '+Math.round(u.max)+' today');
     return '<div class="g wx-tl wx-uv'+(big>=8?' hot':'')+'"><h5>'+ic(I.sun)+'UV<span class="wt">'+esc(sub)+'</span></h5><div><b>'+big+'</b><span>'+uvWord(big)+'</span></div></div>';
   }
@@ -115,25 +119,27 @@
   function tideTile(T){
     if(!T||!T.enabled)return '';
     if(!T.events||!T.events.length)return '<div class="g wx-tl wx-tide"><h5>'+ic(I.wave)+'Tides</h5><div><span>'+esc(T&&T.error||'Loading tides')+'</span></div></div>';
-    var e=T.events,n0=e[0],n1=e[1];
+    var local=HV.local(),wall=key(local)+'T'+pad(local.h)+':'+pad(local.mi);
+    var e=T.events.filter(function(event){return event.t>=wall;}),n0=e[0],n1=e[1];
+    if(!n0)return '';
     function word(x){return x.type==='H'?'high':'low';}
     var cur=T.curve||[],svg='';
     if(cur.length>1){
-      var t0=+new Date(cur[0].t),t1=+new Date(cur[cur.length-1].t),mn=1e9,mx=-1e9,i,pts=[];
+      var t0=Date.parse(cur[0].t+'Z'),t1=Date.parse(cur[cur.length-1].t+'Z'),mn=1e9,mx=-1e9,i,pts=[];
       for(i=0;i<cur.length;i++){mn=Math.min(mn,cur[i].ft);mx=Math.max(mx,cur[i].ft);}
-      var W2=200,H2=56,pad=6;
-      function X(t){return (t-t0)/(t1-t0)*W2;}function Y(v){return pad+(1-(v-mn)/Math.max(.1,mx-mn))*(H2-2*pad);}
-      for(i=0;i<cur.length;i++)pts.push(X(+new Date(cur[i].t)).toFixed(1)+','+Y(cur[i].ft).toFixed(1));
-      var nowT=HV.now().getTime(),nowFt=null;   // where "now" sits on the curve
-      for(i=1;i<cur.length;i++){var a=+new Date(cur[i-1].t),b=+new Date(cur[i].t);if(nowT>=a&&nowT<=b){nowFt=cur[i-1].ft+(cur[i].ft-cur[i-1].ft)*(nowT-a)/(b-a);break;}}
+      var W2=200,H2=56,inset=6;
+      function X(t){return (t-t0)/(t1-t0)*W2;}function Y(v){return inset+(1-(v-mn)/Math.max(.1,mx-mn))*(H2-2*inset);}
+      for(i=0;i<cur.length;i++)pts.push(X(Date.parse(cur[i].t+'Z')).toFixed(1)+','+Y(cur[i].ft).toFixed(1));
+      var nowT=Date.parse(wall+'Z'),nowFt=null;   // where "now" sits on the curve
+      for(i=1;i<cur.length;i++){var a=Date.parse(cur[i-1].t+'Z'),b=Date.parse(cur[i].t+'Z');if(nowT>=a&&nowT<=b){nowFt=cur[i-1].ft+(cur[i].ft-cur[i-1].ft)*(nowT-a)/(b-a);break;}}
       svg='<svg class="tc" viewBox="0 0 '+W2+' '+H2+'" preserveAspectRatio="none"><path d="M0,'+H2+' L'+pts.join(' L')+' L'+W2+','+H2+'Z" fill="rgba(255,255,255,.16)"/>'+
         '<polyline points="'+pts.join(' ')+'" fill="none" stroke="#dff4ff" stroke-width="2" vector-effect="non-scaling-stroke"/>'+
         (nowFt!==null?'<line x1="'+X(nowT).toFixed(1)+'" y1="0" x2="'+X(nowT).toFixed(1)+'" y2="'+H2+'" stroke="rgba(255,255,255,.45)" stroke-width="1" vector-effect="non-scaling-stroke"/>':'')+'</svg>'+
         (nowFt!==null?'<i class="td-dot" style="left:'+(X(nowT)/W2*100).toFixed(1)+'%;top:'+(Y(nowFt)/H2*100).toFixed(1)+'%"></i>':'');
     }
-    var king=T.king?'<em class="kt">Very high tide '+esc(HV.dayWord(new Date(T.king.t),true))+' '+strTime(T.king.t)+' \u00b7 '+T.king.ft.toFixed(1)+' ft</em>':'';
+    var king=T.king&&T.king.t>=wall?'<em class="kt">Very high tide '+esc(HV.dayWord(new Date(T.king.t),true))+' '+strTime(T.king.t)+' \u00b7 '+T.king.ft.toFixed(1)+' ft</em>':'';
     return '<div class="g wx-tl wx-tide"><h5>'+ic(I.wave)+'Tides'+(T.water_f!=null?'<span class="wt">Water '+R(T.water_f)+'\u00b0</span>':'')+'</h5>'+
-      '<div class="td"><div class="tt"><b>'+(n0.type==='H'?'High':'Low')+' '+strTime(n0.t)+'</b>'+(king||'<span>'+n0.ft.toFixed(1)+' ft'+(n1?' \u00b7 then '+word(n1)+' '+strTime(n1.t):'')+'</span>')+'</div>'+
+      '<div class="td"><div class="tt"><b>'+(n0.type==='H'?'High':'Low')+' '+strTime(n0.t)+'</b>'+(king||'<span>'+n0.ft+' ft'+(n1?' \u00b7 then '+word(n1)+' '+strTime(n1.t):'')+'</span>')+'</div>'+
       '<div class="tg">'+svg+'</div></div></div>';
   }
   /* Hurricane watch (/api/storms): "Hurricane Milton · Cat 3"; tap for NHC's 5-day cone, with a QR for the phone */
@@ -175,7 +181,7 @@
     for(var i=0;i<hs.length;i++){var x=hs[i],h=+x.t.slice(11,13);
       if(x.wind!=null&&x.wind>windMax){windMax=x.wind;windAt=hr12(h);}
       strip+='<div class="wx-hc" data-h="'+h+'"><small>'+(x.t===nk?'Now':hr12(h))+'</small>'+sym(wk(x.code,x.is_day)[0])+'<b>'+R(x.temp_f)+'\u00b0</b>'+
-        '<i>'+(x.precip_pct>=10?R(x.precip_pct)+'%':'')+'</i><em>'+(x.wind!=null?R(x.wind):'')+'</em></div>';}
+        '<i>'+rainPct(x.precip_pct)+'</i><em>'+(x.wind!=null?R(x.wind):'')+'</em></div>';}
     var title=d.date===key(nowKey)?'Today':dayName(d.date);
     var sub=HV.MONTHS[Number(d.date.slice(5,7))-1].slice(0,3)+' '+Number(d.date.slice(8,10));
     var line=k[1]+' \u00b7 H '+R(d.hi_f)+'\u00b0 L '+R(d.lo_f)+'\u00b0'+(d.precip_pct>=10?' \u00b7 '+R(d.precip_pct)+'% rain':'')+
@@ -202,8 +208,8 @@
     return hl;
   }
   var scene=document.getElementById('forecast'),details=document.getElementById('details');
-  var track=Solarium.horizon(Solarium.weatherPoint),failed=false,lastScene='',lastMetrics='';
-  var actions=HV.solariumShell({title:'Weather',onMinute:function(){if(actions)draw();}});
+  var rail=document.getElementById('hours'),tide=document.getElementById('tide'),actions=document.getElementById('outlook');
+  var tracks=[],failed=false,lastScene='',lastMetrics='',lastHours='',lastTide='';
 
   function deg(n){return n==null?'—':R(n)+'°';}
   function wind(w){
@@ -212,7 +218,7 @@
     return R(w.wind_mph)+' '+WUL+dir;
   }
   function metric(name,value){
-    return '<span><small>'+name+'</small>'+value+'</span>';
+    return '<span><small>'+name+'</small><span>'+value+'</span></span>';
   }
   // Draw only the exposed part of the sun or moon; the sky shows through
   // the outline of the foreground cloud.
@@ -225,31 +231,89 @@
     if(!body)return sym(kind);
     return '<svg viewBox="0 0 24 26" fill="none" stroke-linecap="round">'+body+'</svg>';
   }
+  function rainPct(n){return n==null?'—':R(n)+'%';}
+  function arrow(step){
+    return '<button class="wx-step" data-step="'+step+'" aria-label="'+(step>0?'Later':'Earlier')+' hours">'+
+      ic('<path d="M9 4l8 8-8 8"/>')+'</button>';
+  }
+  // A native snap strip keeps the browser in charge of touch, momentum and
+  // tap cancellation. Alternate the slope so the horizon joins at each seam.
   function hourlyArc(w,hours,t){
     var forecast=Solarium.forecast(key(t)+'T'+pad(t.h)+':00',hours,w.nowcast);
-    var h='<span class="sol-track">'+track,labels='';
-    function mark(slot,x){
-      var f=.095+slot*.162,pt=Solarium.weatherPoint(f),hr=slot?+x.t.slice(11,13):0;
-      var pos='left:'+f*100+'%;top:'+pt.y*100+'%',kind=wk(x.code,x.is_day)[0];
-      h+='<i class="'+(slot?'sol-dot':'sun')+'" style="'+pos+'"></i>';
-      if(x.code!=null)h+='<span class="wx-symbol icon-'+kind+'" style="'+pos+';animation-delay:'+slot*55+'ms">'+outline(kind)+'</span>';
-      labels+='<span class="wx-hour" style="left:'+f*100+'%"><small>'+(slot?(hr%12||12)+(hr<12?' AM':' PM'):'Now')+'</small>'+deg(x.temp_f)+'</span>';
-    }
-    mark(0,w);
-    forecast.hours.forEach(function(x){mark(x.slot,x.hour);});
-    if(forecast.rain!=null){
-      var at=w.nowcast.at;
-      var minute=at?(mins(at)-60*t.h+1440)%1440:t.mi+forecast.rain;
-      var f=.095+.162*minute/60;
-      h+='<i class="wx-rain" style="left:'+f*100+'%;top:'+Solarium.weatherPoint(f).y*100+'%"></i>';
-    }
-    return h+'</span>'+labels;
+    var pages=[[{slot:0,hour:w}]];
+    forecast.hours.forEach(function(x){
+      var index=Math.floor(x.slot/6);
+      if(!pages[index])pages[index]=[];
+      pages[index].push(x);
+    });
+    pages=pages.filter(Boolean);
+    return pages.map(function(page,i){
+      var flip=i%2,marks='',labels='';
+      if(!tracks[i])tracks[i]=Solarium.horizon(Solarium.weatherPoint,null,'hourly-'+i);
+      page.forEach(function(item){
+        var x=item.hour,slot=item.slot,f=.095+(slot%6)*.162,hr=slot?+x.t.slice(11,13):0;
+        var pos='left:'+f*100+'%;top:'+Solarium.weatherPoint(flip?1-f:f).y*100+'%',kind=wk(x.code,x.is_day)[0];
+        var pct=slot?x.precip_pct:forecast.currentRain;
+        var time=slot?(hr%12||12)+(hr<12?' AM':' PM'):'Now';
+        if(slot&&hr===0)time=dayName(x.t.slice(0,10)).slice(0,3)+' · '+time;
+        marks+='<i class="'+(slot?'sol-dot':'sun')+'" style="'+pos+'"></i>';
+        if(x.code!=null)marks+='<span class="wx-symbol icon-'+kind+'" style="'+pos+';animation-delay:'+(slot%6)*45+'ms">'+outline(kind)+'</span>';
+        labels+='<span class="wx-hour" style="left:'+f*100+'%"><small>'+time+'</small>'+deg(x.temp_f)+
+          '<span class="wx-chance'+(pct>0?' wet':'')+'">'+ic(I.drop)+rainPct(pct)+'</span></span>';
+      });
+      if(!i&&forecast.rain!=null){
+        var at=w.nowcast.at,minute=at?(mins(at)-60*t.h+1440)%1440:t.mi+forecast.rain;
+        var f=.095+.162*minute/60;
+        marks+='<i class="wx-rain" style="left:'+f*100+'%;top:'+Solarium.weatherPoint(f).y*100+'%"></i>';
+      }
+      return '<div class="wx-page"><button class="wx-arc" title="Open hourly forecast" data-start="'+(i?esc(page[0].hour.t):'')+'">'+
+        '<span class="sol-track">'+tracks[i]+marks+'</span>'+labels+'</button>'+
+        (i?arrow(-1):'')+(i+1<pages.length?arrow(1):'')+'</div>';
+    }).join('');
   }
+
+  function tideLine(t){
+    var plot=Solarium.tide(D.tides,key(t)+'T'+pad(t.h)+':'+pad(t.mi));
+    if(!plot)return '';
+    var e=plot.event,high=e.type==='H',x=plot.points?plot.x*100:50;
+    var label=(high?'High':'Low')+' tide '+(e.t.slice(0,10)===key(t)?'':dayName(e.t.slice(0,10)).slice(0,3)+' ')+strTime(e.t)+' · '+e.ft+' ft';
+    return (plot.points?'<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+plot.points+'"/></svg>'+
+      '<i style="left:'+x+'%;top:'+(25+50*plot.y)+'%"></i>':'')+
+      '<span class="'+(high?'high':'low')+'" style="left:'+Math.min(86,Math.max(14,x))+'%">'+label+'</span>';
+  }
+
+  function weekStrip(w,aq,t){
+    var days=(w.days||[]).slice(0,7),lows=[],highs=[];
+    days.forEach(function(d){
+      if(d.lo_f!=null&&d.hi_f!=null){lows.push(d.lo_f);highs.push(d.hi_f);}
+    });
+    var min=Math.min.apply(null,lows),span=Math.max(1,Math.max.apply(null,highs)-min);
+    var week=days.map(function(d,i){
+      var k=wk(d.code,true),bar='';
+      if(d.hi_f!=null&&d.lo_f!=null){
+        var size=Math.max(6,100*(d.hi_f-d.lo_f)/span);
+        var start=Math.min(100-size,100*(d.lo_f-min)/span);
+        bar='<i style="left:'+start+'%;width:'+size+'%"></i>';
+      }
+      return '<button class="wx-day" data-day="'+i+'" aria-label="'+dayName(d.date)+', '+k[1]+', high '+deg(d.hi_f)+', low '+deg(d.lo_f)+'">'+
+        '<small>'+dayName(d.date).slice(0,3)+'</small><span class="wx-icon">'+(d.code==null?'—':outline(k[0]))+'</span>'+
+        '<span>'+deg(d.hi_f)+'<span class="wx-low"> / '+deg(d.lo_f)+'</span></span><span class="wx-range">'+bar+'</span></button>';
+    }).join('');
+    var uv=uvNow(w.uv,t),band=aq&&aq.band||'';
+    var air=aq&&aq.us_aqi!=null?R(aq.us_aqi)+' '+band.charAt(0).toUpperCase()+band.slice(1):'—';
+    var source='Open-Meteo'+(tide.hidden?'':' · NOAA');
+    return '<div class="wx-week">'+(week||'<span>Extended forecast unavailable</span>')+'</div>'+
+      '<button class="wx-metrics" title="Open forecast details">'+metric('Sunset',w.sunset?strTime(w.sunset):'—')+
+      metric('Wind',wind(w))+metric('UV',uv==null?'—':R(uv)+' '+uvWord(R(uv)))+metric('AQI',esc(air))+
+      '<span class="wx-credit">'+source+'</span></button>';
+  }
+
   function draw(){
     var f=D.frame,w=f&&f.weather,t=HV.local();
     if(!w||w.temp_f==null){
       scene.innerHTML='<div class="wx-load">'+(failed||f?'Forecast unavailable':'Loading weather')+'</div>';
-      actions.innerHTML='';details.hidden=true;lastScene='';lastMetrics='';return;
+      actions.innerHTML=rail.innerHTML=tide.innerHTML='';details.hidden=tide.hidden=true;
+      rail.classList.remove('with-tides');lastScene=lastMetrics=lastHours=lastTide='';return;
     }
     var stale=failed||f.stale,hours=(w.hours24||w.hourly||[]).filter(function(x){return x&&x.t&&x.temp_f!=null;});
     var data=Object.assign({},w,{nowcast:stale?null:w.nowcast});
@@ -263,21 +327,48 @@
     var place=(HV.cfg.place?esc(HV.cfg.place)+'&ensp; · &ensp;':'')+t.d+' '+HV.MONTHS[t.mo-1];
     var out='<button class="wx-current" aria-label="Open forecast details"><span class="wx-degrees">'+deg(w.temp_f)+'</span>'+
       '<span class="wx-conditions">'+wk(w.code,w.is_day)[1]+'<small>H '+deg(data.hi_f)+'&emsp;L '+deg(data.lo_f)+'</small></span>'+
-      '<span class="wx-place"><span id="headline"></span><small>'+place+'</small></span></button>'+
-      '<button class="wx-arc" aria-label="Open hourly and seven-day forecast">'+hourlyArc(data,hours,t)+'</button>';
-    var metrics='<button class="wx-metrics">'+metric('Humidity',w.humidity_pct==null?'—':R(w.humidity_pct)+'%')+
-      metric('Wind',wind(w))+metric('Sunset',w.sunset?strTime(w.sunset):'—')+'</button><button class="wx-more">Forecast ›</button>';
+      '<span class="wx-place"><span id="headline"></span><small>'+place+'</small></span></button>';
+    var line=tideLine(t);
+    if(line!==lastTide){
+      tide.hidden=!line;tide.innerHTML=line;lastTide=line;
+      rail.classList.toggle('with-tides',!!line);
+    }
+    var panel=hourlyArc(data,hours,t),metrics=weekStrip(data,f.aqi,t);
+    if(lastHours!==panel){
+      var page=R(rail.scrollLeft/rail.clientWidth)||0;
+      rail.innerHTML=panel;lastHours=panel;
+      rail.scrollLeft=page*rail.clientWidth;
+    }
     if(lastScene!==out){scene.innerHTML=out;lastScene=out;}
     var message=document.getElementById('headline');
     if(message.textContent!==headline)message.textContent=headline;
     if(lastMetrics!==metrics){lastMetrics=metrics;actions.innerHTML=metrics;}
     if(!details.hidden)drawDetails(f,data,hours);
   }
-  function show(){
+  function show(start){
     if(!D.frame||!D.frame.weather)return;
     details.hidden=false;draw();details.scrollTop=0;
+    var strip=root.querySelector('.wx-strip'),hour=start&&root.querySelector('[data-hour="'+start+'"]');
+    if(strip)strip.scrollLeft=hour?hour.offsetLeft-strip.firstElementChild.offsetLeft:0;
   }
-  scene.onclick=show;actions.onclick=show;
+  scene.onclick=function(){show();};
+  tide.onclick=function(){
+    show();
+    var tile=root.querySelector('.wx-tide');
+    if(tile)tile.scrollIntoView({block:'nearest'});
+  };
+  actions.onclick=function(e){
+    var day=e.target.closest('[data-day]');
+    if(day)openDay(+day.dataset.day);
+    else if(e.target.closest('.wx-metrics'))show();
+  };
+  rail.onclick=function(e){
+    var step=e.target.closest('[data-step]'),arc=e.target.closest('.wx-arc');
+    if(step){
+      var page=step.parentNode,target=+step.dataset.step>0?page.nextElementSibling:page.previousElementSibling;
+      if(target)rail.scrollTo({left:target.offsetLeft,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+    }else if(arc)show(arc.dataset.start);
+  };
   document.getElementById('close').onclick=function(){details.hidden=true;};
 
   function drawDetails(f,w,hrs){
@@ -286,14 +377,14 @@
     for(i=0;i<hl.length;i++)hh+='<div class="g wx-h'+(hl[i].sid?' wx-storm'+hl[i].cls:'')+'"'+(hl[i].sid?' data-storm="'+hl[i].sid+'"':'')+'>'+ic(I[hl[i].i])+'<div><b>'+esc(hl[i].t)+'</b><span>'+esc(hl[i].s)+'</span></div></div>';
     var src=(HV.cfg.place||'Home')+' · Open-Meteo forecast';
     var top='<section class="wx-top"><div class="wx-hero"><div class="wx-ic">'+sym(k[0])+'</div><div><div class="wx-t tnum">'+R(w.temp_f)+'<sup>°</sup></div></div>'+
-      '<div><div class="wx-c">'+k[1]+'</div><div class="wx-s">H '+deg(w.hi_f)+'  L '+deg(w.lo_f)+'<br>Feels like '+deg(w.feels_f)+'</div><div class="wx-src">'+esc(src)+(failed||f.stale?' · saved forecast':'')+'</div></div></div>'+
+      '<div><div class="wx-c">'+k[1]+'</div><div class="wx-s">H '+deg(w.hi_f)+'  L '+deg(w.lo_f)+'<br>Feels like '+deg(w.feels_f)+(w.humidity_pct==null?'':' · Humidity '+R(w.humidity_pct)+'%')+'</div><div class="wx-src">'+esc(src)+(failed||f.stale?' · saved forecast':'')+'</div></div></div>'+
       '<div class="wx-hl">'+hh+'</div></section>';
 
     /* hourly, with a sunrise/sunset marker where one falls */
     var home=HV.local(),currentHour=key(home)+'T'+pad(home.h)+':00';
     var sr=w.sunrise?mins(w.sunrise):null,ss=w.sunset?mins(w.sunset):null,hs='';
     for(i=0;i<hrs.length;i++){var x=hrs[i],hh2=+x.t.slice(11,13),xk=wk(x.code,x.is_day)[0];
-      hs+='<div class="wx-hc"><small>'+(x.t===currentHour?'Now':hr12(hh2))+'</small>'+sym(xk)+'<b>'+R(x.temp_f)+'°</b><i>'+(x.precip_pct>=10?R(x.precip_pct)+'%':'')+'</i></div>';
+      hs+='<div class="wx-hc" data-hour="'+esc(x.t)+'"><small>'+(x.t===currentHour?'Now':hr12(hh2))+'</small>'+sym(xk)+'<b>'+R(x.temp_f)+'°</b><i>'+rainPct(x.precip_pct)+'</i></div>';
       var nx=hrs[i+1];
       if(nx&&nx.t.slice(0,10)===x.t.slice(0,10)){
         if(ss!=null&&w.sunset.slice(0,10)===x.t.slice(0,10)&&ss>hh2*60&&ss<(hh2+1)*60)hs+='<div class="wx-hc"><small>'+strTime(w.sunset).replace(' ','').toLowerCase()+'</small><span style="width:4.4vh;height:4.4vh">'+ic(I.set)+'</span><b style="font-size:2.3vh">Sunset</b><i></i></div>';
@@ -336,5 +427,6 @@
   function loadS(){HVJson('/api/storms').then(function(d){D.storms=d;draw();
     if(askStorm){var st=(d&&d.storms)||[],id=decodeURIComponent(askStorm),i,hit=null;for(i=0;i<st.length;i++)if(st[i].id===id)hit=st[i].id;
       if(!hit&&st.length)hit=st[0].id;askStorm=null;if(hit)openCone(hit);}},function(){});}   // the server decides when NHC is asked
+  HV.solariumHeader({title:'Weather',onMinute:draw});
   loadF();loadT();loadS();loadH();setInterval(loadH,120000);setInterval(loadF,30000);setInterval(loadT,600000);setInterval(loadS,300000);
 })();

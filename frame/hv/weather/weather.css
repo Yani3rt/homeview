@@ -115,7 +115,7 @@
 .wx-d:active{background:rgba(255,255,255,.08);border-radius:1vh}
 .wx-shade{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:49}
 .wx-shade.on{opacity:1;pointer-events:auto}
-.wx-daysheet{background:#10284b;color:#fff;padding:3vh 3vw 3.4vh;max-height:none;box-shadow:0 -1vh 4vh rgba(0,0,0,.35)}
+.wx-daysheet{background:var(--night-surface);color:var(--paper);padding:3vh 3vw 3.4vh;max-height:none;box-shadow:0 -1vh 4vh rgba(0,0,0,.35)}
 .wx-daysheet .ds-top{display:flex;align-items:center;gap:1.4vw;margin-bottom:2vh}
 .wx-daysheet .ds-t{flex:1;min-width:0}
 .wx-daysheet h2{margin:0;font-size:4.4vh;font-weight:700;letter-spacing:-.02em}
@@ -129,36 +129,83 @@
 .wx-daysheet .ds-k{display:flex;justify-content:flex-end;gap:1.6vw;margin-top:1vh;font-size:2vh;font-weight:600;opacity:.65}
 
 /* Solarium · the hourly markers and precipitation share one home-time axis. */
+.solarium{--dock-h:25vh}
 .sky{--margin:4.1vw}
 .wx-load{position:absolute;inset:0;display:grid;place-items:center;font:300 5vh system-ui,sans-serif}
-.wx-current{position:absolute;left:var(--margin);right:var(--margin);top:14.8vh;height:21vh;
+.wx-current{position:absolute;left:var(--margin);right:var(--margin);top:12.5vh;height:17.5vh;
   display:flex;align-items:center;gap:2.6vw;text-align:left;font:315 3vh system-ui,sans-serif}
-.wx-degrees{font:160 20.4vh/1 system-ui,sans-serif;letter-spacing:-.064em;margin-left:-.03em}
+.wx-degrees{font:160 17.8vh/1 system-ui,sans-serif;letter-spacing:-.064em;margin-left:-.03em}
 .wx-conditions{font-size:4.9vh;letter-spacing:0;text-transform:capitalize}
 .wx-conditions small,.wx-place small{display:block;margin-top:1.25vh;font-size:3.45vh;letter-spacing:.015em}
 .wx-place{margin-left:auto;max-width:36vw;text-align:right;letter-spacing:0;font-size:5.25vh}
 .wx-place small{font-size:3vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wx-arc{position:absolute;inset:36vh 0 0;width:100%;color:var(--paper)}
-.solarium .wx-current:active,.solarium .wx-arc:active{transform:none}
-.wx-arc .sol-track{top:auto;bottom:14.25vh;height:10.5vh}
-.wx-arc .sol-track>svg{stroke:rgba(255,232,203,.7)}
+/* Six wall hours per snap point. Only the scroll layer moves during a swipe. */
+#hours{position:absolute;inset:31vh 0 0;display:flex;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;color:var(--paper)}
+#hours::-webkit-scrollbar{display:none}
+#hours.with-tides{bottom:10vh}
+.wx-page{position:relative;flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden}
+.wx-arc{position:absolute;inset:0;width:100%;height:100%;text-align:center}
+.solarium .wx-current:active,.solarium .wx-arc:active,.solarium #tide:active{transform:none;opacity:1}
+.wx-arc .sol-track{top:34%;height:21%}
+.wx-arc .sol-track>svg{stroke:rgba(255,232,203,.64)}
+.wx-page:nth-child(even) .sol-track>svg{transform:scaleX(-1)}
 .wx-arc .sol-track>svg path:first-of-type{stroke:#ffdbab;stroke-width:2}
-.wx-arc .sol-dot{width:1.38vh;height:1.38vh;margin:-.69vh}
-.wx-symbol{position:absolute;width:7.6vh;height:8vh;margin:-11.4vh 0 0 -3.8vh;animation:sol-rise .5s var(--ease) backwards}
-.wx-symbol svg{width:100%;height:100%;overflow:visible}
-.wx-symbol svg *{stroke:currentColor;fill:none;stroke-width:1}
+.wx-arc .sol-dot{width:1.25vh;height:1.25vh;margin:-.625vh}
+.wx-arc .sun{width:7.5vh;height:7.5vh;margin:-3.75vh}
+.wx-symbol{position:absolute;width:6.4vh;height:6.4vh;margin:-10.5vh 0 0 -3.2vh;animation:sol-rise .5s var(--ease) backwards}
+.wx-symbol svg,.wx-icon svg{width:100%;height:100%;overflow:visible}
+.wx-symbol svg *,.wx-icon svg *{stroke:currentColor;fill:none;stroke-width:1.1}
 .wx-symbol.icon-partly,.wx-symbol.icon-sun{color:#ffe6b6}
 .wx-symbol.icon-moon svg{transform:scale(.84)}
-.wx-hour{position:absolute;bottom:3.2vh;line-height:1.16;width:14vw;margin-left:-7vw;font:280 4.5vh system-ui,sans-serif}
-.wx-hour small{display:block;font-size:2.55vh;margin-bottom:.5vh;font-weight:350}
-.wx-rain{position:absolute;width:13vw;height:13vh;transform-origin:top left;transform:skewX(-19deg) rotate(3deg);
-  background:repeating-linear-gradient(90deg,rgba(255,239,222,.35) 0 1px,transparent 1px 1.05vh);
+.wx-hour{position:absolute;bottom:6%;width:15vw;margin-left:-7.5vw;font:300 4.25vh/1.06 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(49,22,13,.28)}
+.wx-hour small{display:block;font-size:2.35vh;margin-bottom:.55vh;font-weight:380}
+.wx-chance{display:flex;gap:.36em;align-items:center;justify-content:center;margin-top:.85vh;
+  font:400 max(15px,2.05vh)/1.1 var(--sf);color:#e0d7d4}
+.wx-chance svg{width:1em;height:1em;stroke-width:1.5}
+.wx-chance.wet{color:#c4e6ff}
+.wx-chance.wet svg{fill:currentColor}
+.wx-rain{position:absolute;width:12vw;height:8vh;transform-origin:top left;transform:skewX(-19deg) rotate(3deg);
+  background:repeating-linear-gradient(90deg,rgba(196,226,255,.39) 0 1px,transparent 1px 1.05vh);
   -webkit-mask-image:linear-gradient(transparent,#000 20%,transparent 100%);pointer-events:none}
-.wx-metrics{display:flex;align-items:center;text-align:left;min-height:64px}
-.wx-metrics span{font:310 3.8vh system-ui,sans-serif;line-height:1.05;white-space:nowrap}
-.wx-metrics span+span{border-left:1px solid rgba(255,245,228,.36);margin-left:2.8vw;padding-left:2.8vw}
-.wx-metrics small{display:block;font-size:var(--small);font-weight:390;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1.25vh}
-.wx-more{margin:0 2vw 0 auto;font-size:2.2vh;color:var(--amber);min-height:64px;min-width:64px}
+.wx-step{position:absolute;top:74%;margin-top:-4.25vh;right:0;width:max(64px,5vw);height:max(64px,8.5vh);
+  display:grid;place-items:center;color:var(--paper)}
+.wx-step svg{height:3.2vh;width:3.2vh;stroke-width:1.35}
+.wx-step[data-step="-1"]{left:0;right:auto}
+.wx-step[data-step="-1"] svg{transform:rotate(180deg)}
+.wx-step:active{color:var(--amber)}
+
+/* The full NOAA prediction window, independent of the hourly page. */
+#tide{position:absolute;inset:auto 0 0;height:10vh;min-height:64px;width:100%;color:#c6daef;
+  font-size:max(15px,1.96vh);font-variant-numeric:tabular-nums}
+#tide svg{position:absolute;left:0;top:25%;width:100%;height:50%;overflow:visible}
+#tide polyline{stroke:currentColor;stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round;
+  fill:none;opacity:.7;vector-effect:non-scaling-stroke}
+#tide i{position:absolute;width:1.4vh;height:1.4vh;border-radius:50%;margin:-.7vh;background:currentColor}
+#tide span{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+#tide .high{bottom:19%}
+#tide .low{top:19%}
+
+/* Weekly outlook. Each coral segment uses the same seven-day temperature scale. */
+#outlook{display:grid;grid-template-columns:71.5% 28.5%;color:var(--paper);background:var(--night-surface);
+  border-top:1px solid rgba(255,245,231,.27);font-variant-numeric:tabular-nums}
+.wx-week{display:flex;align-items:center;justify-content:center;padding:0 2.25vw}
+.wx-day{display:flex;align-items:center;justify-content:space-between;flex-direction:column;
+  flex:1;height:16.8vh;min-width:0;font-size:2.48vh;white-space:nowrap}
+.wx-day+.wx-day{border-left:1px solid rgba(255,245,228,.14)}
+.wx-day small,.wx-metrics small{font-size:var(--small);letter-spacing:.1em;text-transform:uppercase;color:#c7bfb7}
+.wx-icon{width:4.95vh;height:4.95vh}
+.wx-icon svg *{stroke-width:1.3}
+.wx-low{color:#b8b0a8}
+.wx-range{position:relative;width:57%;height:max(4px,.65vh);border-radius:1vh;background:#373432}
+.wx-range i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:#ce8469}
+.wx-day:active .wx-icon,.wx-metrics:active{color:var(--amber)}
+.wx-metrics{display:flex;flex-direction:column;justify-content:space-between;padding:4.1vh 3.5vw 2vh 3vw;
+  border-left:1px solid rgba(255,245,228,.34);font-size:2.15vh}
+.wx-metrics>span{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:1vw}
+.wx-metrics>span>span{text-align:right;line-height:1.1}
+.wx-metrics .wx-credit{justify-content:flex-end;color:#aba39c;font-size:var(--small);margin-top:1vh}
 
 /* Extended forecast opens on demand, above the horizon and below the day and cone sheets. */
 .wx{position:fixed;inset:0;z-index:10;color:var(--paper);background:linear-gradient(#493937,#292934);

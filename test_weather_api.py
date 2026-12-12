@@ -84,6 +84,14 @@ class WeatherTest(unittest.TestCase):
         self.assertEqual(w["precip_pct"], 0)          # None becomes 0
         self.assertEqual((w["temp_f"], w["hi_f"], w["lo_f"]), (61.5, 70, 45))
 
+    def test_hourly_rain_keeps_unknown_distinct_from_zero(self):
+        raw = forecast(self.now)
+        raw['hourly']['precipitation_probability'][2:5] = [None, 0, 80]
+        weather = W.shape_weather(raw, self.now)
+        self.assertEqual([x['precip_pct'] for x in weather['hours24'][:3]], [None, 0, 80])
+        del raw['hourly']['precipitation_probability']
+        self.assertIsNone(W.shape_weather(raw, self.now)['hours24'][0]['precip_pct'])
+
     def test_optional_humidity_and_wind_bearing(self):
         raw = forecast(self.now)
         self.assertIsNone(W.shape_weather(raw, self.now)["humidity_pct"])

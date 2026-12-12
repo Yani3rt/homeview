@@ -53,14 +53,40 @@
   }
 
   function forecast(start,hours,nowcast){
-    var base=Date.parse(start+'Z'), slots=[];
+    var base=Date.parse(start+'Z'), slots=[],currentRain=null;
     hours.forEach(function(hour){
       if(!hour||hour.temp_f==null||!hour.t)return;
       var slot=(Date.parse(hour.t+'Z')-base)/3600000;
-      if(slot>=1&&slot<=5&&slot%1===0)slots[slot]={slot:slot,hour:hour};
+      if(slot===0&&hour.precip_pct!=null)currentRain=hour.precip_pct;
+      if(slot>=1&&slot<24&&slot%1===0)slots[slot]={slot:slot,hour:hour};
     });
     var rain=nowcast&&nowcast.state==='start'?nowcast.mins:null;
-    return {hours:slots.filter(Boolean),rain:typeof rain==='number'&&rain>=0?rain:null};
+    return {currentRain:currentRain,hours:slots.filter(Boolean),rain:typeof rain==='number'&&rain>=0?rain:null};
+  }
+
+  // NOAA supplies station wall times, not browser-local instants. Include
+  // the precise next extremum between the half-hour samples on the curve.
+  function tide(data,wall){
+    if(!data||!data.enabled)return null;
+    function valid(p){return p&&typeof p.ft==='number'&&isFinite(Date.parse(p.t+'Z'));}
+    var event=(data.events||[]).filter(function(e){
+      return valid(e)&&e.t>=wall&&(e.type==='H'||e.type==='L');
+    })[0];
+    if(!event)return null;
+    var points=(data.curve||[]).filter(valid),result={event:event};
+    if(points.length<2||event.t<points[0].t||event.t>points[points.length-1].t)return result;
+    points.push(event);
+    points.sort(function(a,b){return a.t.localeCompare(b.t);});
+    var start=Date.parse(points[0].t+'Z'),span=Date.parse(points[points.length-1].t+'Z')-start;
+    if(!span)return result;
+    var heights=points.map(function(p){return p.ft;});
+    var min=Math.min.apply(null,heights),max=Math.max.apply(null,heights);
+    result.points=points.map(function(p){
+      var x=(Date.parse(p.t+'Z')-start)/span,y=max===min?0.5:(max-p.ft)/(max-min);
+      if(p===event){result.x=x;result.y=y;}
+      return (1000*x).toFixed(1)+','+(100*y).toFixed(1);
+    }).join(' ');
+    return result;
   }
 
   // A day is a sequence, not a linear time scale. Show a scrollable list
@@ -90,7 +116,8 @@
   }
 
   // One static SVG: a continuous path and two sets of ticks, not a node per tick.
-  function horizon(shape,glow){
+  function horizon(shape,glow,id){
+    id=id||'light';
     shape=shape||point;
     var g=glow==null?50:Math.max(0,Math.min(100,glow));
     var s0=Math.max(0,g-21),s2=Math.min(100,g+14),s3=Math.min(100,g+24);
@@ -104,10 +131,10 @@
       if(i%25)minor+=tick;else major+=tick;
     }
     return '<svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">'+
-      '<defs><linearGradient id="light"><stop offset="'+s0+'%" stop-color="#ffdfbf" stop-opacity=".38"/>'+
+      '<defs><linearGradient id="'+id+'"><stop offset="'+s0+'%" stop-color="#ffdfbf" stop-opacity=".38"/>'+
       '<stop offset="'+g+'%" stop-color="#ffda9e"/><stop offset="'+s2+'%" stop-color="#ffce90"/>'+
       '<stop offset="'+s3+'%" stop-color="#ffe7d2" stop-opacity=".38"/></linearGradient></defs>'+
-      '<path d="'+line+'" stroke="url(#light)" stroke-width="1.6"/><path d="'+major+'" stroke-width="1.3"/>'+
+      '<path d="'+line+'" stroke="url(#'+id+')" stroke-width="1.6"/><path d="'+major+'" stroke-width="1.3"/>'+
       '<path d="'+minor+'" stroke-width="1"/></svg>';
   }
   function dayNum(k){
@@ -168,5 +195,5 @@
     };
   }
 
-  window.Solarium={nextSunrise:nextSunrise,point:point,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,agenda:agenda,nextDay:nextDay};
+  window.Solarium={nextSunrise:nextSunrise,point:point,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,tide:tide,agenda:agenda,nextDay:nextDay};
 })();

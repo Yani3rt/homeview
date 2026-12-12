@@ -122,10 +122,32 @@ class HorizonTest(unittest.TestCase):
         hours = [{'t': '2026-05-15T01:00', 'temp_f': 0}, {'t': '2026-05-14T23:00', 'temp_f': 69},
                  {'t': '2026-05-15T00:00', 'temp_f': None}, {'t': '2026-05-15T05:00', 'temp_f': 64}]
         slots = run(f'S.forecast("2026-05-14T23:00", {json.dumps(hours)}, null)')
-        self.assertEqual(slots['hours'], [{'slot': 2, 'hour': hours[0]}])
+        self.assertEqual(slots['hours'], [{'slot': 2, 'hour': hours[0]}, {'slot': 6, 'hour': hours[3]}])
         self.assertIsNone(slots['rain'])
         self.assertIsNone(run('S.forecast("2026-05-14T23:00", [], {state:"start"}).rain'))
         self.assertEqual(run('S.forecast("2026-05-14T23:00", [], {state:"start",mins:35}).rain'), 35)
+
+    def test_full_hourly_window_uses_current_hour_rain_not_daily_chance(self):
+        slots = run('S.forecast("2026-05-14T00:00", [' +
+                    '{"t":"2026-05-14T00:00","temp_f":60,"precip_pct":0},' +
+                    '{"t":"2026-05-14T23:00","temp_f":61,"precip_pct":70},' +
+                    '{"t":"2026-05-15T00:00","temp_f":60}], null)')
+        self.assertEqual(slots['currentRain'], 0)
+        self.assertEqual([x['slot'] for x in slots['hours']], [23])
+        self.assertIsNone(run('S.forecast("2026-05-14T12:00", [], null).currentRain'))
+
+    def test_tide_marker_uses_home_wall_time_and_skips_past_events(self):
+        tides = {'enabled': True,
+                 'curve': [{'t': '2026-05-14T23:00', 'ft': .4}, {'t': '2026-05-15T01:00', 'ft': .5}],
+                 'events': [{'t': '2026-05-14T23:30', 'ft': .6, 'type': 'H'},
+                            {'t': '2026-05-15T00:30', 'ft': -.1, 'type': 'L'}]}
+        result = run('S.tide(' + json.dumps(tides) + ', "2026-05-14T23:45")')
+        self.assertEqual(result['event'], tides['events'][1])
+        self.assertAlmostEqual(result['x'], .75)
+        self.assertEqual(result['y'], 1)
+        self.assertIsNone(run('S.tide(' + json.dumps(tides) + ', "2026-05-15T01:10")'))
+        self.assertIsNone(run('S.tide({enabled:false}, "2026-05-15T00:00")'))
+        self.assertIsNone(run('S.tide(null, "2026-05-15T00:00")'))
 
     def test_dense_agenda_keeps_overlaps_and_overnight_events(self):
         events = [{'start': 10, 'end': 45}, {'start': 35}, {'start': 25}, {'start': 25}, {'start': 5, 'end': 8}]

@@ -111,10 +111,12 @@ def shape_weather(d, now):
     this_hour = now.replace(minute=0, second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M")
     start = hr["time"].index(this_hour) if this_hour in hr["time"] else 0
 
+    ws = hr.get("wind_speed_10m") or []
+    rain = hr.get("precipitation_probability") or []
+
     def hour(i):
-        ws = hr.get("wind_speed_10m") or []
         return {"t": hr["time"][i], "temp_f": hr["temperature_2m"][i], "code": hr["weather_code"][i],
-                "is_day": hr["is_day"][i], "precip_pct": hr["precipitation_probability"][i] or 0,
+                "is_day": hr["is_day"][i], "precip_pct": rain[i] if i < len(rain) else None,
                 "wind": ws[i] if i < len(ws) else None}
 
     return {

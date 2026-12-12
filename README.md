@@ -96,11 +96,11 @@ Without a `backpack` key the built-in list is used. The rules also feed the Tomo
 
 ## Today, weather and calendars
 
-<p><img src="docs/images/weather.jpg" width="49%" alt="Hourly forecast with rain approaching"> <img src="docs/images/calendar.jpg" width="49%" alt="Thursday’s schedule and week selector"></p>
+<p><img src="docs/images/weather.jpg" width="49%" alt="Hourly rain chances, next high tide, seven-day forecast and current conditions"> <img src="docs/images/calendar.jpg" width="49%" alt="Thursday’s schedule and week selector"></p>
 
 - **Today** (`/frame/hv/today/`): the date, weather and hourly forecast, the next events, tonight's dinner, timers and the shopping count.
 - **Calendar** (`/frame/hv/calendar/`): choose a day on the week strip. Tap the date or the horizon for the full agenda, dinner and calendar filters. Week and Month open the longer views.
-- **Weather** (`/frame/hv/weather/`): current conditions, the next five hours, humidity, wind and sunset. Tap Forecast for the full hourly and seven-day views, air quality, tides and hurricane watch when set up.
+- **Weather** (`/frame/hv/weather/`): swipe the timeline or use the arrows to see up to 24 hours of temperatures and rain chances, six hours at a time. Tap a day in the seven-day strip for its hourly breakdown. The right side shows sunset, wind, UV and air quality. Tap the current conditions for the full forecast.
 
 ### Weather
 
@@ -126,7 +126,7 @@ Weather and air quality come from [Open-Meteo](https://open-meteo.com/), which n
 
 Both are free and need no key.
 
-- **Tides** come from NOAA CO-OPS. Set `"tides": {"station": "<station id>"}` (find yours at tidesandcurrents.noaa.gov). Weather > Forecast gets a Tides tile with the next high and low, a 24-hour curve and the water temperature. `king_ft` flags a very high tide at or above that height (feet above MLLW). Predictions are cached 6 hours.
+- **Tides** come from NOAA CO-OPS. Set `"tides": {"station": "<station id>"}` (find yours at tidesandcurrents.noaa.gov). The dotted line on Weather marks the next high or low tide. Tap it for the 24-hour curve, upcoming tides and water temperature. `king_ft` flags a very high tide at or above that height (feet above MLLW). Predictions are cached 6 hours.
 - **Hurricane watch** reads active storms from the National Hurricane Center: `"storms": {"basins": ["AL"], "radius_mi": 1500, "near_mi": 400}`. `basins` are `AL` (Atlantic, Gulf and Caribbean), `EP` and `CP`; storms farther than `radius_mi` are left out, and one within `near_mi` (or a hurricane or storm surge alert from Home Assistant) counts as near and is checked every hour. Tap a storm for NHC's 5-day cone and a QR code to open it on a phone.
 
 ### Weather alerts
