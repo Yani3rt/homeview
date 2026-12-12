@@ -3,7 +3,10 @@
 (function(){
   'use strict';
   function $(id){return document.getElementById(id);}
-  var dock=HV.solariumShell({active:'camera',title:'Camera'}),picture=$('picture');
+  HV.solariumHeader({active:'camera',title:'Camera',showBrand:false});
+  var picture=$('picture'),buttons=$('cameras'),clock=document.querySelector('.sol-head time');
+  clock.parentNode.appendChild($('connection'));
+  $('connection').appendChild(clock);
   var cams=HV.cfg.cameras||[],wanted=new URLSearchParams(location.search).get('cam');
   function find(id){return cams.filter(function(c){return c.id===id;})[0];}
   var current=find(wanted)||find(HV.cfg.camera_default)||cams[0];
@@ -65,10 +68,13 @@
       request=null;timer=setTimeout(poll,3000);
     });
   }
+  function revealSelection(){
+    buttons.querySelector('[aria-pressed="true"]').scrollIntoView({block:'nearest',inline:'nearest'});
+  }
   function select(cam){
     stop();current=cam;
-    $('name').textContent=cam.name;
-    for(var i=0;i<cams.length;i++)dock.children[i].setAttribute('aria-pressed',String(cams[i]===cam));
+    for(var i=0;i<cams.length;i++)buttons.children[i].setAttribute('aria-pressed',String(cams[i]===cam));
+    revealSelection();
     start();
   }
   picture.onclick=function(){
@@ -79,10 +85,12 @@
     var b=document.createElement('button');
     b.textContent=cam.name;
     b.onclick=function(){if(current!==cam||picture.disabled)select(cam);};
-    dock.appendChild(b);
+    buttons.appendChild(b);
   });
-  if(!current){$('name').textContent='No camera configured';return;}
+  if(!current){status('No camera configured');return;}
   select(current);
+  // A custom font can change the width of every preceding camera name.
+  document.fonts.ready.then(revealSelection);
   document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start();});
   window.addEventListener('pagehide',stop);
   window.addEventListener('pageshow',start);

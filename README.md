@@ -285,7 +285,7 @@ The frames' browser cannot play RTSP, and decoding H.264 would be too much for t
    ]
    ```
 
-   - The screen opens on the camera marked `"default": true` (or the first one). Tap a camera name in the dock to switch feeds. Entries without a `url` are ignored. The older single `"camera": {...}` still works.
+   - The screen opens on the camera marked `"default": true` (or the first one). Tap a camera name at the bottom of the picture to switch feeds. Entries without a `url` are ignored. The older single `"camera": {...}` still works.
    - `fps` (1-25) and `width` (never upscaled) set what is sent to the frames; `quality` is the JPEG quality, 2 (best) to 31 (smallest). 640 wide at 10 fps is about 150 KB/s per frame.
    - If ffmpeg is not on the PATH (launchd), add `"ffmpeg": "/opt/homebrew/bin/ffmpeg"`.
 3. Open the Camera screen. Tap the picture to switch between the whole picture and filling the screen. **Live** requires both a decoded image and recent video delivery to this frame. Leaving the page or hiding it closes the stream.

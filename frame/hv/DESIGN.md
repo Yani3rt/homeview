@@ -46,7 +46,8 @@ Screens not yet migrated use the original HomeView kit below.
 - Smart Home: use the configured sections, never infer rooms from names. Bind delayed
   writes to the entity ID, not the selected section. The dial follows a thermostat’s
   reported range or the number of available toggle devices on. Scenes are explicit.
-- Camera: keep one native MJPEG image while visible. Require a decoded picture and
+- Camera: fill the screen with one unfiltered native MJPEG image while visible. Float
+  the back link, status and camera selectors over the feed without a dock. Require a decoded picture and
   matching per-viewer delivery status to show Live. Release the feed when hidden.
 - Night has no dock. The single-stroke numerals and crescent sit on a fixed dark sky;
   shift the foreground every four minutes. Preserve the schedule exit and the return
