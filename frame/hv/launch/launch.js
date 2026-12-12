@@ -203,7 +203,7 @@
   function clock(date){
     var t=HV.local(date);
     text('time',HV.hm(date));
-    text('date',[HV.ampm(date),HV.DAYS[t.dow]+' '+t.d+' '+HV.MONTHS[t.mo-1],HV.cfg.place].filter(Boolean).join(' · '));
+    text('date',[HV.DAYS[t.dow]+' '+t.d+' '+HV.MONTHS[t.mo-1],HV.cfg.place].filter(Boolean).join(' · '));
   }
   function placeTimer(){
     var timers=HV.state.timers||[];
