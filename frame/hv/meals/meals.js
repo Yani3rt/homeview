@@ -27,7 +27,8 @@
   find.innerHTML=SEARCH+
     '<input id="q" type="search" placeholder="Search recipes" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search recipes">'+
     '<button class="ml-clr" id="qclr" hidden aria-label="Clear">&times;</button>';
-  var dock=HV.solariumShell({title:'Meals',active:'meals',showBrand:false,headerEnd:find});
+  HV.solariumHeader({title:'Meals',active:'meals',showBrand:false,headerEnd:find});
+  root.parentNode.appendChild(root);   // Header search precedes filters in keyboard order.
   var S={view:q('view')==='week'?'week':'browse',cats:[],cat:'',q:q('q'),results:null,err:'',plan:null,
          planFor:/^\d{4}-\d{2}-\d{2}$/.test(q('plan'))?q('plan'):'',cur:null,sel:'',busy:false,seq:0,
          mine:'',favState:'loading',favs:[],usuals:[],pap:false,papCat:'',papInfo:null,papT:null};   // pap: showing Paprika recipes   // mine: 'fav' or 'usual' while one of those chips is showing
@@ -40,7 +41,7 @@
     '<div class="ml-dt" id="dt"></div><div class="ml-scrim" id="scrim"></div>'+
     '<div class="hv-sheet ml-sheet" id="psheet"><div class="ml-sh"><div style="flex:1;min-width:0"><h2 id="ptitle">Plan dinner</h2></div>'+
     '<button class="hv-pill" id="pcancel">Cancel</button></div><div class="ml-pds" id="pds"></div><div class="ml-sf"><span class="h" id="phint"></span><button class="hv-pill primary" id="pgo" style="padding:0 4vw">Plan</button></div></div>';
-  dock.innerHTML='<div class="ml-seg" id="seg"></div><a href="'+HV.SCREENS.dinner+'">Tonight</a><a href="'+HV.SCREENS.shopping+'">Shopping</a>';
+  $('meal-actions').innerHTML='<div class="ml-seg" id="seg"></div><a href="'+HV.SCREENS.dinner+'">Tonight</a><a href="'+HV.SCREENS.shopping+'">Shopping</a>';
   $('q').value=S.q;$('qclr').hidden=!S.q;
 
   /* ---------- the plan ---------- */
@@ -64,8 +65,8 @@
   /* ---------- top bar ---------- */
   function drawSeg(){
     var n=S.plan?S.plan.planned_7:0;
-    $('seg').innerHTML='<button data-view="browse" class="'+(S.view==='browse'?'on':'')+'">Browse</button>'+
-      '<button data-view="week" class="'+(S.view==='week'?'on':'')+'">Week'+(S.plan?' · '+n+'/7':'')+'</button>';
+    $('seg').innerHTML='<button data-view="browse" aria-pressed="'+(S.view==='browse')+'">Browse</button>'+
+      '<button data-view="week" aria-pressed="'+(S.view==='week')+'">Week'+(S.plan?' · '+n+'/7':'')+'</button>';
   }
   var rail=$('rail'),chips=$('chips'),prev=rail.firstElementChild,next=rail.lastElementChild;
   function updateArrows(){
@@ -116,9 +117,9 @@
     var on=plannedOn(r.id),mt=r.times?(r.times===1?'Once':r.times+' times')+' · '+ago(r.last):[r.category,PO&&r.area==='Paprika'?'':r.area].filter(Boolean).join(' · ');
     return '<button class="ml-card" data-id="'+esc(r.id)+'"><div class="k-photo ml-ph">'+PLATE+(r.thumb?'<img alt="" loading="lazy" decoding="async" src="'+esc(img(r.thumb,'medium'))+'" onload="this.className=\'ld\'">':'')+
       (isFav(r.id)?'<span class="ml-fv">'+HEART+'</span>':'')+(on?'<span class="ml-badge pl">'+esc(on===S.plan.today?'Tonight':dayShort(on))+'</span>':'')+'</div>'+
-      '<div class="ml-nm">'+esc(r.name)+'</div>'+(r.times?'<div class="ml-mt">'+esc(mt)+'</div>':'')+'</button>';
+      '<div class="ml-caption"><div class="ml-nm">'+esc(r.name)+'</div>'+(r.times?'<div class="ml-mt">'+esc(mt)+'</div>':'')+'</div></button>';
   }
-  function empty(t,s){return '<div class="ml-empty" style="grid-column:1/-1"><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+'</div>';}
+  function empty(t,s){return '<div class="ml-empty"><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+'</div>';}
   function drawBrowse(){
     var g=$('grid'),n=$('note');
     if(S.mine&&S.favState!=='ready'){n.textContent='';g.innerHTML=empty(S.favState==='failed'?'Favorites unavailable':'Loading favorites');return;}
@@ -174,7 +175,12 @@
     g.innerHTML='<div class="ml-wk">'+h+'</div>';
   }
 
-  function draw(){drawSeg();drawChips();drawBanner();if(S.view==='week')drawWeek();else drawBrowse();}
+  function draw(){
+    drawSeg();drawChips();drawBanner();
+    if(S.view==='week')drawWeek();else drawBrowse();
+    var grid=$('grid');
+    grid.classList.toggle('short',grid.childElementCount<=4&&!grid.querySelector('.ml-wk'));
+  }
 
   /* ---------- recipe detail ---------- */
   function openRecipe(id){

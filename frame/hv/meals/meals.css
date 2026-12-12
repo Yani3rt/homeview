@@ -1,65 +1,94 @@
-/* Keep the raised recipe names on the darker part of the sky. */
-.sky{background-size:100% 83%;background-repeat:no-repeat;background-color:#383b48}
-#root{position:absolute;inset:max(14vh,calc(8.25vh + 36px)) 4.6vw 0;display:flex;flex-direction:column}
-.sol-head .ml-find{gap:.75vw;width:26vw;flex:none;border-bottom:1px solid var(--rule)}
+/* One horizontal edge from header to dock. Keep both rows of captions on slate. */
+.meals{
+  --dock-h:max(80px,11vh);
+  --space-xs:clamp(4px,.5vh,6px);
+  --space-sm:calc(2 * var(--space-xs));
+  --space-md:calc(3 * var(--space-xs));
+  --space-lg:calc(6 * var(--space-xs));
+  --space-xl:calc(12 * var(--space-xs));
+  --category-gap:max(32px,2.8vw);
+}
+.sky{background:linear-gradient(#eae6dd,#ead6be 20%,#eac199 34%,#ae705c 45%,#754f48 54%,#383b48 90%)}
+.meals .sol-head{inset-inline:var(--margin);top:var(--space-lg)}
+#root{position:absolute;inset:calc(64px + var(--space-lg) + var(--space-sm)) var(--margin) 0;
+  display:flex;flex-direction:column}
+.sol-head .ml-find{gap:var(--space-sm);width:26vw;flex:none;border-bottom:1px solid var(--rule)}
 .ml-find svg,.ml-x svg{width:3.5vh;height:3.5vh;stroke-width:1.6}
 .ml-find input{min-width:0;flex:1;height:100%;font:350 2.8vh system-ui,sans-serif;border:0;color:inherit;background:none}
 .ml-find input::-webkit-search-cancel-button{display:none}
 .ml-find input::placeholder{color:var(--ink-2)}
 .ml-clr,#bx{font-size:4vh;min-width:64px;min-height:64px}
 .ml-banner{flex:none;display:flex;align-items:center;font-size:2.9vh}
-.ml-filters{display:flex;flex:none;height:max(64px,9vh);gap:1.6vw}
+.ml-filters{display:flex;flex:none;height:max(64px,9vh);gap:var(--space-lg)}
 #rail{display:flex;flex:1;min-width:0}
 #rail [data-shift]{display:none;flex:none;width:64px}
 #rail.overflow [data-shift]{display:grid;place-items:center}
 #rail [data-shift]:disabled{opacity:.22}
 #rail [data-shift] svg{width:3.2vh;height:3.2vh;stroke-width:1.6}
 #rail [data-shift="1"] svg{transform:rotate(180deg)}
-.ml-chips{display:flex;flex:1;gap:max(32px,2.8vw);overflow-x:auto;overscroll-behavior-x:contain;
+.ml-chips{display:flex;flex:1;gap:var(--category-gap);overflow-x:auto;overscroll-behavior-x:contain;
   scrollbar-width:none;scroll-snap-type:x proximity}
 .ml-chips .ml-chip{scroll-snap-align:start}
 #rail.overflow .ml-chips{-webkit-mask-image:linear-gradient(to right,var(--start,#000),#000 2vw,#000 calc(100% - 2vw),var(--end,#000))}
 #rail:has([data-shift="-1"]:enabled){--start:transparent}
 #rail:has([data-shift="1"]:enabled){--end:transparent}
-.ml-filters [data-random]{padding-left:1.6vw}
+.ml-filters [data-random]{padding-left:var(--space-lg)}
 .ml-filters [data-random]:before{content:"";position:absolute;left:0;height:42%;border-left:1px solid var(--rule)}
 .ml-chips::-webkit-scrollbar,.ml-scroll::-webkit-scrollbar{display:none}
-.ml-chip{display:flex;align-items:center;justify-content:center;min-width:64px;flex-shrink:0;gap:.48vw;
+.ml-chip{display:flex;align-items:center;justify-content:center;min-width:64px;flex-shrink:0;gap:var(--space-sm);
   position:relative;font:350 max(17px,2.5vh) system-ui,sans-serif;white-space:nowrap}
 .ml-chip b{font-weight:450}
 .ml-chip svg{width:3vh;height:3vh;fill:none;stroke-width:1.5}
 .ml-chip.on:after{content:"";height:2px;background:currentColor;position:absolute;left:0;right:0;bottom:1.1vh;
   animation:ml-select .26s var(--ease)}
 @keyframes ml-select{from{transform:scaleX(.3)}}
-.ml-scroll{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain;scroll-snap-type:y proximity}
-.ml-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vh 2.4vw;padding-top:1vh}
-.ml-card{display:flex;flex-direction:column;align-items:center;min-height:40vh;color:var(--paper);padding-top:1vh;scroll-snap-align:start}
-.ml-ph{width:25vh;max-width:95%;flex:none}
+/* Size the plates from the space left after filters and the optional planning date. */
+.ml-scroll{container-type:size;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain;scroll-snap-type:y proximity}
+.ml-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--space-lg)}
+.ml-card{display:flex;flex-direction:column;align-items:center;gap:var(--space-md);min-width:0;
+  min-height:50cqh;color:var(--paper);padding-top:var(--space-lg);scroll-snap-align:start}
+.ml-ph{width:clamp(14vh,calc(50cqh - 12vh),22vh);max-width:100%;flex:none}
+.ml-caption{display:flex;flex-direction:column;gap:var(--space-xs);max-width:100%;min-width:0}
+.ml-grid:not(.short):has(.ml-mt) .ml-ph{width:max(13vh,calc(50cqh - 9vh - var(--space-xl)))}
 .ml-fv,.ml-badge{position:absolute;background:rgba(35,22,16,.84);color:var(--paper);display:grid;place-items:center}
 .ml-fv{right:12%;top:12%;width:4vh;height:4vh;border-radius:50%}
 .ml-fv svg{width:70%;height:70%;fill:var(--peach);stroke:var(--peach)}
 .ml-badge{bottom:0;left:0;right:0;padding:.6vh 0 1.2vh;font-size:max(15px,1.95vh)}
 .ml-nm,.ml-wd .r span,.ml-pd .r{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
   overflow:hidden;overflow-wrap:anywhere}
-.ml-nm{margin-top:1.9vh;font:350 2.9vh/1.15 system-ui,sans-serif;max-width:100%}
-.ml-mt,.ml-credit{font-size:max(15px,1.9vh);color:var(--paper);margin-top:.65vh}
-.ml-credit{padding:1.4vh 0 2.4vh;text-align:center}
-.ml-note:not(:empty){margin:1vh 0}
-.ml-empty{align-self:center;text-align:center;display:grid;gap:2vh;padding:8vh 0}
+.ml-nm{font:380 max(18px,2.8vh)/1.15 system-ui,sans-serif;text-wrap:balance}
+.ml-mt,.ml-credit{font-size:max(15px,1.9vh);color:var(--paper)}
+.ml-credit{padding:var(--space-md) 0;text-align:center}
+.ml-note:not(:empty){margin:var(--space-sm) 0}
+.ml-empty{align-self:center;text-align:center;display:grid;gap:var(--space-md);color:var(--paper)}
 .ml-empty b{font:320 4vh system-ui,sans-serif}
-.ml-seg{display:flex;gap:2.7vw}
-.ml-seg button.on{color:var(--amber)}
-.sol-actions a:first-of-type{padding-left:2.7vw;border-left:1px solid rgba(255,255,255,.24)}
+
+/* Short collections share a row. A single match pairs the plate with a full title. */
+.ml-grid.short{display:flex;align-items:center;justify-content:center;min-height:calc(100cqh - var(--space-xl))}
+.short .ml-card{flex:0 1 29vw;min-height:0;gap:var(--space-lg)}
+.short .ml-card .ml-ph{width:min(30vh,100%)}
+.short .ml-card:not(:only-child) .ml-nm{min-height:2.3em}
+.short .ml-card:only-child{flex:0 1 auto;flex-direction:row;text-align:left;gap:var(--space-xl)}
+.ml-card:only-child .ml-caption{max-width:36vw;gap:var(--space-md)}
+.ml-card:only-child .ml-nm{font-size:5vh;font-weight:300;line-height:1.2;-webkit-line-clamp:4}
+.short .ml-card:only-child .ml-ph{width:min(42vh,36vw)}
+
+#meal-actions,.ml-seg{display:flex;gap:var(--category-gap)}
+#meal-actions{padding-inline:var(--margin);color:var(--paper)}
+.ml-seg{margin-right:auto}
+.ml-seg [aria-pressed=true]{color:var(--amber)}
 .week .ml-credit{display:none}
-.ml-wk{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1vw;padding-top:9vh}
-.ml-wd{display:flex;flex-direction:column;align-items:center;gap:2vh;text-align:center}
-.ml-wd .d{font-size:2.65vh}
-.ml-wd .r{width:100%;font:360 2.5vh system-ui,sans-serif;color:var(--paper)}
-.ml-wd .k-photo,.ml-wd .free div{width:10.4vw;height:10.4vw;margin:0 auto 2.1vh}
+.ml-wk{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(128px,1fr));gap:var(--space-md);
+  padding-block:calc(2 * var(--space-xl)) var(--space-lg)}
+.ml-wd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-lg)}
+.ml-wd .d{font-size:max(17px,2.65vh)}
+.ml-wd .r{display:flex;flex-direction:column;align-items:center;gap:var(--space-lg);width:100%;
+  font:380 max(17px,2.5vh)/1.2 system-ui,sans-serif;color:var(--paper);overflow-wrap:anywhere}
+.ml-wd .k-photo,.ml-wd .free div{width:94%;aspect-ratio:1}
 .ml-wd .free div{border-radius:50%;border:1px solid rgba(37,23,14,.5);display:grid;place-items:center;
   color:var(--ink);font:200 6vh system-ui,sans-serif}
 .ml-wd .acts{display:flex;justify-content:center;margin-top:auto;width:100%}
-.ml-wd .acts button{min-height:64px;min-width:64px;flex:1;font-size:2vh;color:var(--paper)}
+.ml-wd .acts button{min-height:64px;min-width:64px;flex:1;font-size:max(15px,2vh);color:var(--paper)}
 .ml-dt{display:none;position:fixed;inset:0;z-index:32;background:linear-gradient(120deg,#d99b76,var(--paper) 53%);grid-template-columns:44% 56%}
 .ml-dt.on{display:grid;animation:sol-rise .33s var(--ease)}
 .ml-dl{display:grid;place-items:center}

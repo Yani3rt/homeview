@@ -41,6 +41,10 @@ Screens not yet migrated use the original HomeView kit below.
 - Kitchen pages share `kitchen.css`. Use a circular photo with a plate fallback, and show
   servings and duration only if supplied. In cooking mode the sun tracks the step number;
   reuse the plate and keep the frame awake until the user exits.
+- Meals uses the header with recipe search and a shorter meal-only footer, without
+  Quick access. Size the plates against the scroll area so two rows fit. Center up to
+  four results and put a single recipe beside its name. Categories scroll independently;
+  keep Surprise me outside the rail.
 - Shopping: the sun marks the completed fraction, including items hidden in Completed.
   The list scrolls independently of the dock. Move rows only after a successful write.
 - Smart Home: use the configured sections, never infer rooms from names. Bind delayed
