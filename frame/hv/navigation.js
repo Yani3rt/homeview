@@ -14,6 +14,7 @@
     var next={url:link.href,at:Date.now()};
     if(link.id==='now'){
       var r=link.getBoundingClientRect();
+      next.moon=!!document.querySelector('.ambient[data-night]');
       next.x=r.left+r.width/2;
       next.y=r.top+r.height/2;
     }else if(link.pathname!==home+'shopping/'&&link.pathname!==home+'weather/')return;
@@ -25,7 +26,7 @@
     if(!day||reduced.matches)return;
     var r=day.getBoundingClientRect();
     var dot=document.createElement('span');
-    dot.className='landing-sun';
+    dot.className=sun.moon?'landing-sun moon':'landing-sun';
     dot.setAttribute('aria-hidden','true');
     dot.style.left=r.left+r.width/2+'px';
     dot.style.top=r.top+r.height/2+'px';

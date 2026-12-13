@@ -41,6 +41,7 @@ function click(route,id='',extra={}){
 click('calendar/','now');
 const cal=page('calendar/');
 cal.handlers.DOMContentLoaded();
+assert.equal(cal.handlers.marker.className,'landing-sun moon');
 assert.equal(cal.handlers.marker.style['--dx'],'160px');
 assert.equal(cal.handlers.marker.style['--dy'],'480px');
 assert.equal(saved,null);

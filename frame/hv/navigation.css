@@ -1,3 +1,16 @@
+/* The Now marker keeps its shape on the way into Calendar. */
+.ambient[data-night] ~ .orbit #now .sun{
+  background:radial-gradient(circle,#192b4d 24%,rgba(29,46,78,.76) 68%);
+  box-shadow:inset 0 0 0 .35vh rgba(196,219,255,.32),0 0 3.4vh rgba(163,201,255,.6)}
+.ambient[data-night] ~ .orbit #now .sun::before,.landing-sun.moon{
+  background:radial-gradient(circle at 35% 60%,#fffef1 5%,#e2edff 58%,#9ebfff);
+  -webkit-mask-image:radial-gradient(circle at 70% 31%,transparent 41%,black 43%);
+  mask-image:radial-gradient(circle at 70% 31%,transparent 41%,black 43%)}
+.ambient[data-night] ~ .orbit #now:not([data-running]) .sun::after{
+  background:radial-gradient(rgba(183,214,255,.42),transparent 70%)}
+.ambient[data-night] ~ .orbit #now:not([data-running]) #progress{stroke:#bfd9ff}
+.ambient[data-night] ~ .orbit #now.done .sun::before{background:#ff9862}
+
 /* Keep the sky stationary. Only animate incoming content, never a screenshot. */
 @media(prefers-reduced-motion:no-preference){
   [data-arrival=weather] .wx-current{

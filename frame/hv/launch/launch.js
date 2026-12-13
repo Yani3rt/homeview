@@ -230,7 +230,13 @@
     clearTimeout(tickId);
     if(document.hidden)return;
     var now=HV.now(),ms=now.getTime(),minute=Math.floor(ms/60000);
-    if(lastMinute!==minute){lastMinute=minute;clock(now);agenda(ms);}
+    if(lastMinute!==minute){
+      lastMinute=minute;
+      clock(now);
+      agenda(ms);
+      // Switch the marker on the local minute boundary between forecast polls.
+      if(d.frame&&d.frame.weather)Solarium.lightSky(sky,d.frame.weather,HV.local(now));
+    }
     var timers=HV.timers(),first=timers[0],info=first&&HV.timerInfo(first);
     // Wake at the next displayed change, not every animation frame. HV.on
     // immediately reschedules this when a remote command changes the timer.

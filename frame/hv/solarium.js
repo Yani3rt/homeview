@@ -44,7 +44,7 @@
     function peak(center,width){return Math.max(0,1-Math.abs(edge-center)/width);}
     var day=Math.min(1,Math.max(0,edge/100));
     var light={
-      day:edge>=0, dawn:morning,
+      day:now>=rise&&now<set, dawn:morning,
       gold:peak(28,78), rose:peak(-3,39), violet:peak(-19,42),
       blue:day*Math.max(0,1-2*(now-rise)/(set-rise)), bright:day
     };
@@ -55,6 +55,7 @@
   function paintLight(sky,light){
     var layer=sky.querySelector('.ambient');
     layer.toggleAttribute('data-day',light.day);
+    layer.toggleAttribute('data-night',!light.day);
     layer.toggleAttribute('data-dawn',light.dawn);
     ['gold','rose','violet','blue','bright'].forEach(function(name){
       layer.style.setProperty('--'+name,Number(light[name]).toFixed(3));

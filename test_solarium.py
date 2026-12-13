@@ -35,6 +35,18 @@ class SkyTest(unittest.TestCase):
         self.assertEqual(run('S.skyScene({code:3,temp_f:65,is_day:1})'), 'cold')
         self.assertEqual(run('S.skyScene(null)'), 'sunny')
 
+    def test_now_moon_switches_at_local_sunset_and_sunrise(self):
+        result = run("""(() => {
+          const layer = {style:{setProperty(){}},toggleAttribute(k,v){layer[k]=v;}};
+          const sky = {querySelector:()=>layer};
+          const w = {sunrise:'2026-12-13T07:02',sunset:'2026-12-13T17:40'};
+          return [[7,1],[7,2],[17,39],[17,40],[23,59],[0,0]].map(([h,mi])=>{
+            S.lightSky(sky,w,{h,mi});
+            return layer['data-night'];
+          });
+        })()""")
+        self.assertEqual(result, [True, False, False, True, True, True])
+
     def test_light_follows_local_sun_and_restores_today_after_forecast(self):
         result = run("""(() => {
           const sky = {dataset:{scene:'night'}, querySelector:()=>layer};
