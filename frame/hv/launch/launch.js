@@ -227,9 +227,8 @@
     if(!first&&!el.hasAttribute('data-running'))return;
     el.toggleAttribute('data-running',!!first);
     el.classList.toggle('done',!!first&&info.done);
-    var action=first?first.label+(info.done?' done, tap to stop':info.paused?' paused':' timer'):'Start timer';
-    if(el.getAttribute('aria-label')!==action)el.setAttribute('aria-label',action);
-    if(!first){$('progress').style.strokeDasharray='none';return;}
+    if(!first){el.removeAttribute('aria-describedby');$('progress').style.strokeDasharray='none';return;}
+    if(!el.hasAttribute('aria-describedby'))el.setAttribute('aria-describedby','countdown');
     var time=HV.mmss(left);
     text('timer-name',first.label||'Timer');
     text('timer-extra',timers.length>1?' +'+(timers.length-1):'');
