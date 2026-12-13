@@ -10,7 +10,8 @@
 .sky[data-scene=cold-night]{--sky-image:url(launch/skies/cold-night.webp)}
 .sky[data-scene=rain]{--sky-image:url(launch/skies/rain.webp)}
 .sky[data-scene=storm]{--sky-image:url(launch/skies/storm.webp)}
-.sky[data-scene=night]{--sky-image:url(launch/skies/night.webp)}
+.sky[data-scene=night]{--sky-image:linear-gradient(transparent 82%,#192a46 83%,#0a1b33 88%,#061328),
+  url(launch/skies/night.webp)}
 .sky[data-scene]:not([data-scene=sunny]){
   background:linear-gradient(180deg,var(--sky-wash,rgba(239,243,245,.58)) 4%,transparent 56%),
     linear-gradient(180deg,transparent 42%,rgba(13,21,36,.54) 69%,rgba(13,21,36,.64)),

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 120" preserveAspectRatio="none">
+  <!-- Narrow near the horizon, broken by longer wavelets in the foreground. -->
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#bbd2f7" opacity=".65" d="M149 2h21m-29 2h11m8 0h15m-46 4h14m12 0h21m6-1h9M136 14h13m16 0h19m-55 4h17m13 2h11m10-3h17M114 26h21m7-1h13m13 3h22m16-5h7M101 37h12m16-3h13m30 1h24m12 4h19M87 50h13m20-4h27m43 4h19m21-4h10M65 67h18m14-8h28m11 4h19m35 0h19m18-4h28M42 89h28m18-7h34m65 5h35m15-8h24M22 109h14m29 5h37m36-8h27m55-5h21m26 9h37"/>
+    <path stroke="#fff0d6" stroke-width="1.4" d="M156 3h11m-17 3h12m-14 5h24m-17 5h8m-19 6h15m6 1h15M150 31h23m-31 7h19m4 2h17M154 47h23m-38 8h12m7 0h26"/>
+    <path stroke="#d8e6ff" opacity=".66" stroke-width="2" d="M168 59h25m-68 11h29m9 1h14m-28 8h38m-80 15h32m19 1h48m-92 19h49m11-8h37"/>
+  </g>
+</svg>

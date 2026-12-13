@@ -1,0 +1,22 @@
+/* Keep the sky stationary. Only animate incoming content, never a screenshot. */
+@media(prefers-reduced-motion:no-preference){
+  [data-arrival=weather] .wx-current{
+    transform-origin:95% 40%;animation:expand-weather .34s var(--ease)}
+  @keyframes expand-weather{from{transform:scale(.74);opacity:.4}}
+
+  .landing-sun{position:fixed;pointer-events:none;width:5.7vh;height:5.7vh;margin:-2.85vh;
+    border-radius:50%;background:radial-gradient(circle at 58% 43%,#fff2c4,#ffd392 66%,#ffb375);
+    box-shadow:0 0 2.6vh #ffc27c;animation:land-today .42s var(--ease) both}
+  @keyframes land-today{
+    from{transform:translate(var(--dx),var(--dy));opacity:1}
+    65%{transform:translate(0,0);opacity:.85}
+    to{transform:scale(.65);opacity:0}}
+
+  [data-arrival=shopping] #root{animation:lift-shopping .3s var(--ease)}
+  @keyframes lift-shopping{from{transform:translateY(12vh)}}
+
+  [data-arrival=home] .readout,[data-arrival=home] #events,
+  [data-arrival=home] .sol-actions{animation:settle-home .26s var(--ease)}
+  [data-arrival=home] #now:not(.done) .sun{animation:none}
+  @keyframes settle-home{from{transform:translateY(.8vh);opacity:.62}}
+}

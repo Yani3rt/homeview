@@ -3,15 +3,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Solarium · Weather</title>
 <link rel="stylesheet" href="/frame/hv/hv.css?v=12">
-<link rel="stylesheet" href="/frame/hv/sky.css?v=3">
-<link rel="stylesheet" href="/frame/hv/launch/ambient.css?v=3">
+<link rel="stylesheet" href="/frame/hv/sky.css?v=4">
+<link rel="stylesheet" href="/frame/hv/launch/ambient.css?v=4">
 <link rel="stylesheet" href="weather.css?v=21">
-<script src="/frame/hv/solarium.js?v=19"></script>
+<script src="/frame/hv/solarium.js?v=20"></script>
+<link rel="stylesheet" href="/frame/hv/navigation.css?v=1">
+<script src="/frame/hv/navigation.js?v=1"></script>
 </head>
 <body class="solarium" data-wall="off">
 <main class="sky">
-  <script>Solarium.currentSky=Solarium.shareSky(document.currentScript.parentNode,true);</script>
   <div class="ambient" aria-hidden="true"><div class="water"></div><div class="air"></div></div>
+  <script>Solarium.currentSky=Solarium.shareSky(document.currentScript.parentNode,true);</script>
   <div id="forecast"><div class="wx-load">Loading weather</div></div>
   <div id="hours" role="region" aria-label="Hourly forecast"></div>
   <button id="tide" aria-pressed="false" hidden></button>
@@ -21,5 +23,5 @@
 <script src="/frame/shared/cond.js?v=1"></script>
 <script src="/frame/hv/hv.js?v=30"></script>
 <script src="/frame/hv/faces/sched.js?v=4"></script>
-<script src="weather.js?v=31"></script>
+<script src="weather.js?v=32"></script>
 </body></html>

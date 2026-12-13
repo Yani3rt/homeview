@@ -1,11 +1,26 @@
 /* Keep the artwork and its lighting below every interactive layer. */
 .ambient{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
 .ambient>*{display:none}
+/* Static gradients update with the local forecast. No ongoing sky repaint. */
+.ambient{--honey:255,158,47;--pink:255,87,123;--lilac:85,49,158}
+.ambient[data-dawn]{--honey:255,173,123;--pink:255,159,154;--lilac:157,123,206}
 .ambient::before{content:"";position:absolute;inset:0;
-  background:radial-gradient(ellipse 65% 38% at 50% 52%,rgba(255,126,157,var(--rose,0)),transparent),
-    linear-gradient(transparent,rgba(var(--light,255,165,62),var(--warm,0)) 47%,transparent 80%),
-    linear-gradient(rgba(63,168,255,var(--blue,0)),rgba(255,250,215,var(--bright,0)) 42%,transparent 70%)}
+  background:
+    linear-gradient(rgba(var(--lilac),calc(.56 * var(--violet,0))),transparent 64%),
+    radial-gradient(ellipse 72% 30% at 50% 59%,rgba(var(--pink),calc(.55 * var(--rose,0))),transparent),
+    linear-gradient(transparent 5%,rgba(var(--honey),calc(.42 * var(--gold,0))) 53%,transparent 84%),
+    linear-gradient(rgba(39,172,249,calc(.2 * var(--blue,0))),rgba(255,250,215,calc(.13 * var(--bright,0))) 42%,transparent 70%)}
 .sky:is([data-scene=rain],[data-scene=storm]) .ambient::before{opacity:.28}
+.sky:is([data-scene=sunny],[data-scene=cold],[data-scene=cold-night],[data-scene=night]) .water{
+  display:block;position:absolute;inset:var(--waterline,82%) 0 0;
+  background:radial-gradient(ellipse 32% 60% at 50% 42%,rgba(var(--honey),calc(.36 * var(--gold,0))),transparent)}
+[data-sunny=lagoon],[data-scene=cold-night]{--waterline:76%}
+[data-sunny=honey]{--waterline:79%}
+[data-scene=night]{--waterline:83%}
+.sky:is([data-scene=night],[data-scene=cold-night]) .water{
+  background:radial-gradient(ellipse 14% 120% at 50% 0,rgba(183,207,255,.26),transparent)}
+.sky:is([data-scene=night],[data-scene=cold-night]) .water::before{
+  content:"";position:absolute;inset:0 36%;background:url(moonlight.svg) center/100% 100% no-repeat;opacity:.64}
 
 @media(prefers-reduced-motion:no-preference){
   #now:not([data-running]) .sun::after{content:"";position:absolute;inset:-32%;border-radius:50%;
@@ -13,14 +28,14 @@
   @keyframes breathe{from{opacity:.14;transform:scale(.78)}to{opacity:.88;transform:scale(1.12)}}
 
   /* Two bands of reflections move independently beneath the horizon. */
-  .sky:is([data-scene=sunny],[data-scene=cold],[data-scene=cold-night]) .water{
-    display:block;position:absolute;inset:82% 0 0}
-  [data-sunny=lagoon] .water,[data-scene=cold-night] .water{top:76%}
-  [data-sunny=honey] .water{top:79%}
   .water::before,.water::after{content:"";position:absolute;inset:0;
     background:url(ripples.svg) center/48% 100% repeat-x;animation:glint 3.4s ease-in-out infinite alternate}
   .water::after{background-position:24% 0;animation-duration:2.3s;animation-delay:-2.6s}
-  [data-scene=cold-night] .water{opacity:.52}
+  [data-scene=cold] .water::after{animation-duration:1.6s}
+  .sky:is([data-scene=night],[data-scene=cold-night]) .water::before{animation:moon-wake 3.6s ease-in-out infinite alternate}
+  .sky:is([data-scene=night],[data-scene=cold-night]) .water::after{animation-name:moon-ripple}
+  @keyframes moon-wake{from{opacity:.38;transform:translateX(-1%)}to{opacity:.8;transform:translateX(1%)}}
+  @keyframes moon-ripple{from{opacity:.04}to{opacity:.2;transform:translateX(.6%)}}
   @keyframes glint{from{opacity:.04;transform:translateX(-.6%)}to{opacity:.46;transform:translateX(.7%)}}
 
   [data-scene=cloud] .air,[data-scene=cold] .air{display:block;position:absolute;inset:12% 0 30%;
@@ -58,26 +73,4 @@
     animation:twinkle var(--period,3.8s) ease-in-out infinite alternate}
   .air::after{left:8%;top:8%;--period:2.6s}
   @keyframes twinkle{from{opacity:.08}to{opacity:.9}}
-
-  /* One brief pass after arrival, then several quiet minutes. */
-  .sky:is([data-scene=sunny],[data-scene=cloud],[data-scene=cold]) [data-day] .visitor{
-    display:block;position:absolute;top:47%;width:2.4vw;color:#192837;opacity:0;
-    animation:glide 630s 34s linear infinite}
-  .visitor svg{display:block;width:100%;transform-origin:50% 85%;animation:wing 630s 34s linear infinite}
-  @keyframes glide{
-    0%{transform:translate(-3vw,4vh)}
-    .5%,2.5%{opacity:.62}
-    1.6%{transform:translate(52vw,-4vh) rotate(-6deg)}
-    3%,100%{opacity:0;transform:translate(101vw,1vh) rotate(5deg)}}
-  @keyframes wing{
-    0%,.32%,.42%,.52%,1.7%,1.8%,1.9%,100%{transform:scaleY(1)}
-    .37%,.47%,1.75%,1.85%{transform:scaleY(-.55)}}
-  .sky:is([data-scene=night],[data-scene=cold-night]) .visitor{
-    display:block;position:absolute;top:12%;left:66%;width:7vw;height:1px;opacity:0;
-    background:linear-gradient(90deg,#fff,transparent);animation:meteor 720s 58s linear infinite}
-  .sky:is([data-scene=night],[data-scene=cold-night]) .visitor svg{display:none}
-  @keyframes meteor{
-    0%{transform:rotate(-31deg)}
-    .035%{opacity:.72}
-    .15%,100%{transform:translate(-16vw,9.6vw) rotate(-31deg);opacity:0}}
 }

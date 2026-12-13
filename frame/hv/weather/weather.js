@@ -211,6 +211,7 @@
       Solarium.applySky(next,{code:day.code,temp_f:day.hi_f,is_day:1},HV.cfg.temp_unit);
     }
     Solarium.showSky(sky,next);
+    Solarium.lightSky(sky,w,t,!!day);
     var hours=(day?day.hours||[]:w.hours24||w.hourly||[]).filter(function(x){return x&&x.t&&x.temp_f!=null;});
     var data,temperature,summary,liveInfo='';
     if(day){

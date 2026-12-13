@@ -29,6 +29,38 @@
     state.scene=scene;
   }
 
+  // Home and Today's forecast use the same local light. A later day's
+  // forecast represents midday, even when opened after dark.
+  var currentLight=null;
+  function lightSky(sky,w,t,forecast){
+    function minutes(value){
+      var match=/T(\d\d):(\d\d)/.exec(value);
+      return match?Number(match[1])*60+Number(match[2]):NaN;
+    }
+    var rise=minutes(w.sunrise),set=minutes(w.sunset);
+    if(!(set>rise))return;
+    var now=forecast?(rise+set)/2:t.h*60+t.mi;
+    var morning=now<(rise+set)/2,edge=Math.min(now-rise,set-now);
+    function peak(center,width){return Math.max(0,1-Math.abs(edge-center)/width);}
+    var day=Math.min(1,Math.max(0,edge/100));
+    var light={
+      day:edge>=0, dawn:morning,
+      gold:peak(28,78), rose:peak(-3,39), violet:peak(-19,42),
+      blue:day*Math.max(0,1-2*(now-rise)/(set-rise)), bright:day
+    };
+    if(!forecast)currentLight=light;
+    paintLight(sky,light);
+  }
+
+  function paintLight(sky,light){
+    var layer=sky.querySelector('.ambient');
+    layer.toggleAttribute('data-day',light.day);
+    layer.toggleAttribute('data-dawn',light.dawn);
+    ['gold','rose','violet','blue','bright'].forEach(function(name){
+      layer.style.setProperty('--'+name,Number(light[name]).toFixed(3));
+    });
+  }
+
   // One sky per page. Discard late image loads when a different day is selected.
   var pendingSky=null;
   function showSky(sky,next){
@@ -84,6 +116,10 @@
         if(saved.sunny)state.sunny=saved.sunny;
         else delete state.sunny;
         state.scene=saved.scene;
+        if(saved.light){
+          currentLight=saved.light;
+          paintLight(sky,currentLight);
+        }
       }catch(e){}
     }
     restore();
@@ -93,7 +129,7 @@
       if(!current.scene)return;
       try{
         sessionStorage.setItem('hv-current-sky',JSON.stringify({
-          scene:current.scene,sunny:current.sunny
+          scene:current.scene,sunny:current.sunny,light:currentLight
         }));
       }catch(e){}
     });
@@ -320,5 +356,5 @@
     };
   }
 
-  window.Solarium={showSky:showSky,shareSky:shareSky,applySky:applySky,skyScene:skyScene,nextSunrise:nextSunrise,point:point,horizonWeather:horizonWeather,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,tide:tide,agenda:agenda,nextDay:nextDay};
+  window.Solarium={lightSky:lightSky,showSky:showSky,shareSky:shareSky,applySky:applySky,skyScene:skyScene,nextSunrise:nextSunrise,point:point,horizonWeather:horizonWeather,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,tide:tide,agenda:agenda,nextDay:nextDay};
 })();

@@ -1,0 +1,33 @@
+/* Only the small moving subject gets an animation layer. */
+@media(prefers-reduced-motion:no-preference){
+  .ambient .visitor[data-kind]{display:block;position:absolute;opacity:0;color:#192837}
+  .visitor svg{display:block;width:100%}
+  .visitor[data-kind].westbound{animation-direction:reverse}
+  .visitor.westbound svg{transform:scaleX(-1)}
+  .visitor[data-kind=gull],.visitor[data-kind=pelican]{top:46%;width:2.6vw;animation:flyby 19s linear}
+  .visitor[data-kind=pelican]{width:4.7vw;top:49%;animation-duration:23s}
+  .visitor[data-kind=gull] path{transform-origin:50% 85%;animation:wingbeat 19s linear}
+  .visitor .pinion{transform-origin:50% 65%;animation:wingbeat 23s linear}
+  @keyframes flyby{
+    0%{transform:translate(-5vw,2vh)}
+    14%,86%{opacity:.78}
+    52%{transform:translate(50vw,-4vh) rotate(-5deg)}
+    100%{transform:translate(101vw,2vh) rotate(4deg)}}
+  @keyframes wingbeat{
+    0%,16%,19%,22%,63%,66%,69%,100%{transform:scaleY(1)}
+    17.5%,20.5%,64.5%,67.5%{transform:scaleY(-.4)}}
+
+  /* Slide across open water between the Now and dinner markers. */
+  .visitor[data-kind=sail]{width:3.8vh;top:var(--waterline,82%);animation:crossing 68s linear}
+  @keyframes crossing{
+    from{transform:translate(33vw,-83%)}
+    15%,85%{opacity:.82}
+    to{transform:translate(65vw,-83%)}}
+
+  .visitor[data-kind=meteor]{top:12%;width:7vw;height:1px;
+    background:linear-gradient(90deg,#fff,transparent);animation:meteor 1.1s linear}
+  @keyframes meteor{
+    from{transform:rotate(-31deg)}
+    23%{opacity:.8}
+    to{transform:translate(-16vw,9.6vw) rotate(-31deg)}}
+}

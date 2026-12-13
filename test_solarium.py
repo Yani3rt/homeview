@@ -35,6 +35,30 @@ class SkyTest(unittest.TestCase):
         self.assertEqual(run('S.skyScene({code:3,temp_f:65,is_day:1})'), 'cold')
         self.assertEqual(run('S.skyScene(null)'), 'sunny')
 
+    def test_light_follows_local_sun_and_restores_today_after_forecast(self):
+        result = run("""(() => {
+          const sky = {dataset:{scene:'night'}, querySelector:()=>layer};
+          const layer = {style:{setProperty(k,v){layer[k]=+v;}},
+                         toggleAttribute(k,v){layer[k]=v;}};
+          const w = {sunrise:'2026-12-13T07:02',sunset:'2026-12-13T17:40'};
+          const events = {};
+          window.addEventListener = (name,fn)=>events[name]=fn;
+          global.sessionStorage = {setItem(k,v){this[k]=v},getItem(k){return this[k]}};
+          S.shareSky(sky,true);
+          S.lightSky(sky,w,{h:7,mi:2});
+          const dawn = layer['data-dawn'] && layer['--rose']>.9;
+          S.lightSky(sky,w,{h:17,mi:12});
+          const gold = layer['--gold'];
+          S.lightSky(sky,w,{h:17,mi:59});
+          const evening = layer['--violet'];
+          S.lightSky(sky,w,{h:17,mi:59},true);
+          const forecast = layer['data-day'] && !layer['--violet'];
+          events.pagehide();
+          S.shareSky(sky);
+          return [dawn,gold,evening,forecast,layer['--violet'],layer['data-day']];
+        })()""")
+        self.assertEqual(result, [True, 1, 1, True, 1, False])
+
     def test_sky_round_trip(self):
         result = run('''(() => {
           const events = {}, home = '/frame/hv/', weather = home+'weather/';
