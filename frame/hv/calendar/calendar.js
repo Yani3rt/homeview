@@ -216,5 +216,5 @@
     },function(){failed=true;draw();});
   }
   function loadK(){HVJson('/api/meals/plan').then(function(d){if(d&&d.ok!==false){D.plan=d;draw();}},function(){});}
-  draw();loadF();loadK();setInterval(loadF,30000);setInterval(loadK,60000);
+  draw();loadF();loadK();setInterval(loadF,300000);setInterval(loadK,60000);
 })();

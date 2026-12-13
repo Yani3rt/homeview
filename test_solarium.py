@@ -15,6 +15,57 @@ def run(expression):
 
 
 @unittest.skipUnless(shutil.which('node'), 'requires Node')
+class SkyTest(unittest.TestCase):
+    def test_current_weather(self):
+        self.assertEqual(run('[0,1,2,3,45,48,51,61,71,80,85,86,95,99].map(code=>S.skyScene({code}))'),
+                         ['sunny','sunny','cloud','cloud','cloud','cloud','rain','rain',
+                          'cold','rain','cold','cold','storm','storm'])
+
+    def test_cold_threshold(self):
+        self.assertEqual(run('[69.9,70,71,null].map(temp_f=>S.skyScene({temp_f},"F"))'),
+                         ['cold','sunny','sunny','sunny'])
+        self.assertEqual(run('[21,21.2].map(temp_f=>S.skyScene({temp_f},"C"))'),
+                         ['cold','sunny'])
+
+    def test_cold_weather_priority(self):
+        self.assertEqual(run('[0,3,61,95].map(code=>S.skyScene({code,temp_f:65,is_day:0}))'),
+                         ['cold-night','cold-night','rain','storm'])
+        self.assertEqual(run('[69,70].map(temp_f=>S.skyScene({code:0,temp_f,is_day:0}))'),
+                         ['cold-night','night'])
+        self.assertEqual(run('S.skyScene({code:3,temp_f:65,is_day:1})'), 'cold')
+        self.assertEqual(run('S.skyScene(null)'), 'sunny')
+
+    def test_sky_round_trip(self):
+        result = run('''(() => {
+          const events = {}, home = '/frame/hv/', weather = home+'weather/';
+          window.addEventListener = (name, fn) => events[name] = fn;
+          global.sessionStorage = {setItem(k,v){this[k]=v},getItem(k){return this[k]},removeItem(k){delete this[k]}};
+          global.location = {pathname:home};
+          const start = S.shareSky({dataset:{}},weather);
+          S.applySky(start,{code:0});
+          function roundTrip(forecast){
+            events.pagehide();
+            location.pathname = weather;
+            const view = {dataset:{}};
+            const live = S.shareSky(view,home);
+            S.applySky(live,{code:0});
+            if(forecast)S.applySky(view.dataset,{code:95});
+            events.pagehide();
+            location.pathname = home;
+            const back = S.shareSky({dataset:{}},weather);
+            return [view.dataset.scene,back.scene,back.sunny===start.sunny];
+          }
+          return [roundTrip(false),roundTrip(true)];
+        })()''')
+        self.assertEqual(result, [['sunny','sunny',True],['storm','sunny',True]])
+
+    def test_rain_timing(self):
+        self.assertEqual(run('["rain","stop","start"].map(state=>S.skyScene({code:2,nowcast:{state,mins:15}}))'),
+                         ['rain','rain','cloud'])
+        self.assertEqual(run('S.skyScene({code:0,nowcast:{state:"rain"}},"F",true)'), 'sunny')
+
+
+@unittest.skipUnless(shutil.which('node'), 'requires Node')
 class HorizonTest(unittest.TestCase):
     def test_symmetric_arc_with_level_ends(self):
         points = run('[0, .25, .5, .75, 1].map(S.point)')

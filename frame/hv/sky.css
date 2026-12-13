@@ -1,0 +1,23 @@
+/* Shared Home and Weather artwork. */
+.sky[data-sunny=lagoon]{--sky-image:url(launch/skies/lagoon.webp)}
+.sky[data-sunny=honey]{--sky-image:url(launch/skies/honey.webp)}
+.sky[data-sunny=palm]{--sky-image:url(launch/skies/palm.webp)}
+.sky[data-scene=sunny]{
+  background:linear-gradient(180deg,transparent 44%,rgba(19,27,43,.12) 53%,rgba(19,27,43,.58) 69%,rgba(19,27,43,.72)),
+    var(--sky-image) center/cover no-repeat,#f2d6b4}
+.sky[data-scene=cloud]{--sky-image:url(launch/skies/cloud.webp)}
+.sky[data-scene=cold]{--sky-image:url(launch/skies/cold.webp?v=2);--sky-wash:rgba(229,242,252,.76)}
+.sky[data-scene=cold-night]{--sky-image:url(launch/skies/cold-night.webp)}
+.sky[data-scene=rain]{--sky-image:url(launch/skies/rain.webp)}
+.sky[data-scene=storm]{--sky-image:url(launch/skies/storm.webp)}
+.sky[data-scene=night]{--sky-image:url(launch/skies/night.webp)}
+.sky[data-scene]:not([data-scene=sunny]){
+  background:linear-gradient(180deg,var(--sky-wash,rgba(239,243,245,.58)) 4%,transparent 56%),
+    linear-gradient(180deg,transparent 42%,rgba(13,21,36,.54) 69%,rgba(13,21,36,.64)),
+    var(--sky-image) center/cover no-repeat,var(--sky-base,#b6c7d4)}
+.sky:is([data-scene=cloud],[data-scene=cold]){--detail:#323e4a}
+.sky:is([data-scene=rain],[data-scene=storm]){
+  --sky-wash:rgba(6,14,30,.76);--detail:#f2f3f6;--sky-base:#16233b}
+.sky:is([data-scene=rain],[data-scene=night],[data-scene=cold-night],[data-scene=storm]){
+  --sky-text:var(--paper);--sky-shadow:0 1px 5px rgba(4,14,25,.46)}
+.sky:is([data-scene=night],[data-scene=cold-night]){--sky-wash:rgba(6,14,30,.15);--detail:#f2f3f6;--sky-base:#101b36}

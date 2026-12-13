@@ -23,7 +23,7 @@
 .wx-current{position:absolute;left:var(--margin);right:var(--margin);top:12.5vh;height:17.5vh;
   display:flex;align-items:center;gap:2.6vw;text-align:left;font:315 3vh var(--sf)}
 .wx-degrees{font:160 17.8vh/1 var(--sfr);letter-spacing:-.064em;margin-left:-.03em;white-space:nowrap}
-.wx-min{font-size:.76em;letter-spacing:-.045em;color:rgba(34,28,25,.64)}
+.wx-min{font-size:.76em;letter-spacing:-.045em;color:inherit;opacity:.8}
 .wx-conditions:last-child{margin-left:auto;text-align:right;font-size:5.25vh}
 .wx-conditions small svg{height:.94em;width:.94em;vertical-align:-.06em;margin-right:.25em;stroke-width:1.6}
 .wx-conditions{font-size:4.9vh;letter-spacing:0;text-transform:capitalize}
@@ -47,7 +47,7 @@
 .wx-symbol{position:absolute;width:6.4vh;height:6.4vh;margin:-10.5vh 0 0 -3.2vh;animation:sol-rise .5s var(--ease) backwards}
 .wx-symbol svg,.wx-icon svg{width:100%;height:100%;overflow:visible}
 .wx-symbol svg *,.wx-icon svg *{stroke:currentColor;fill:none;stroke-width:1.1}
-.wx-symbol.icon-partly,.wx-symbol.icon-sun{color:#ffe6b6}
+.wx-symbol.icon-partly,.wx-symbol.icon-sun{color:var(--sun-symbol,#ffe6b6)}
 .wx-symbol.icon-moon svg{transform:scale(.84)}
 .wx-hour{position:absolute;bottom:6%;width:15vw;margin-left:-7.5vw;font:300 4.25vh/1.06 var(--sfr);
   font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(49,22,13,.28)}
@@ -102,3 +102,18 @@
 .wx-metrics>span{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:1vw}
 .wx-metrics>span>span{text-align:right;line-height:1.1}
 .wx-metrics .wx-credit{justify-content:flex-end;color:#aba39c;font-size:var(--small);margin-top:1vh}
+
+/* The upper readout and symbols sit on sky, the hourly labels on the shaded horizon. */
+.sky[data-scene]{color:var(--sky-text,#142736);text-shadow:var(--sky-shadow,none)}
+.sky[data-scene]::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--symbol-wash,linear-gradient(transparent,transparent)),linear-gradient(transparent 48%,rgba(9,23,40,.42) 66%,rgba(9,23,40,.52))}
+.sky:is([data-scene=sunny],[data-scene=cloud],[data-scene=cold]){
+  --symbol-wash:linear-gradient(transparent 34%,rgba(249,244,231,.38) 51%,transparent 63%);
+  --symbol:#132f42;--sun-symbol:#78390c;--symbol-shadow:rgba(255,252,237,.85)}
+.wx-symbol{filter:drop-shadow(0 1px 2px var(--symbol-shadow,#10192b))}
+.wx-arc .sol-track{color:var(--symbol,var(--paper))}
+.wx-symbol svg *{stroke-width:1.35}
+.sol-head [data-storm],.sol-head .sol-ended{color:var(--sky-text,#802b17)}
+.wx-hour,#tide,.wx-step{text-shadow:0 1px 4px #091728}
+.wx-chance{color:#f2efeb}
+.wx-chance.wet,#tide{color:#d6efff}

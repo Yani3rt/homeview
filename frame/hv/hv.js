@@ -186,18 +186,20 @@
     nav.setAttribute('aria-label','Quick access');
     var icons={
       timer:'<path d="M12 2a10 10 0 1 1-7 2.9M12 2v4m0 6L7.5 7"/>',
+      shopping:'<path d="M2 3h3l3 12h11l3-9H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>',
       meals:'<path d="M3 2v6a3 3 0 0 0 6 0V2M6 2v20M20 2Q14 4 14 13h6m0-11v20"/>',
       ha:'<path d="M3 10l9-8 9 8v12H3ZM9 22v-9h6v9"/>',
-      camera:'<path d="M3 6h4l2-3h6l2 3h4q2 0 2 2v11q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="5"/>',
+      camera:'<path d="M5 3l17 6-5 6L2.5 10zM19.5 12l2.5 1-1.6 4.3-4.6-1.7.5-1M10 13l-2 5H2m0-3v6"/>',
       night:'<path d="M10 2a10 10 0 1 0 12 13A9 9 0 0 1 10 2Z"/>'
     };
-    var labels={timer:'Timer',meals:'Meals',ha:'Home',camera:'Camera',night:'Night'};
-    Object.keys(labels).forEach(function(key){
+    var labels={timer:'Timer',shopping:'Shopping',meals:'Meals',ha:'Home',camera:'Camera',night:'Night'};
+    var shortcuts=opts.active==='launcher'?['timer','shopping','ha','camera']:['timer','meals','ha','camera','night'];
+    shortcuts.forEach(function(key){
       var a=document.createElement('a'),unavailable=(key==='ha'&&!CFG.ha)||(key==='camera'&&!CFG.camera);
       a.href=unavailable?setup+'#household':HV.SCREENS[key];
       a.setAttribute('aria-label',(unavailable?'Set up ':'')+(key==='ha'?'Smart Home':labels[key]));
       if(key===opts.active)a.setAttribute('aria-current','page');
-      a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[key]+'</svg>'+labels[key];
+      a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[key]+'</svg>'+(opts.active==='launcher'?'':labels[key]);
       nav.appendChild(a);
     });
     if(opts.more)nav.appendChild(opts.more);

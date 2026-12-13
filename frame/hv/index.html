@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Solarium · Home</title>
 <link rel="stylesheet" href="/frame/hv/hv.css?v=12">
-<link rel="stylesheet" href="/frame/hv/launch/launch.css?v=47">
+<link rel="stylesheet" href="/frame/hv/sky.css?v=1">
+<link rel="stylesheet" href="/frame/hv/launch/launch.css?v=53">
+<script src="/frame/hv/solarium.js?v=15"></script>
 </head>
 <body class="solarium" data-wall="off">
 <main class="sky">
+  <script>Solarium.currentSky=Solarium.shareSky(document.currentScript.parentNode,"/frame/hv/weather/");</script>
   <a class="readout clock" href="/frame/hv/today/" aria-label="Today" aria-describedby="time date">
     <span class="digits" id="time"></span>
     <span class="dateline" id="date"></span>
@@ -37,10 +40,10 @@
     </a>
   </div>
 </main>
-<button id="more" type="button" aria-haspopup="dialog" aria-controls="menu">
+<button id="more" aria-label="More" type="button" aria-haspopup="dialog" aria-controls="menu">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="4" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="20" cy="12" r="1.6"/>
-  </svg>More
+  </svg>
 </button>
 <template id="summaries">
   <a class="upcoming" id="upcoming-link" href="/frame/hv/calendar/">
@@ -66,9 +69,8 @@
 </dialog>
 <script src="/frame/hv/config.js"></script>
 <script src="/frame/shared/cond.js?v=1"></script>
-<script src="/frame/hv/hv.js?v=25"></script>
+<script src="/frame/hv/hv.js?v=30"></script>
 <script src="/frame/hv/faces/sched.js?v=4"></script>
-<script src="/frame/hv/solarium.js?v=10"></script>
-<script src="/frame/hv/launch/launch.js?v=54"></script>
+<script src="/frame/hv/launch/launch.js?v=60"></script>
 </body>
 </html>

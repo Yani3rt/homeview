@@ -1,6 +1,62 @@
 /* Normalized coordinates, independent of the panel's aspect ratio. */
 (function(){
   'use strict';
+  function skyScene(w,unit,stale){
+    if(!w)return 'sunny';
+    var code=w.code,rain=!stale&&w.nowcast;
+    var night=w.is_day===0||w.is_day===false;
+    var coldScene=night?'cold-night':'cold';
+    if(code>=95)return 'storm';
+    if((code>=71&&code<=77)||code===85||code===86)return coldScene;
+    // A "stop" forecast means it is already raining.
+    if(code>=51||(rain&&(rain.state==='rain'||rain.state==='stop'||
+        (rain.state==='start'&&rain.mins===0))))return 'rain';
+    var cold=unit==='C'?(70-32)*5/9:70;
+    if(w.temp_f!=null&&w.temp_f<cold)return coldScene;
+    if(night&&(code==null||code<=1))return 'night';
+    if(code>=2)return 'cloud';
+    return 'sunny';
+  }
+
+  var sunnySkies=['lagoon','honey','palm'];
+  function applySky(state,w,unit,stale){
+    if(!w)return;
+    var scene=skyScene(w,unit,stale);
+    if(state.scene===scene)return;
+    if(scene==='sunny'){
+      state.sunny=sunnySkies[Math.floor(Math.random()*sunnySkies.length)];
+    }else delete state.sunny;
+    state.scene=scene;
+  }
+
+  // Pass only the current sky to the other screen, including its sunny variant.
+  function shareSky(sky,destination){
+    var state=sky.dataset;
+    function restore(){
+      try{
+        var saved=JSON.parse(sessionStorage.getItem('hv-current-sky'));
+        sessionStorage.removeItem('hv-current-sky');
+        if(!saved||saved.to!==location.pathname||Date.now()-saved.at>30000)return;
+        if(saved.sunny)state.sunny=saved.sunny;
+        else delete state.sunny;
+        state.scene=saved.scene;
+      }catch(e){}
+    }
+    restore();
+    // Weather can display another day's forecast while tracking today's sky.
+    var current=destination==='/frame/hv/'?{scene:state.scene,sunny:state.sunny}:state;
+    window.addEventListener('pagehide',function(){
+      if(!current.scene)return;
+      try{
+        sessionStorage.setItem('hv-current-sky',JSON.stringify({
+          to:destination,scene:current.scene,sunny:current.sunny,at:Date.now()
+        }));
+      }catch(e){}
+    });
+    window.addEventListener('pageshow',function(e){if(e.persisted&&current===state)restore();});
+    return current;
+  }
+
   function point(fraction){
     return {x:fraction,y:(1+Math.cos(fraction*2*Math.PI))/2};
   }
@@ -195,5 +251,5 @@
     };
   }
 
-  window.Solarium={nextSunrise:nextSunrise,point:point,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,tide:tide,agenda:agenda,nextDay:nextDay};
+  window.Solarium={shareSky:shareSky,applySky:applySky,skyScene:skyScene,nextSunrise:nextSunrise,point:point,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,tide:tide,agenda:agenda,nextDay:nextDay};
 })();

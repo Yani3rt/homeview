@@ -1,5 +1,10 @@
 /* Solarium home. Geometry is in screen units so the dial and its labels stay
    aligned on both 16:10 and 16:9 without scaling the touch targets. */
+.sky[data-scene] .dateline,.sky[data-scene] #indoor{color:var(--detail,#584237)}
+.sky[data-scene] .readout{color:var(--sky-text,inherit);text-shadow:var(--sky-shadow,none)}
+.sky[data-scene]:not([data-scene=sunny]) #storm{background:rgba(252,247,239,.88)}
+.sky[data-scene] #events{text-shadow:0 1px 4px #111b2b}
+
 .dateline,.kicker,.now-label{font-size:var(--small);text-transform:uppercase;letter-spacing:.095em;font-weight:450}
 .readout{position:absolute;top:11.5vh;display:flex;flex-direction:column;font-size:max(16px,2.17vh);
   width:42vw;line-height:1.4;font-weight:400}
@@ -71,6 +76,14 @@
 .sol-cone{display:block;width:100%;max-width:70vh;margin-top:2vh}
 
 /* Six touch targets on Home, ending with More. */
+.sol-dock nav>*{flex:none;width:clamp(64px,4.6vw,88px);height:clamp(64px,4.6vw,88px);
+  border-radius:50%;background:rgba(255,245,232,.075);border:1px solid rgba(255,245,232,.19)}
+.sol-dock nav svg{width:clamp(28px,3.8vh,40px);height:clamp(28px,3.8vh,40px)}
+.sol-dock #more svg{fill:currentColor;stroke:none}
+@media(hover:hover){
+  .sol-dock nav>:hover{background:rgba(255,245,232,.15);border-color:rgba(255,245,232,.35)}
+}
+.sol-dock nav>:active{background:rgba(255,218,153,.2);border-color:var(--amber)}
 .solarium>#more{display:none} /* Until the shell moves it into the dock. */
 .sol-actions{height:max(64px,10.2vh)}
 .sol-actions a{height:100%;min-width:0;flex:1;display:flex;align-items:center;padding-right:1.5vw}
@@ -119,7 +132,7 @@
   #photo:not([hidden]){animation:ignite .36s var(--ease)}
   #cooler:not([hidden]){animation:rise .36s var(--ease)}
   .sol-dock nav svg{transition:transform .22s var(--ease),color .22s}
-  .sol-dock nav>:active svg{transform:translateY(-.35vh)}
+  .sol-dock nav>:active svg{transform:scale(.93)}
   #now[data-running] .now-label{animation:rise .35s var(--ease) backwards}
   #now:active .sun{opacity:.72}
 }

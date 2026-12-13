@@ -202,6 +202,16 @@
     var day=selected&&selected!==key(t)&&(w.days||[]).find(function(d){return d.date===selected;});
     if(!day)selected=null;
     var stale=failed||f.stale,tides=D.tides;
+    // A future day's summary represents daytime. Only Today uses the live nowcast.
+    var sky=scene.parentNode.dataset,current=Solarium.currentSky;
+    Solarium.applySky(current,w,HV.cfg.temp_unit,stale||(f.warnings||[]).length);
+    if(day){
+      Solarium.applySky(sky,{code:day.code,temp_f:day.hi_f,is_day:1},HV.cfg.temp_unit);
+    }else{
+      if(current.sunny)sky.sunny=current.sunny;
+      else delete sky.sunny;
+      sky.scene=current.scene;
+    }
     var hours=(day?day.hours||[]:w.hours24||w.hourly||[]).filter(function(x){return x&&x.t&&x.temp_f!=null;});
     var data,temperature,summary,liveInfo='';
     if(day){

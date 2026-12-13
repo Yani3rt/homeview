@@ -69,6 +69,7 @@
     }
     return null;
   }
+  var sky=document.querySelector('.sky');
   function weather(){
     var w=d.frame&&d.frame.weather,ready=w&&w.temp_f!=null;
     text('temp',ready?Math.round(w.temp_f)+'°':'–°');
@@ -79,6 +80,7 @@
       failed.frame||d.frame?'Forecast unavailable':'Weather');
     var ind=ready?indoor(w):null;
     var stale=d.frame&&(d.frame.stale||(d.frame.warnings||[]).length);
+    Solarium.applySky(sky.dataset,w,HV.cfg.temp_unit,stale);
     var showCooler=!!(ready&&!stale&&ind&&ind.cooler);
     var indoorText=ready&&stale?'Last known forecast':ind&&!showCooler?ind.text:'';
     text('indoor',indoorText);
@@ -322,7 +324,7 @@
         failed[name]=true;
         if(name!=='alerts'&&name!=='storms')d[name]=null;
       }).then(function(){
-        setTimeout(load,30000);
+        setTimeout(load,name==='frame'?60000:30000);
         paint();
       });
     }

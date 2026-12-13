@@ -1,72 +1,74 @@
-/* Shared checklist. One scroll area, with explicit quantity and removal controls in Edit. */
 (function(){
   'use strict';
   function $(id){return document.getElementById(id);}
-  var root=$('root'),sheet=$('sheet'),esc=HV.esc,dock=HV.solariumShell({title:'Shopping'});
-  var list=null,lastRows=null,completed=false,editing=false,busy=false,request=0,failed=false;
+  var root=$('root'),sheet=$('sheet'),esc=HV.esc;
+  var list=null,lastRows=null,editing=false,busy=false,request=0,failed=false;
   var days=new URLSearchParams(location.search).get('days')==='14'?14:7;
-  var staples=null,editStaples=false,armTimer;
+  var staples=null,lastStaples=null,editStaples=false,armTimer;
   var plus='<path d="M12 3v18M3 12h18"/>',tick='<path d="M3 12l6 6L21 5"/>';
-  var pencil='<path d="M3 21l1-5L17 3l4 4-13 13zM14 6l4 4"/>';
   function icon(path){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>';}
-  function plural(n){return n+' item'+(n===1?'':'s');}
-  function y(x){return 10+320*(x-.5)*(x-.5);}
-  function meter(){
-    var marks='';
-    for(var i=1;i<40;i++){
-      var h=y(i/40),dx=(.5-i/40)*6;
-      marks+='M'+(25*i-dx)+' '+(h-6)+'l'+(2*dx)+' 12';
+  root.innerHTML='<section class="list"><header><a href="'+HV.SCREENS.launcher+'">'+icon('<path d="M21 12H3m7-7-7 7 7 7"/>')+'Home</a>'+
+    '<button id="add">'+icon(plus)+'Add item</button></header>'+
+    '<div class="heading"><h1>Shopping <b id="count"></b></h1><button id="edit">Edit</button></div>'+
+    '<div class="meta"><span id="status" role="status"></span><button id="range" hidden></button><button hidden id="clear"></button></div>'+
+    '<div id="rows" aria-label="Shopping list"></div></section>'+
+    '<aside><header><time id="clock"></time><a id="timer" hidden href="'+HV.SCREENS.timer+'"></a></header>'+
+    '<div class="again"><h2>Buy again<span> · Staples</span></h2><button id="manage">Edit</button></div>'+
+    '<form id="save" hidden autocomplete="off"><input maxlength="40" aria-label="New staple" placeholder="New staple" required><button>Save</button></form>'+
+    '<div id="staples">Loading</div></aside>';
+  function clock(){
+    $('clock').textContent=HV.hm(HV.now());
+    var t=HV.timers()[0];
+    $('timer').hidden=!t;
+    if(t){
+      var info=HV.timerInfo(t);
+      $('timer').textContent=(t.label||'Timer')+' '+(info.paused?'Ⅱ ':'')+info.text;
     }
-    return '<div id="meter" role="progressbar" aria-label="Completed items" aria-valuemin="0">'+
-      '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90Q500 -70 1000 90"/><path d="'+marks+'"/></svg><i></i></div>';
   }
-  root.innerHTML='<div class="heading"><h1 id="title">Shopping</h1><span id="count"></span><span id="status" role="status"></span>'+
-    '<button id="range" hidden></button></div><section id="rows" aria-label="Shopping list">Loading list</section>'+meter();
-  dock.innerHTML='<button id="add">'+icon(plus)+'Add item</button><button id="toggle"></button>'+
-    '<button id="edit">'+icon(pencil)+'Edit</button><button hidden id="clear"></button>';
+  HV.on(clock);clock();setInterval(clock,1000);
+  var sync='';
+  function status(){
+    $('status').textContent=failed?'List offline':list? (list.items.length-list.left)+' checked'+sync:'';
+  }
+  function refreshSync(){
+    HVJson('/api/reminders/status').then(function(d){
+      sync=d.enabled?(d.ok?' · Synced with Apple Reminders':' · Reminders sync pending'):'';
+      status();
+    },function(){sync='';status();});
+  }
   function controls(x){
-    if(!x.added||!editing)return '';
+    if(!x.added||(x.checked&&!editing))return '';
     return '<div class="adjust" data-key="'+esc(x.key)+'">'+(x.checked?'':
       '<button data-step="-1" aria-label="One less"'+(x.qty<=1?' disabled':'')+'>−</button><span>'+x.qty+'</span>'+
       '<button data-step="1" aria-label="One more"'+(x.qty>=99?' disabled':'')+'>+</button>')+
-      '<button data-remove aria-label="Remove '+esc(x.name)+'">×</button></div>';
+      (editing?'<button data-remove aria-label="Remove '+esc(x.name)+'">×</button>':'')+'</div>';
   }
-  function row(x){
+  function row(x,firstChecked){
     var note=[x.amount].concat(x.meals||[]).filter(Boolean).join(' · ');
-    var qty=x.qty>1&&(!editing||x.checked)?' ('+x.qty+')':'';
+    var qty=x.qty>1&&x.checked?' ('+x.qty+')':'';
     return '<div class="row"><button class="item" data-key="'+esc(x.key)+'" role="checkbox" aria-checked="'+x.checked+'">'+
-      '<i>'+icon(tick)+'</i><span>'+esc(x.name)+qty+(note?'<small>'+esc(note)+'</small>':'')+'</span></button>'+controls(x)+'</div>';
+      '<i>'+icon(tick)+'</i><span>'+esc(x.name)+qty+(note?'<small>'+esc(note)+'</small>':'')+'</span></button>'+controls(x)+(firstChecked&&!editing?'<button id="checked">Clear checked</button>':'')+'</div>';
   }
   function draw(reset){
     var rows=$('rows'),scroll=reset?0:rows.scrollTop;
-    $('status').textContent=failed?'List offline':'';
-    $('meter').hidden=!list||!list.items.length;
-    $('add').hidden=editing;
-    $('toggle').hidden=$('edit').hidden=!list;
-    if(!list){lastRows=null;rows.textContent=failed?'':'Loading list';return;}
-    var visible=list.items.filter(function(x){return !!x.checked===completed;});
-    var done=list.items.length-list.left;
-    $('title').textContent=completed?'Completed':'Shopping';
-    $('count').textContent=plural(visible.length);
-    $('toggle').hidden=editing;
-    $('toggle').innerHTML=completed?'Shopping ('+list.left+')':icon(tick)+'Completed ('+done+')';
-    $('edit').hidden=!editing&&!visible.length;
-    $('edit').innerHTML=editing?icon(tick)+'Done':icon(pencil)+'Edit';
-    $('clear').hidden=!editing||!visible.length;
+    status();
+    $('edit').hidden=!list||!list.items.length;
+    $('edit').textContent=editing?'Done':'Edit';
+    $('clear').hidden=!editing;
     disarm();
-    $('range').hidden=!list.from_meals||editing;
-    $('range').textContent=days+' days'+(list.missing&&list.missing.length?' · Incomplete':'')+' ›';
-    rows.className=editing?'editing':'';
-    var mid=Math.ceil(visible.length/2);
-    var html=visible.length?'<div>'+visible.slice(0,mid).map(row).join('')+'</div><div>'+visible.slice(mid).map(row).join('')+'</div>':
-      '<span class="empty">'+(completed?'No completed items':done?'All checked off':'Nothing to buy')+'</span>';
+    $('count').textContent=list?list.left:'';
+    $('range').hidden=!list||!list.from_meals||editing;
+    if(!list){lastRows=null;rows.textContent=failed?'':'Loading list';return;}
+    $('range').textContent=days+' days'+(list.missing.length?' · Incomplete':'')+' ›';
+    var seenChecked=false;
+    var html=list.items.slice().sort(function(a,b){return Number(a.checked)-Number(b.checked);}).map(function(x){
+      var first=x.checked&&!seenChecked;
+      if(x.checked)seenChecked=true;
+      return row(x,first);
+    }).join('')||'<span class="empty">Nothing to buy</span>';
     if(lastRows!==html){rows.innerHTML=html;lastRows=html;}
     rows.scrollTop=scroll;
-    var x=.055+.89*done/Math.max(1,list.items.length);
-    $('meter').setAttribute('aria-valuemax',list.items.length);
-    $('meter').setAttribute('aria-valuenow',done);
-    var marker=$('meter').querySelector('i');
-    marker.style.transform='translate('+x*100+'vw,'+y(x)/10+'vh)';
+    drawStaples();
   }
   function load(reset){
     var seq=++request;
@@ -89,21 +91,27 @@
   }
   function disarm(){
     clearTimeout(armTimer);
-    $('clear').textContent=completed?'Clear checked':'Clear list';
+    if($('checked'))$('checked').textContent='Clear checked';
+    $('clear').textContent='Clear list';
     $('clear').classList.remove('armed');
   }
   $('clear').onclick=function(){
     if(busy)return;
     if(!this.classList.contains('armed')){
-      this.textContent=completed?'Confirm clear checked':'Confirm clear all';
+      this.textContent='Confirm clear all';
       this.classList.add('armed');armTimer=setTimeout(disarm,4000);return;
     }
-    post(completed?{clear_checked:true}:{clear_all:true,days:days},function(){editing=false;completed=false;});
+    post({clear_all:true,days:days},function(){editing=false;});
   };
-  $('toggle').onclick=function(){completed=!completed;draw(true);};
   $('edit').onclick=function(){editing=!editing;draw();};
   $('rows').onclick=function(e){
     var b=e.target.closest('button');if(!b||busy)return;
+    if(b.id==='checked'){
+      if(b.textContent==='Clear checked'){
+        b.textContent='Confirm clear';armTimer=setTimeout(disarm,4000);
+      }else post({clear_checked:true});
+      return;
+    }
     var key=b.closest('[data-key]').dataset.key,x=list.items.filter(function(i){return i.key===key;})[0];
     if(!x)return;
     if(b.hasAttribute('data-remove'))post({remove:key});
@@ -114,7 +122,7 @@
       busy=true;request++;
       HV.post('/api/meals/shopping',{key:key,checked:!x.checked}).then(function(){
         x.checked=!x.checked;list.left+=x.checked?-1:1;
-        b.setAttribute('aria-checked',String(x.checked));b.classList.add('checking');
+        b.setAttribute('aria-checked',String(x.checked));
         setTimeout(function(){busy=false;draw();},window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:200);
       },function(err){busy=false;error(err);});
     }
@@ -140,53 +148,99 @@
     }).join('')+'<a class="k-action" href="'+HV.SCREENS.meals+'?view=week">Meal plan ›</a></div>'+
       (meals||'No dinners planned')+(list.missing.length?'<p>Unavailable: '+esc(list.missing.join(', '))+'</p>':''));
   };
+  var rail=root.querySelector('aside'),grid=$('staples'),swipe=null,dragged=false;
+  rail.addEventListener('pointerdown',function(e){
+    if(!e.isPrimary||e.button!==0)return;
+    dragged=false;
+    if(e.target.closest('input'))return;
+    swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+    e.target.setPointerCapture(e.pointerId);
+  });
+  rail.addEventListener('pointercancel',function(){swipe=null;});
+  rail.addEventListener('pointerup',function(e){
+    if(!swipe||e.pointerId!==swipe.id)return;
+    var dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+    swipe=null;
+    dragged=Math.max(Math.abs(dx),Math.abs(dy))>10;
+    if(Math.abs(dy)<32||Math.abs(dy)<=Math.abs(dx)||!grid.firstElementChild)return;
+    var height=grid.firstElementChild.getBoundingClientRect().height;
+    var page=Math.round(grid.scrollTop/height)+(dy<0?1:-1);
+    grid.scrollTo({top:page*height,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  });
+  // A swipe starting on a tile must never add or delete that product.
+  rail.addEventListener('click',function(e){
+    if(dragged&&e.detail){e.preventDefault();e.stopPropagation();}
+  },true);
+
   function drawStaples(){
-    if(!$('staples'))return;
-    if(!staples){$('staples').textContent='Loading';return;}
-    var onList=Object.create(null);
-    (list?list.items:[]).forEach(function(x){if(!x.checked)onList[x.key]=true;});
-    $('staples').innerHTML=staples.filter(function(s){return editStaples||!onList[s.key];}).map(function(s){
-      return '<button data-key="'+esc(s.key)+'" data-staple="'+esc(s.name)+'">'+(editStaples?'× ':'+ ')+esc(s.name)+'</button>';
-    }).join('')||(staples.length?'Already on the list':'No saved items');
-  }
-  function addPanel(){
-    panel(editStaples?'Buy again':'Add item','<form autocomplete="off"><input maxlength="'+(editStaples?40:60)+'" aria-label="Item name" placeholder="Item name" enterkeyhint="done" required>'+
-      '<button class="k-action primary">'+(editStaples?'Save':'Add')+'</button></form>'+
-      '<div class="again"><h3>'+(editStaples?'':'Buy again')+'</h3><button id="manage">'+(editStaples?'Done':'Edit')+'</button></div><div id="staples"></div>');
-    drawStaples();sheet.querySelector('input').focus();
-  }
-  $('add').onclick=function(){
-    if(busy)return;
-    completed=false;editStaples=false;draw();addPanel();
-    HVJson('/api/meals/staples').then(function(d){staples=d.items;drawStaples();},function(e){
-      if(!staples&&$('staples'))$('staples').textContent='';
-      error(e);
+    if(!staples)return;
+    var active=new Set((list?list.items:[]).filter(function(x){return !x.checked;}).map(function(x){return x.key;}));
+    var tiles=staples.map(function(s){
+      var on=active.has(s.key);
+      return '<button data-key="'+esc(s.key)+'" data-staple="'+esc(s.name)+'"'+
+        (editStaples?' aria-label="Remove '+esc(s.name)+' from Buy again"':on?' disabled aria-label="'+esc(s.name)+' already on list"':'')+'>'+
+        productIcon(s.key)+'<span>'+esc(s.name)+'</span></button>';
     });
-  };
-  function add(name,stapleKey){
-    if(!name||busy)return;
-    $('error').textContent='';
-    if(!editStaples){
-      var restore=stapleKey&&list&&list.items.some(function(x){return x.key===stapleKey&&x.checked;});
-      post(restore?{key:stapleKey,checked:false}:{add:name},function(){sheet.close();});return;
+    var html='';
+    for(var i=0;i<tiles.length;i+=8){
+      html+='<div class="staple-page">'+tiles.slice(i,i+8).join('')+'</div>';
     }
+    if(lastStaples!==html){grid.innerHTML=html||'No saved items';lastStaples=html;}
+  }
+  function setStaples(d){
+    staples=d.items.sort(function(a,b){return a.name.localeCompare(b.name,'en',{sensitivity:'base'});});
+    drawStaples();
+  }
+  function loadStaples(){
+    HVJson('/api/meals/staples').then(setStaples,function(){if(!staples)$('staples').textContent='Buy again offline';});
+  }
+  $('manage').onclick=function(){
+    editStaples=!editStaples;
+    this.textContent=editStaples?'Done':'Edit';
+    $('save').hidden=!editStaples;
+    $('staples').classList.toggle('editing',editStaples);
+    drawStaples();
+  };
+  function saveStaple(payload){
+    if(busy)return;
     busy=true;
-    HV.post('/api/meals/staples',stapleKey?{remove:name}:{add:name}).then(function(d){
-      staples=d.items;drawStaples();
-      if(!stapleKey)sheet.querySelector('input').value='';
+    HV.post('/api/meals/staples',payload).then(function(d){
+      setStaples(d);
+      if(payload.add)$('save').reset();
     },error).then(function(){busy=false;});
   }
-  sheet.onsubmit=function(e){e.preventDefault();add(sheet.querySelector('input').value.trim(),false);};
+  $('save').onsubmit=function(e){
+    e.preventDefault();
+    var name=this.querySelector('input').value.trim();
+    if(name)saveStaple({add:name});
+  };
+  $('staples').onclick=function(e){
+    var b=e.target.closest('button');
+    if(!b||busy)return;
+    if(editStaples){saveStaple({remove:b.dataset.staple});return;}
+    if(!list)return;
+    var key=b.dataset.key;
+    var restore=list.items.some(function(x){return x.key===key&&x.checked;});
+    post(restore?{key:key,checked:false}:{add:b.dataset.staple},function(){$('rows').scrollTop=0;});
+  };
+  $('add').onclick=function(){
+    panel('Add item','<form autocomplete="off"><input maxlength="60" aria-label="Item name" placeholder="Item name" required>'+
+      '<button class="k-action primary">Add</button></form>');
+    sheet.querySelector('input').focus();
+  };
+  sheet.onsubmit=function(e){
+    e.preventDefault();
+    var name=sheet.querySelector('input').value.trim();
+    if(name)post({add:name},function(){sheet.close();});
+  };
   sheet.onclick=function(e){
     var b=e.target.closest('button');if(!b)return;
     if(b.classList.contains('close'))sheet.close();
-    else if(busy)return;
-    else if(b.id==='manage'){editStaples=!editStaples;addPanel();}
-    else if(b.dataset.staple)add(b.dataset.staple,b.dataset.key);
-    else if(b.dataset.days){
-      sheet.close();days=+b.dataset.days;list=null;completed=false;draw();load(true);
+    else if(!busy&&b.dataset.days){
+      sheet.close();days=+b.dataset.days;list=null;draw();load(true);
     }
   };
-  draw();load();
-  setInterval(function(){if(!busy&&!editing&&!sheet.open&&!document.hidden)load();},30000);
+  function refresh(){load();loadStaples();refreshSync();}
+  draw();refresh();
+  setInterval(function(){if(!busy&&!editing&&!editStaples&&!sheet.open&&!document.hidden)refresh();},30000);
 })();

@@ -18,6 +18,9 @@
 #hand .sun:before{inset:21%}
 #face{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2.5vh;
   font:300 3.2vh/1.1 var(--sf);letter-spacing:.04em}
+[data-state=pick] #face{touch-action:none;cursor:grab;border-radius:50%}
+[data-state=pick] #face:active{cursor:grabbing}
+[data-state=pick]:has(#face:active) .sun{transform:scale(1.15)}
 #label{font-size:3.05vh;letter-spacing:.23em;font-weight:430;text-transform:uppercase;
   max-width:39vh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;padding-left:.23em}
 #label.long{font-size:2.5vh;letter-spacing:.08em}

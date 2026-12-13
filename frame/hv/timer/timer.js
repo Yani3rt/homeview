@@ -3,7 +3,7 @@
   'use strict';
   function el(id){return document.getElementById(id);}
   function text(node,value){if(node.textContent!==value)node.textContent=value;}
-  var dock=HV.solariumShell({active:'timer',title:'Timer'});
+  var dock=HV.solariumShell({active:'timer',title:'Home',showBrand:false});
   var quick=(HV.cfg.timers||[]).slice(0,4),presets=[1,3,5,10,15,20,30,45,60];
   // Remember this frame's choice only for this navigation entry. A fresh visit
   // from the launcher should still open the earliest deadline.
@@ -21,10 +21,10 @@
   // Two paths for the entire scale, rather than repainting individual ticks.
   function scale(){
     var major='',minor='';
-    for(var i=0;i<72;i++){
-      var a=i*Math.PI/36,x=Math.sin(a),y=-Math.cos(a),r=i%6?275:263,end=i%6?286:292;
+    for(var i=0;i<60;i++){
+      var a=i*Math.PI/30,x=Math.sin(a),y=-Math.cos(a),r=i%5?275:263,end=i%5?286:292;
       var line='M'+(300+r*x).toFixed(2)+' '+(300+r*y).toFixed(2)+'L'+(300+end*x).toFixed(2)+' '+(300+end*y).toFixed(2);
-      if(i%6)minor+=line;else major+=line;
+      if(i%5)minor+=line;else major+=line;
     }
     el('minor').setAttribute('d',minor);el('major').setAttribute('d',major);
   }
@@ -68,9 +68,44 @@
     });
     dock.querySelector('[data-action=less]').disabled=minutes===1;
     dock.querySelector('[data-action=more]').disabled=minutes===360;
-    face('New timer',format(minutes*60),duration(minutes*60),minutes/60,'pick');
+    face('New timer',format(minutes*60),duration(minutes*60),((minutes-1)%60+1)/60,'pick');
   }
+  // One turn is an hour. Track the change in angle across twelve o'clock
+  // so a continuous drag can set any duration up to six hours.
+  var surface=el('face'),drag=null;
+  function dialPosition(e){
+    var rect=surface.getBoundingClientRect();
+    var x=e.clientX-rect.left-rect.width/2,y=e.clientY-rect.top-rect.height/2;
+    if(Math.hypot(x,y)<rect.width*.25)return null;
+    return (Math.atan2(x,-y)*30/Math.PI+60)%60;
+  }
+  function choose(value){
+    minutes=Math.max(1,Math.min(360,Math.round(value)));
+    render();
+  }
+  surface.onpointerdown=function(e){
+    if(busy||!e.isPrimary||e.button!==0||surface.parentNode.dataset.state!=='pick')return;
+    var pos=dialPosition(e);
+    if(pos===null)return;
+    surface.setPointerCapture(e.pointerId);
+    var mark=Math.round(pos)||60;
+    // Allow a fingertip to grab the sun slightly off center without a jump.
+    var distance=Math.abs(minutes%60-pos);
+    if(Math.min(distance,60-distance)>1.5)choose(Math.floor((minutes-1)/60)*60+mark);
+    drag={id:e.pointerId,pos:pos,value:minutes};
+  };
+  surface.onpointermove=function(e){
+    if(!drag||drag.id!==e.pointerId||busy)return;
+    var pos=dialPosition(e);
+    if(pos===null)return;
+    var delta=(pos-drag.pos+90)%60-30;
+    drag.pos=pos;
+    drag.value=Math.max(1,Math.min(360,drag.value+delta));
+    if(Math.round(drag.value)!==minutes)choose(drag.value);
+  };
+  surface.onlostpointercapture=function(){drag=null;};
   function active(main,timers){
+    drag=null;
     var info=HV.timerInfo(main),others=timers.filter(function(t){return t!==main;});
     var full=timers.length>=6||HV.timerInfo(timers[0]).done;
     var key=[main.id,info.status,main.total,full].concat(others.map(function(t){return t.id;})).join(':');
