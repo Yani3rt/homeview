@@ -88,8 +88,16 @@ class ServerTest(unittest.TestCase):
                     status, _, body, _ = self.req("GET", asset, headers={"If-Modified-Since": modified})
                     self.assertEqual((status, body), (304, b""), asset)
 
+    def test_calendar_shows_month_and_agenda_without_a_sheet(self):
+        _, _, page, _ = self.req("GET", "/frame/hv/calendar/")
+        self.assertIn(b'data-solarium', page)
+        self.assertIn(b'data-wall="off"', page)
+        for element in (b'id="dates"', b'id="filters"', b'id="schedule"', b'id="today"'):
+            self.assertIn(element, page)
+        self.assertNotIn(b'hv-sheet', page)
+
     def test_solarium_pages_share_the_horizon(self):
-        for path in ("", "weather/", "calendar/"):
+        for path in ("", "weather/"):
             _, _, page, _ = self.req("GET", "/frame/hv/" + path)
             self.assertIn(b"/frame/hv/solarium.js", page)
             self.assertIn(b"data-solarium", page)

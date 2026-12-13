@@ -1,18 +1,41 @@
 <!doctype html>
-<html lang="en" data-solarium><head><meta charset="utf-8">
+<html lang="en" data-solarium>
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Solarium · Calendar</title>
 <link rel="stylesheet" href="/frame/hv/hv.css?v=12">
-<link rel="stylesheet" href="calendar.css?v=5">
+<link rel="stylesheet" href="calendar.css?v=7">
 </head>
-<body class="solarium" data-wall="off">
-<main class="sky"><div id="root"></div></main>
-<div class="cl-scrim" id="scrim"></div>
-<div class="hv-sheet cl-sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<body class="solarium calendar" data-wall="off">
+<main>
+  <section class="month" aria-label="Monthly calendar">
+    <header>
+      <a class="home" href="/frame/hv/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>Home</a>
+      <button id="today">Today</button>
+    </header>
+    <div class="month-title">
+      <h1 id="month" aria-live="polite"></h1>
+      <button data-month="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button data-month="1" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <div id="weekdays" aria-hidden="true"></div>
+    <div id="dates"></div>
+    <div id="filters" role="group" aria-label="Visible calendars"></div>
+  </section>
+  <section class="agenda" aria-label="Seven-day agenda">
+    <header>
+      <h2>Agenda</h2>
+      <a id="timer" href="/frame/hv/timer/" hidden></a>
+      <time id="clock"></time>
+    </header>
+    <div id="status" role="status"></div>
+    <div id="schedule" tabindex="0"></div>
+  </section>
+</main>
 <script src="/frame/hv/config.js"></script>
 <script src="/frame/shared/cond.js?v=1"></script>
 <script src="/frame/hv/hv.js?v=30"></script>
 <script src="/frame/hv/faces/sched.js?v=4"></script>
-<script src="/frame/hv/solarium.js?v=15"></script>
-<script src="calendar.js?v=4"></script>
+<script src="calendar.js?v=7"></script>
 </body></html>
