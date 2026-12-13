@@ -5,7 +5,7 @@
   width:42vw;line-height:1.4;font-weight:400}
 .clock{left:var(--margin)}
 .weather{right:var(--margin);text-align:right}
-.digits{font-family:system-ui,"HV SF",sans-serif;font-weight:170;
+.digits{font-family:var(--sfr);font-weight:170;
   font-size:16.35vh;letter-spacing:-.035em;line-height:1.04;margin:0 0 .8vh -.045em}
 #temp{margin-right:.035em}
 .dateline,#indoor{color:#584237;font-size:var(--small);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

@@ -14,7 +14,7 @@
   display:flex;flex-direction:column}
 .sol-head .ml-find{gap:var(--space-sm);width:26vw;flex:none;border-bottom:1px solid var(--rule)}
 .ml-find svg,.ml-x svg{width:3.5vh;height:3.5vh;stroke-width:1.6}
-.ml-find input{min-width:0;flex:1;height:100%;font:350 2.8vh system-ui,sans-serif;border:0;color:inherit;background:none}
+.ml-find input{min-width:0;flex:1;height:100%;font:350 2.8vh var(--sf);border:0;color:inherit;background:none}
 .ml-find input::-webkit-search-cancel-button{display:none}
 .ml-find input::placeholder{color:var(--ink-2)}
 .ml-clr,#bx{font-size:4vh;min-width:64px;min-height:64px}
@@ -36,7 +36,7 @@
 .ml-filters [data-random]:before{content:"";position:absolute;left:0;height:42%;border-left:1px solid var(--rule)}
 .ml-chips::-webkit-scrollbar,.ml-scroll::-webkit-scrollbar{display:none}
 .ml-chip{display:flex;align-items:center;justify-content:center;min-width:64px;flex-shrink:0;gap:var(--space-sm);
-  position:relative;font:350 max(17px,2.5vh) system-ui,sans-serif;white-space:nowrap}
+  position:relative;font:350 max(17px,2.5vh) var(--sf);white-space:nowrap}
 .ml-chip b{font-weight:450}
 .ml-chip svg{width:3vh;height:3vh;fill:none;stroke-width:1.5}
 .ml-chip.on:after{content:"";height:2px;background:currentColor;position:absolute;left:0;right:0;bottom:1.1vh;
@@ -56,12 +56,12 @@
 .ml-badge{bottom:0;left:0;right:0;padding:.6vh 0 1.2vh;font-size:max(15px,1.95vh)}
 .ml-nm,.ml-wd .r span,.ml-pd .r{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
   overflow:hidden;overflow-wrap:anywhere}
-.ml-nm{font:380 max(18px,2.8vh)/1.15 system-ui,sans-serif;text-wrap:balance}
+.ml-nm{font:380 max(18px,2.8vh)/1.15 var(--sf);text-wrap:balance}
 .ml-mt,.ml-credit{font-size:max(15px,1.9vh);color:var(--paper)}
 .ml-credit{padding:var(--space-md) 0;text-align:center}
 .ml-note:not(:empty){margin:var(--space-sm) 0}
 .ml-empty{align-self:center;text-align:center;display:grid;gap:var(--space-md);color:var(--paper)}
-.ml-empty b{font:320 4vh system-ui,sans-serif}
+.ml-empty b{font:320 4vh var(--sf)}
 
 /* Short collections share a row. A single match pairs the plate with a full title. */
 .ml-grid.short{display:flex;align-items:center;justify-content:center;min-height:calc(100cqh - var(--space-xl))}
@@ -83,10 +83,10 @@
 .ml-wd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-lg)}
 .ml-wd .d{font-size:max(17px,2.65vh)}
 .ml-wd .r{display:flex;flex-direction:column;align-items:center;gap:var(--space-lg);width:100%;
-  font:380 max(17px,2.5vh)/1.2 system-ui,sans-serif;color:var(--paper);overflow-wrap:anywhere}
+  font:380 max(17px,2.5vh)/1.2 var(--sf);color:var(--paper);overflow-wrap:anywhere}
 .ml-wd .k-photo,.ml-wd .free div{width:94%;aspect-ratio:1}
 .ml-wd .free div{border-radius:50%;border:1px solid rgba(37,23,14,.5);display:grid;place-items:center;
-  color:var(--ink);font:200 6vh system-ui,sans-serif}
+  color:var(--ink);font:200 6vh var(--sf)}
 .ml-wd .acts{display:flex;justify-content:center;margin-top:auto;width:100%}
 .ml-wd .acts button{min-height:64px;min-width:64px;flex:1;font-size:max(15px,2vh);color:var(--paper)}
 .ml-dt{display:none;position:fixed;inset:0;z-index:32;background:linear-gradient(120deg,#d99b76,var(--paper) 53%);grid-template-columns:44% 56%}
@@ -95,13 +95,13 @@
 .ml-dl .k-photo,.nop{width:35vw}
 .ml-x{position:absolute;left:4vw;top:4vh;display:flex;align-items:center;gap:.65vw;min-height:64px;font-size:2.7vh}
 .ml-dr{display:flex;flex-direction:column;gap:2.5vh;min-height:0;min-width:0;padding:8vh 5vw 6vh 2vw}
-.ml-dn,.ml-sh h2{margin:0;font:250 6.2vh/1.07 system-ui,sans-serif;letter-spacing:0;overflow-wrap:anywhere}
+.ml-dn,.ml-sh h2{margin:0;font:250 6.2vh/1.07 var(--sf);letter-spacing:0;overflow-wrap:anywhere}
 .ml-dn{max-height:21vh;overflow:auto}
 .ml-sub{font-size:2.5vh}
 .ml-ing{overflow:auto;flex:1;min-height:0}
 .ml-ing h3{font-size:2.4vh;letter-spacing:.08em;text-transform:uppercase;font-weight:450}
 .ml-ir{display:flex;justify-content:space-between;gap:1vw;padding:1.6vh 0;border-bottom:1px solid var(--rule);
-  font:360 2.9vh system-ui,sans-serif;overflow-wrap:anywhere}
+  font:360 2.9vh var(--sf);overflow-wrap:anywhere}
 .ml-ir .q{color:var(--ink-2);text-align:right}
 .ml-acts,.ml-sh,.ml-sf{display:flex;align-items:center;justify-content:space-between;gap:1.5vw}
 .ml-heart svg{fill:none}

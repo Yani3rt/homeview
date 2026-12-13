@@ -3,8 +3,8 @@
 .sky{background:linear-gradient(#eae6dd,#ebceb4 27%,#e5b58e 49%,#b87964 71%,#383b48)}
 .heading{position:absolute;top:13.5vh;height:12.6vh;left:var(--margin);right:var(--margin);
   display:flex;align-items:baseline;gap:2vw}
-h1{margin:0;font:150 10.6vh/1.17 system-ui,sans-serif;letter-spacing:-.005em}
-#count,#status{font:320 2.9vh system-ui,sans-serif}
+h1{margin:0;font:150 10.6vh/1.17 var(--sf);letter-spacing:-.005em}
+#count,#status{font:320 2.9vh var(--sf)}
 #status{color:var(--red)}
 #range{margin-left:auto;min-height:64px;min-width:64px;font-size:2.8vh}
 #rows{position:absolute;inset:27.3vh var(--margin) 14.4vh;overflow:auto;
@@ -14,9 +14,9 @@ h1{margin:0;font:150 10.6vh/1.17 system-ui,sans-serif;letter-spacing:-.005em}
 .row{min-height:12vh;display:flex;align-items:center;scroll-snap-align:start}
 .row+.row{border-top:1px solid rgba(255,241,219,.65)}
 .item{flex:1;min-width:0;display:flex;align-items:center;gap:2.4vw;padding:1vh .8vw;
-  min-height:11.8vh;text-align:left;font:255 4.85vh/1.12 system-ui,sans-serif;letter-spacing:.008em}
+  min-height:11.8vh;text-align:left;font:255 4.85vh/1.12 var(--sf);letter-spacing:.008em}
 .item span{overflow-wrap:anywhere}
-.item small{display:block;font:390 max(15px,2.1vh)/1.24 system-ui,sans-serif;margin-top:.35vh;letter-spacing:0}
+.item small{display:block;font:390 max(15px,2.1vh)/1.24 var(--sf);margin-top:.35vh;letter-spacing:0}
 .item i{display:grid;place-items:center;flex:none;width:4.4vh;height:4.4vh;border:2px solid;border-radius:50%}
 .item svg{width:75%;height:75%;stroke:currentColor;stroke-width:1.7;fill:none;opacity:0;transform:scale(.6);
   transition:transform .18s var(--ease),opacity .16s}
@@ -27,7 +27,7 @@ h1{margin:0;font:150 10.6vh/1.17 system-ui,sans-serif;letter-spacing:-.005em}
 .adjust{flex:none;display:flex;align-items:center;font-size:2.9vh}
 .adjust button{min-width:64px;min-height:64px;font-size:4.3vh;font-weight:300}
 .adjust span{min-width:2ch;text-align:center}
-.empty{grid-column:1/-1;margin-top:6vh;font:300 4.5vh system-ui,sans-serif}
+.empty{grid-column:1/-1;margin-top:6vh;font:300 4.5vh var(--sf)}
 #meter{position:absolute;bottom:1.8vh;left:0;width:100%;height:10vh;pointer-events:none}
 #meter svg{width:100%;height:100%;stroke:rgba(255,232,211,.56);stroke-width:1.5;fill:none}
 #meter svg path+path{stroke-width:.85}
@@ -42,7 +42,7 @@ h1{margin:0;font:150 10.6vh/1.17 system-ui,sans-serif;letter-spacing:-.005em}
 #sheet form,.again,.ranges,.meal{display:flex;align-items:center;gap:1vw;padding:1vh 0}
 #sheet form{margin-top:2vh}
 #sheet input{flex:1;min-width:0;border:1px solid var(--rule);border-radius:10vh;background:white;
-  font:350 3vh system-ui,sans-serif;height:max(64px,7.6vh);padding:0 2vw}
+  font:350 3vh var(--sf);height:max(64px,7.6vh);padding:0 2vw}
 #sheet h3{margin:0;font-size:3vh;font-weight:450}
 #manage,.ranges a{margin-left:auto}
 #staples{display:flex;gap:1.2vh .9vw;flex-wrap:wrap}

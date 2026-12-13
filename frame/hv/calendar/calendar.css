@@ -68,15 +68,15 @@
 .cl-title,.cl-days,.cl-arc,.cl-list{position:absolute;display:flex;align-items:center}
 .cl-title{top:12.7vh;height:11.5vh;left:var(--margin);right:2.7vw}
 .cl-title button{width:max(64px,5vw);height:100%}
-.cl-title button:first-child{width:auto;margin-right:auto;font:170 8.3vh/1 system-ui,sans-serif;letter-spacing:.003em}
+.cl-title button:first-child{width:auto;margin-right:auto;font:170 8.3vh/1 var(--sf);letter-spacing:.003em}
 .cl-title svg{width:5vh;stroke-width:1.1}
 .cl-days{inset:24.9vh .9vw auto;justify-content:space-between}
-.cl-days button{position:relative;height:max(64px,8.5vh);width:14%;font:340 2.85vh system-ui,sans-serif}
+.cl-days button{position:relative;height:max(64px,8.5vh);width:14%;font:340 2.85vh var(--sf)}
 .cl-days button::after{content:"";position:absolute;bottom:.9vh;left:23%;right:23%;height:2px;
   background:currentColor;transform:scaleX(0)}
 .cl-days [aria-pressed=true]::after{animation:underline .32s var(--ease);transform:none}
 @keyframes underline{from{transform:scaleX(.25)}}
-.cl-arc{inset:34vh 0 0;width:100%;color:var(--paper);font:315 2.58vh/1.18 system-ui,sans-serif}
+.cl-arc{inset:34vh 0 0;width:100%;color:var(--paper);font:315 2.58vh/1.18 var(--sf)}
 .solarium .cl-arc:active{transform:none}
 .cl-arc .sol-track{top:auto;bottom:8.5vh;height:16.5vh;text-align:left}
 .cl-now{position:absolute;left:8.5%}

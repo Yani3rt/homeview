@@ -3,7 +3,7 @@
 .sol-head{top:calc(6.4vh - 32px);left:4.65vw}
 #home{position:absolute;inset:0;animation:sol-rise .5s var(--ease)}
 #notice{position:absolute;inset:18vh 12vw 10vh;display:grid;place-items:center;
-  text-align:center;font:300 4vh/1.25 system-ui,sans-serif;overflow-wrap:anywhere}
+  text-align:center;font:300 4vh/1.25 var(--sf);overflow-wrap:anywhere}
 #dial{position:absolute;width:56vh;height:56vh;left:27.3%;top:56%;margin:-28vh}
 #dial>svg,#hand,#face{position:absolute;inset:0;width:100%;height:100%}
 #dial>svg{fill:none;stroke:#fff3df;stroke-width:2}
@@ -12,19 +12,19 @@
 #hand .sun{position:absolute;width:7vh;height:7vh;left:50%;top:3.333%;margin:-3.5vh;animation:sol-light .6s var(--ease)}
 #face{display:flex;flex-direction:column;align-items:center;justify-content:center}
 #face .label{max-width:37vh;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
-  text-transform:uppercase;letter-spacing:.23em;padding-left:.23em;font:400 2.45vh system-ui,sans-serif}
-.reading{font:110 21vh/1.13 system-ui,sans-serif;letter-spacing:.01em;color:#170f0b}
+  text-transform:uppercase;letter-spacing:.23em;padding-left:.23em;font:400 2.45vh var(--sf)}
+.reading{font:110 21vh/1.13 var(--sfr);letter-spacing:.01em;color:#170f0b}
 .reading.wide{font-size:14vh;line-height:1.695}
-.set{display:flex;justify-content:center;align-items:center;gap:1.1vw;min-height:64px;font:360 2.9vh system-ui,sans-serif}
+.set{display:flex;justify-content:center;align-items:center;gap:1.1vw;min-height:64px;font:360 2.9vh var(--sf)}
 .set button{min-width:64px;min-height:64px;color:#fff5e3;display:grid;place-items:center}
 .set svg{width:3.4vh;height:3.4vh;stroke-width:1.55}
-.mode{position:absolute;bottom:1vh;color:var(--paper);min-width:88px;min-height:64px;font:350 2.4vh system-ui,sans-serif}
+.mode{position:absolute;bottom:1vh;color:var(--paper);min-width:88px;min-height:64px;font:350 2.4vh var(--sf)}
 #room{position:absolute;left:56%;right:8.2%;top:18.4vh;bottom:5vh;display:flex;flex-direction:column}
 #dial[hidden]+#room{left:23%;right:23%}
 .selector{display:flex;align-items:center;justify-content:space-between;gap:.3vw;min-height:11vh}
 .selector button{display:grid;place-items:center;min-width:64px;height:max(64px,9vh)}
 .sky .selector svg{stroke-width:2;height:3.55vh;width:2vh}
-h1{margin:0;flex:1;text-align:center;font:155 7.25vh/1.1 system-ui,sans-serif;
+h1{margin:0;flex:1;text-align:center;font:155 7.25vh/1.1 var(--sf);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.005em}
 h1.long{font-size:5.2vh}
 #list{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:1vh .6vw}
@@ -43,7 +43,7 @@ h1.long{font-size:5.2vh}
 .row>svg,.dim svg{stroke-width:.81}
 .controls,.device .label{flex:1;min-width:0}
 .device{width:100%;min-height:64px;justify-content:space-between;text-align:left;
-  font:295 3.65vh/1.15 system-ui,sans-serif;overflow-wrap:anywhere}
+  font:295 3.65vh/1.15 var(--sf);overflow-wrap:anywhere}
 .device .value{max-width:52%;font-size:2.9vh;text-align:right}
 .switch{flex:none;position:relative;width:7.7vh;height:3.9vh;border:2px solid #ffead6;border-radius:5vh}
 .switch i{position:absolute;width:3vh;height:3vh;top:50%;left:.32vh;transform:translateY(-50%);
@@ -54,7 +54,7 @@ h1.long{font-size:5.2vh}
 .changed[aria-checked=true] .switch i{animation-name:slide-on}
 @keyframes slide-on{from{transform:translateY(-50%)}}
 @keyframes slide-off{from{transform:translate(calc(3.7vh - 2px),-50%)}}
-.brightness{display:flex;align-items:center;gap:1.5vw;color:#fff8e8;font:300 2.85vh system-ui,sans-serif}
+.brightness{display:flex;align-items:center;gap:1.5vw;color:#fff8e8;font:300 2.85vh var(--sf)}
 .brightness output{width:7.7vh;text-align:center}
 input[type=range]{flex:1;min-width:64px;height:64px;margin:0;appearance:none;-webkit-appearance:none;
   background:linear-gradient(var(--paper),var(--paper)) center/100% 2px no-repeat}
@@ -64,14 +64,14 @@ button:disabled,.unavailable{opacity:.6;cursor:default}
 .sol-actions{gap:3.8vw;overflow-x:auto;white-space:nowrap;padding-right:2vw;scrollbar-width:none}
 .sol-actions>span{text-transform:uppercase;letter-spacing:.18em;font-size:max(15px,1.9vh)}
 .sol-actions button{flex:none;display:flex;align-items:center;gap:1.15vw;min-height:64px;min-width:64px;
-  font:340 2.55vh system-ui,sans-serif}
+  font:340 2.55vh var(--sf)}
 .sol-actions svg{width:4.3vh;height:4.3vh;stroke-width:1}
 .sol-actions [aria-pressed=true],.sol-actions button:active{color:var(--amber)}
 dialog{width:58vw;max-height:74vh;border:0;border-radius:3vh;padding:3vh 3vw;background:#fff7ed;color:#231c19}
 dialog[open]{animation:sol-rise .24s var(--ease)}
 dialog::backdrop{background:rgba(32,20,15,.44)}
 dialog header,dialog section{display:flex;align-items:center;gap:1vw;justify-content:space-between}
-dialog h2{font:300 4.5vh system-ui,sans-serif;overflow-wrap:anywhere;margin:0}
+dialog h2{font:300 4.5vh var(--sf);overflow-wrap:anywhere;margin:0}
 dialog section{margin-top:3vh;flex-wrap:wrap}
 dialog button{min-height:64px;min-width:76px;font-size:2.8vh;padding:0 1.4vw;border-radius:2vh;background:#efdfd0}
 dialog button[aria-pressed=true]{background:#ffc686}

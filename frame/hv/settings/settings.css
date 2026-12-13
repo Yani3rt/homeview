@@ -5,7 +5,7 @@
 #sections{left:4.9vw;width:20vw;display:flex;flex-direction:column;justify-content:center;
   border-right:1px solid rgba(63,38,21,.37);padding:1vh 0 3vh}
 #sections button{position:relative;text-align:left;flex:1;min-height:64px;
-  padding:0 0 0 2.8vw;font:265 3.86vh system-ui,sans-serif}
+  padding:0 0 0 2.8vw;font:265 3.86vh var(--sf)}
 #sections span{position:relative}
 #sections span:after{content:"";position:absolute;left:0;right:0;height:2px;bottom:-1.6vh;
   background:#da8e39;transform:scaleX(0);transform-origin:left;transition:transform .28s var(--ease)}
@@ -14,7 +14,8 @@
   margin-top:-.72vh;border-radius:50%;background:#dc9036;animation:sol-light .32s var(--ease)}
 #panel{left:28.6vw;right:4.9vw;display:flex;flex-direction:column;animation:sol-rise .48s var(--ease)}
 .heading{min-height:10vh;display:flex;align-items:center;justify-content:space-between;gap:1vw}
-h1,#amount{margin:0;font:160 min(8vh,4.65vw)/1.15 system-ui,sans-serif;letter-spacing:-.018em}
+h1,#amount{margin:0;font:160 min(8vh,4.65vw)/1.15 var(--sf);letter-spacing:-.018em}
+#amount{font-family:var(--sfr)}
 #arc{position:relative;flex:none;width:65vw;height:12vh;margin:5.3vh auto}
 #arc svg{width:100%;height:100%;fill:none;stroke:rgba(255,239,216,.56);stroke-width:2.1;overflow:visible}
 #ticks{stroke-width:1.3}
@@ -28,7 +29,7 @@ h1,#amount{margin:0;font:160 min(8vh,4.65vw)/1.15 system-ui,sans-serif;letter-sp
 #rows{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:2vh}
 #arc:not([hidden])+#rows{margin-top:auto;flex:none;color:#fff8ef}
 .row{width:100%;height:max(64px,9.7vh);border-bottom:1px solid rgba(255,245,226,.52);display:flex;align-items:center;
-  gap:1.5vw;font:300 3.45vh system-ui,sans-serif;letter-spacing:-.005em;text-align:left}
+  gap:1.5vw;font:300 3.45vh var(--sf);letter-spacing:-.005em;text-align:left}
 .row span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .row span:first-child{flex:none}
 .row span+span{margin-left:auto;text-align:right}
@@ -38,12 +39,12 @@ h1,#amount{margin:0;font:160 min(8vh,4.65vw)/1.15 system-ui,sans-serif;letter-sp
 #panel.more .row{height:max(64px,9.9vh)}
 #panel.more .row:nth-child(n+3){color:#fff9f0}
 .sol-actions{gap:4vw}
-.sol-actions button{display:flex;align-items:center;gap:1.8vw;font:340 2.55vh system-ui,sans-serif;
+.sol-actions button{display:flex;align-items:center;gap:1.8vw;font:340 2.55vh var(--sf);
   white-space:nowrap;min-width:64px;min-height:64px;text-align:left}
 .sol-actions svg{width:5vh;height:5vh;stroke-width:1}
 #display{min-width:0;max-width:28vw;gap:2.9vw}
 #display svg{width:5.45vh;height:5.45vh;flex:none}
-#display span{font:265 3.7vh system-ui,sans-serif;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#display span{font:265 3.7vh var(--sf);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 #display small{display:block;text-transform:uppercase;letter-spacing:.11em;font-size:var(--small);color:#d2cac1}
 #all svg{width:3.65vh}
 dialog{padding:2.6vh 3vw 4vh;width:59vw;border:0;border-radius:3vh;color:#261e18;background:#fdf5ec;max-height:84vh}
@@ -51,14 +52,14 @@ dialog[open]{animation:sol-rise .28s var(--ease)}
 dialog::backdrop{background:rgba(32,20,15,.4)}
 dialog header,dialog form,dialog section{display:flex;align-items:center;gap:1vw}
 dialog header{justify-content:space-between;margin-bottom:3vh}
-dialog h2{margin:0;font:300 4.6vh system-ui,sans-serif}
+dialog h2{margin:0;font:300 4.6vh var(--sf)}
 dialog section{flex-wrap:wrap}
 dialog button,dialog a{min-height:64px;min-width:76px;font-size:2.75vh;padding:0 1.6vw;border-radius:2.3vh;background:#f0e1d3}
 dialog section button{flex:1;white-space:nowrap}
 dialog button[aria-pressed=true],dialog form button{background:#ffc482}
-dialog input{flex:1;min-width:0;border:1px solid #c8b29d;border-radius:2vh;height:max(64px,8vh);padding:0 1.6vw;font:350 3vh system-ui,sans-serif}
+dialog input{flex:1;min-width:0;border:1px solid #c8b29d;border-radius:2vh;height:max(64px,8vh);padding:0 1.6vw;font:350 3vh var(--sf)}
 dialog nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1vh 1vw}
 dialog a{display:flex;align-items:center;justify-content:center;text-align:center}
 dialog.screens{width:80vw}
-dl{display:grid;grid-template-columns:auto 1fr;gap:2vh;font:350 2.7vh system-ui,sans-serif;margin-bottom:0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2vh;font:350 2.7vh var(--sf);margin-bottom:0}
 dd{text-align:right;overflow-wrap:anywhere}

@@ -17,11 +17,11 @@
   animation:sol-light .65s var(--ease)}
 #hand .sun:before{inset:21%}
 #face{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2.5vh;
-  font:300 3.2vh/1.1 system-ui,sans-serif;letter-spacing:.04em}
+  font:300 3.2vh/1.1 var(--sf);letter-spacing:.04em}
 #label{font-size:3.05vh;letter-spacing:.23em;font-weight:430;text-transform:uppercase;
   max-width:39vh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;padding-left:.23em}
 #label.long{font-size:2.5vh;letter-spacing:.08em}
-#digits{font:120 17.2vh/1 system-ui,sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+#digits{font:120 17.2vh/1 var(--sfr);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 #digits.hours{font-size:11.7vh;line-height:1.47}
 [data-state=done] #digits{font-weight:220;animation:sol-rise .45s var(--ease)}
 [data-state=done] #arc{stroke-dasharray:100 100}
@@ -38,10 +38,10 @@
 .side button+button:not([data-min]){border-top:1px solid rgba(64,28,17,.22)}
 .side .other{height:11vh;flex-direction:column;gap:.45vh;justify-content:center;align-items:flex-start}
 .other span{font-size:2.2vh;max-width:100%;letter-spacing:.08em;text-transform:uppercase}
-.side .other small{font:320 3.35vh system-ui,sans-serif}
+.side .other small{font:320 3.35vh var(--sf)}
 .side .other.done small{font-weight:550}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:.4vh}
-.presets button{justify-content:center;font:300 3.5vh system-ui,sans-serif}
+.presets button{justify-content:center;font:300 3.5vh var(--sf)}
 .presets button[aria-pressed=true]{background:rgba(255,244,221,.46);border-radius:2.5vh}
 .sol-actions{margin-left:-2.35vw;gap:.6vw}
 .sol-actions button{width:8vw;display:flex;flex-direction:column;align-items:center;justify-content:center;

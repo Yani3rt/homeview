@@ -173,7 +173,6 @@ html.look-glass .hv-alert-close{background:rgba(255,255,255,.14);color:#fff}
 .solarium{
   --margin:5.2vw;--amber:#ffda99;--paper:#fcf7ef;--night-surface:#1a1918;
   --small:max(15px,1.85vh);--dock-h:max(96px,15vh);
-  font-family:"HV SF","Helvetica Neue",system-ui,Roboto,sans-serif;
   font-weight:400;color:#221c19;background:var(--night-surface);
   display:grid;grid-template-rows:minmax(0,1fr) var(--dock-h);
 }

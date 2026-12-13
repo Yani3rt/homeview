@@ -2,12 +2,12 @@
   linear-gradient(#eae6dd,#ebceb4 27%,#e3ab89 50%,#b67762 67%,#383b48)}
 .dish{position:absolute;left:6vw;top:19.5vh;width:43.6vw;animation:sol-rise .48s var(--ease)}
 .dish>span,.cooking>div:first-child{font-size:2.24vh;letter-spacing:.14em;text-transform:uppercase}
-.dish h1,.ideas h1{margin:1.1vh 0 2.2vh -.04em;font:140 min(11.05vh,6.5vw)/.985 system-ui,sans-serif;
+.dish h1,.ideas h1{margin:1.1vh 0 2.2vh -.04em;font:140 min(11.05vh,6.5vw)/.985 var(--sf);
   letter-spacing:0;overflow-wrap:anywhere;max-height:22.3vh;overflow:auto;scrollbar-width:thin}
 .dish h1.medium{font-size:7.2vh;line-height:1.02}
 .dish h1.long{font-size:5.25vh;line-height:1.05}
 .dish h1.extended{font-size:3.95vh;line-height:1.08}
-.meta{font:360 2.85vh system-ui,sans-serif;letter-spacing:.015em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.meta{font:360 2.85vh var(--sf);letter-spacing:.015em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 .orbit{position:absolute;left:70.8%;top:50%;width:58vh;height:58vh;margin:-29vh;pointer-events:none}
 .orbit>svg{width:100%;height:100%;stroke:rgba(255,241,222,.75);stroke-width:1.5;fill:none}
 .orbit .k-photo{position:absolute;inset:9%;box-shadow:0 3vh 5vh -1.8vh rgba(46,20,9,.78),0 0 7vh rgba(87,43,24,.22);
@@ -16,7 +16,7 @@
 .orbit .sun{position:absolute;left:77%;top:10%;height:4.3vh;width:4.3vh;margin:-2.15vh;animation:sol-light .8s var(--ease)}
 .tools{position:absolute;bottom:5.6vh;left:4vw;width:43vw;display:flex;justify-content:space-between}
 .tools button{position:relative;min-height:64px;height:8.4vh;min-width:64px;color:var(--paper);
-  font:350 max(16px,2.24vh) system-ui,sans-serif;padding:2.35vh .75vw 0}
+  font:350 max(16px,2.24vh) var(--sf);padding:2.35vh .75vw 0}
 .tools button:before{content:"";position:absolute;top:22%;left:50%;height:1.2vh;width:1.2vh;border-radius:50%;
   transform:translate(-50%,-50%);background:#fff4dd;box-shadow:0 0 1.6vh #ffce8c}
 .tools.linked:after{content:"";height:1px;background:rgba(255,241,222,.7);
@@ -35,7 +35,7 @@
 #picks .k-photo{width:29vh;margin:0 auto 2vh}
 #picks span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sol-actions .tomorrow{display:block;line-height:64px;text-overflow:ellipsis;overflow:hidden}
-.cooking article{position:absolute;inset:7vh 0 14vh;font:310 5.3vh/1.23 system-ui,sans-serif;
+.cooking article{position:absolute;inset:7vh 0 14vh;font:310 5.3vh/1.23 var(--sf);
   overflow:auto;overflow-wrap:anywhere;white-space:pre-line;padding-right:3vw;animation:sol-rise .32s var(--ease)}
 .cook-tools{position:absolute;bottom:1vh;display:flex;gap:4vw;color:var(--paper)}
 .cook-tools button{min-height:64px;font-size:2.8vh}

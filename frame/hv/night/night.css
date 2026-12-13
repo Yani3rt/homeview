@@ -7,7 +7,7 @@ main{position:relative;overflow:hidden;height:100%;background:
 #shift{pointer-events:none;animation:nightfall .84s var(--ease)}
 #shift a{pointer-events:auto}
 @keyframes nightfall{from{opacity:0}}
-.brand,#date,#timer{position:absolute;font:340 2vh system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase}
+.brand,#date,#timer{position:absolute;font:340 2vh var(--sf);letter-spacing:.34em;text-transform:uppercase}
 .brand{left:4.1vw;top:5.2vh;color:#deccbf}
 .stars{position:absolute;left:14vw;top:37vh;width:.27vh;height:.27vh;border-radius:50%;background:currentColor;
   box-shadow:11vw -22vh,17.5vw -29vh,60.7vw -21vh,70vw -8vh}
@@ -21,7 +21,7 @@ main{position:relative;overflow:hidden;height:100%;background:
 .orbit:before{content:"";position:absolute;left:74%;top:22%;width:19vh;height:19vh;margin:-9.5vh;
   background:radial-gradient(circle,rgba(255,216,166,.38),rgba(244,193,136,.09) 38%,transparent 69%)}
 .morning{position:absolute;left:8%;right:8%;top:89.5%;transform:translateY(-50%);
-  display:flex;align-items:center;justify-content:center;gap:4vw;font:350 max(16px,2.12vh) system-ui,sans-serif;letter-spacing:.14em}
+  display:flex;align-items:center;justify-content:center;gap:4vw;font:350 max(16px,2.12vh) var(--sf);letter-spacing:.14em}
 #sunrise{display:flex;gap:1.4vw;flex:none;align-items:center}
 #sunrise svg{width:5.8vh;height:3.4vh;stroke:currentColor;stroke-width:1.5;fill:none}
 #event,#timer{min-width:64px;line-height:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

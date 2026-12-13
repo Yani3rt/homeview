@@ -10,8 +10,9 @@ Screens not yet migrated use the original HomeView kit below.
   for the dock, not `HV.chrome()`. Fill the returned action slot with page-specific content.
 - Sky (`minmax(0, 1fr)`, ~85%): a static parchment, peach, terracotta and slate gradient.
   Dock (`--dock-h: max(96px, 15vh)`, ~15%): warm black, with fine vertical separators and
-  outline icons. Keep the 5.2vw outer margin. Type is light for the time and temperature
-  and regular for smaller labels.
+  outline icons. Keep the 5.2vw outer margin. Use SF Rounded (`var(--sfr)`) for clocks
+  and large numeric readouts, and SF Pro (`var(--sf)`) for text. Keep the time and
+  temperature light and smaller labels regular.
 - Home: the clock opens Today, forecast opens Weather, the arc opens Calendar and the sun
   opens Timer. The timeline is scoped to today’s timed appointments only: the left `-1h`
   tail shows a recent or in-progress event and the right side shows up to five appointments
