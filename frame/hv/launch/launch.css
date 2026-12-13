@@ -46,10 +46,13 @@
 .event,.later,.more{position:absolute;display:flex;flex-direction:column;justify-content:flex-end;
   width:12vw;min-height:max(64px,9vh);transform:translateY(-100%);padding:0 .35vw 3vh 0}
 .event:after,.event:before{content:"";position:absolute;left:0;bottom:0}
-.event:after{height:1.95vh;width:1px;background:currentColor;opacity:.6}
+.event[data-start]{padding-bottom:max(3vh, 2vh + var(--lift))}
+.event:after{height:max(1.95vh, 1vh + var(--lift, 0vh));width:1px;background:currentColor;opacity:.6}
 .event:before{width:.95vh;height:.95vh;border-radius:50%;background:currentColor;transform:translate(-50%,50%)}
 .event.next{color:#ffe1aa}
 .event.next:before{width:1.3vh;height:1.3vh;box-shadow:0 0 1.5vh #ffc070}
+.event.soon b{color:#211f1c;background:#ffbe78;border-radius:1em;padding:.12em .6em;align-self:flex-start;max-width:100%;margin-bottom:.35em}
+.event.soon:before{background:#ffad58;box-shadow:0 0 0 .55vh rgba(255,179,92,.28),0 0 1.8vh #ffaf56}
 .event.past{left:5.2%;width:13vw;opacity:.62;padding:0 0 3vh}
 .event.past.ongoing{opacity:.9}
 .event.past:before,.event.past:after{left:var(--dot,100%)}
@@ -59,12 +62,15 @@
 .event span,.later span,.event small{font-size:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .later{left:36%;top:0;width:42vw;padding-bottom:2.5vh}
 .more{right:var(--margin);top:14%;text-align:right;justify-content:center;padding:0}
-#rain{position:absolute;width:15vw;height:16vh;margin-left:-7.5vw;display:flex;align-items:center;justify-content:center}
-#rain:before{content:"";position:absolute;inset:0 24%;transform:skew(-12deg);
-  background:repeating-linear-gradient(90deg,rgba(196,215,255,.23) 0 1px,transparent 1px .46vw);
-  -webkit-mask-image:linear-gradient(transparent,#000 18%,transparent)}
-#rain span{position:relative;margin-top:4vh;white-space:nowrap}
-#rain,#events,.now-label{text-shadow:0 1px 3px rgba(65,31,20,.46)}
+#wet path{stroke:#85dfff;stroke-width:3.5}
+.horizon-note{position:absolute;display:flex;align-items:center;justify-content:center;
+  min-height:7vh;gap:.45em;transform:translateX(-50%);white-space:nowrap;padding:1vh .5vw 0}
+.horizon-note svg{width:3.25vh;height:3.25vh;fill:none;stroke:#ffcc88;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #12192a)}
+#solar.setting .direction{transform:translateY(13px) scaleY(-1)}
+#rain svg{stroke:#b7eaff;fill:rgba(100,200,255,.5);width:2.3vh;height:2.3vh}
+#events,.now-label{text-shadow:0 1px 3px rgba(65,31,20,.46)}
+.horizon-note{text-shadow:0 1px 4px #111b2b}
 
 /* An alert never replaces the timer or covers the timeline. */
 .warnings{position:absolute;left:35%;right:35%;top:7vh;text-align:center;font-size:2.4vh}
@@ -117,10 +123,10 @@
 #menu nav>*{min-height:max(64px,10vh);border-bottom:1px solid #484440;display:flex;align-items:center;font-size:3vh}
 #menu nav>*:active{color:var(--amber)}
 
-/* No continuous ambient work. Only timer completion repeats. */
+
 @keyframes rise{from{opacity:0;transform:translateY(1.15vh)}to{opacity:1;transform:none}}
 @keyframes ignite{from{opacity:0;transform:scale(.68)}to{opacity:1;transform:scale(1)}}
-@keyframes shower{from{opacity:0;transform:skew(-12deg) translateY(-1vh)}}
+@keyframes drizzle{from{opacity:.4;transform:translateY(-.3vh)}to{opacity:1;transform:translateY(.3vh)}}
 @keyframes ready{to{transform:scale(1.1);opacity:.78}}
 @media(prefers-reduced-motion:no-preference){
   .readout{animation:rise .55s var(--ease) backwards}
@@ -128,7 +134,7 @@
   #events{animation:rise .62s .16s var(--ease) backwards}
   #menu[open],#alert-details[open]{animation:rise .25s var(--ease)}
   #menu[open] nav{animation:rise .32s .05s var(--ease) backwards}
-  #rain:not([hidden])::before{animation:shower .6s .24s var(--ease) backwards}
+  #rain:not([hidden]) svg{animation:drizzle 1.4s ease-in-out infinite alternate}
   #photo:not([hidden]){animation:ignite .36s var(--ease)}
   #cooler:not([hidden]){animation:rise .36s var(--ease)}
   .sol-dock nav svg{transition:transform .22s var(--ease),color .22s}

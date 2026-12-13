@@ -6,9 +6,10 @@
 <title>Solarium · Home</title>
 <link rel="stylesheet" href="/frame/hv/hv.css?v=12">
 <link rel="stylesheet" href="/frame/hv/sky.css?v=3">
-<link rel="stylesheet" href="/frame/hv/launch/launch.css?v=53">
+<link rel="stylesheet" href="/frame/hv/launch/launch.css?v=54">
+<link rel="stylesheet" href="/frame/hv/launch/context.css?v=1">
 <link rel="stylesheet" href="/frame/hv/launch/ambient.css?v=3">
-<script src="/frame/hv/solarium.js?v=18"></script>
+<script src="/frame/hv/solarium.js?v=19"></script>
 </head>
 <body class="solarium" data-wall="off">
 <main class="sky">
@@ -40,7 +41,17 @@
   <div class="orbit">
     <a id="track" href="/frame/hv/calendar/" aria-label="Open calendar"></a>
     <div id="events"></div>
-    <a id="rain" href="/frame/hv/weather/" hidden><span></span></a>
+    <a id="rain" class="horizon-note" href="/frame/hv/weather/" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/></svg>
+      <span></span>
+    </a>
+    <a id="solar" class="horizon-note" href="/frame/hv/weather/" hidden>
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <path d="M2 21h24M6 25h16M7 21a7 7 0 0 1 14 0M2 16h1.5M5 10l2 2m14 0 2-2m1.5 6H26"/>
+        <path class="direction" d="M14 11V2m-4 4 4-4 4 4"/>
+      </svg>
+      <span></span>
+    </a>
     <a id="now" aria-label="Open calendar" href="/frame/hv/calendar/">
       <span class="sun"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" pathLength="100" id="progress"/></svg></span>
       <span class="now-label">Now<span id="countdown"><span id="timer-name"></span><span id="timer-extra"></span> · <span id="remaining"></span></span></span>
@@ -60,8 +71,8 @@
   <a class="upcoming" id="upcoming-link" href="/frame/hv/calendar/">
     <span class="summary"><span class="kicker" id="next-day">Up next</span><span class="next-row"><span id="next-events">Loading…</span><span class="chip" id="next-more" hidden></span></span></span>
   </a>
-  <a href="/frame/hv/shopping/">
-    <span class="summary"><span class="kicker" id="quantity">Shopping</span><span id="shopping">Loading…</span></span>
+  <a id="context-link" href="/frame/hv/shopping/">
+    <span class="summary"><span class="kicker" id="context-title">Shopping</span><span id="context-value">Loading…</span></span>
   </a>
 </template>
 <dialog class="hv-alert-sheet" id="alert-details" aria-label="Weather alerts"></dialog>
@@ -82,6 +93,7 @@
 <script src="/frame/shared/cond.js?v=1"></script>
 <script src="/frame/hv/hv.js?v=30"></script>
 <script src="/frame/hv/faces/sched.js?v=4"></script>
-<script src="/frame/hv/launch/launch.js?v=63"></script>
+<script src="/frame/hv/launch/context.js?v=1"></script>
+<script src="/frame/hv/launch/launch.js?v=64"></script>
 </body>
 </html>

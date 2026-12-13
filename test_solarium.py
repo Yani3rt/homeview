@@ -186,6 +186,22 @@ class HorizonTest(unittest.TestCase):
             self.assertEqual(run(f'S.timeline(Date.parse("{start}"),Date.parse("{end}"),'
                                  f'[{{start:"{middle}"}}]).markers[0].fraction'), .5)
 
+    def test_horizon_weather_uses_quarters_before_hourly_and_clips_to_six_hours(self):
+        w = {'hours24': [{'t': '2026-05-14T17:00', 'code': 61}, {'t': '2026-05-14T18:00', 'code': 95},
+                         {'t': '2026-05-14T23:00', 'code': 80}],
+             'min15': [{'t': '2026-05-14T17:15', 'mm': 0.09}, {'t': '2026-05-14T17:30', 'mm': 0.1}],
+             'sunrise': '2026-05-14T06:57', 'sunset': '2026-05-14T19:50'}
+        result = run(f'S.horizonWeather({json.dumps(w)},"2026-05-14T17:07")')
+        self.assertEqual(result['rain'], [{'start': 0, 'end': 8}, {'start': 23, 'end': 113},
+                                          {'start': 353, 'end': 360}])
+        self.assertEqual(result['sun'], {'minute': 163, 'time': '19:50', 'rise': False})
+
+    def test_horizon_sunrise_and_missing_forecast(self):
+        self.assertEqual(run('S.horizonWeather({},"2026-05-15T06:30")'), {'rain': [], 'sun': None})
+        w = {'next_sunrise': '2026-05-15T06:57', 'sunrise': '2026-05-14T06:58'}
+        self.assertEqual(run(f'S.horizonWeather({json.dumps(w)},"2026-05-15T06:30").sun'),
+                         {'minute': 27, 'time': '06:57', 'rise': True})
+
     def test_sparse_forecast_uses_home_wall_hours_across_midnight(self):
         hours = [{'t': '2026-05-15T01:00', 'temp_f': 0}, {'t': '2026-05-14T23:00', 'temp_f': 69},
                  {'t': '2026-05-15T00:00', 'temp_f': None}, {'t': '2026-05-15T05:00', 'temp_f': 64}]

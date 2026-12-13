@@ -1,0 +1,5 @@
+/* Dim the artwork without applying a full-screen filter to the moving sky. */
+.quiet-home .sky::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:rgba(6,10,22,.28);z-index:-1}
+.quiet-home .sol-dock{background:#100f0f}
+.quiet-home .sol-actions{color:#d6cfc6}

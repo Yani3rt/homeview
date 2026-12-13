@@ -152,6 +152,31 @@
     return times.sort()[0]||null;
   }
 
+  // Cover the next six hours with 15-minute slots, preferring measured
+  // amounts to hourly weather codes. Match weather_api.nowcast's 0.1 mm cutoff.
+  function horizonWeather(w,wall){
+    var now=Date.parse(wall+'Z')/60000,slots={},rain=[],sun=null;
+    function offset(t){return Date.parse(t+'Z')/60000-now;}
+    [w.sunrise,w.sunset,w.next_sunrise].forEach(function(t){
+      var m=offset(t);
+      if(m>=0&&m<=360&&(!sun||m<sun.minute))sun={minute:m,time:t.slice(11,16),rise:t!==w.sunset};
+    });
+    (w.hours24||w.hourly||[]).forEach(function(h){
+      var start=offset(h.t);
+      for(var i=0;i<60;i+=15)slots[start+i]=h.code>=51&&!(h.code>=71&&h.code<=77)&&h.code!==85&&h.code!==86;
+    });
+    (w.min15||[]).forEach(function(h){
+      if(h.mm!=null)slots[offset(h.t)]=h.mm>=.1;
+    });
+    for(var m=-(now%15);m<360;m+=15){
+      if(!slots[m])continue;
+      var end=Math.min(m+15,360),last=rain[rain.length-1];
+      if(last&&last.end===m)last.end=end;
+      else rain.push({start:Math.max(0,m),end:end});
+    }
+    return {sun:sun,rain:rain};
+  }
+
   function forecast(start,hours,nowcast){
     var base=Date.parse(start+'Z'), slots=[],currentRain=null;
     hours.forEach(function(hour){
@@ -295,5 +320,5 @@
     };
   }
 
-  window.Solarium={showSky:showSky,shareSky:shareSky,applySky:applySky,skyScene:skyScene,nextSunrise:nextSunrise,point:point,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,tide:tide,agenda:agenda,nextDay:nextDay};
+  window.Solarium={showSky:showSky,shareSky:shareSky,applySky:applySky,skyScene:skyScene,nextSunrise:nextSunrise,point:point,horizonWeather:horizonWeather,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,tide:tide,agenda:agenda,nextDay:nextDay};
 })();
