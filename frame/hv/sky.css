@@ -21,3 +21,9 @@
 .sky:is([data-scene=rain],[data-scene=night],[data-scene=cold-night],[data-scene=storm]){
   --sky-text:var(--paper);--sky-shadow:0 1px 5px rgba(4,14,25,.46)}
 .sky:is([data-scene=night],[data-scene=cold-night]){--sky-wash:rgba(6,14,30,.15);--detail:#f2f3f6;--sky-base:#101b36}
+
+/* Keep the fading artwork behind the forecast shading and all touch targets. */
+.sky{isolation:isolate}
+.previous-sky{position:absolute;inset:0;z-index:-1;pointer-events:none;will-change:opacity}
+/* Only composite the two still skies during the fade. */
+.previous-sky ~ .ambient{display:none}

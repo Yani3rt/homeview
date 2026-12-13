@@ -41,23 +41,40 @@ class SkyTest(unittest.TestCase):
           window.addEventListener = (name, fn) => events[name] = fn;
           global.sessionStorage = {setItem(k,v){this[k]=v},getItem(k){return this[k]},removeItem(k){delete this[k]}};
           global.location = {pathname:home};
-          const start = S.shareSky({dataset:{}},weather);
+          const start = S.shareSky({dataset:{}});
           S.applySky(start,{code:0});
           function roundTrip(forecast){
             events.pagehide();
             location.pathname = weather;
             const view = {dataset:{}};
-            const live = S.shareSky(view,home);
+            const live = S.shareSky(view,true);
             S.applySky(live,{code:0});
             if(forecast)S.applySky(view.dataset,{code:95});
             events.pagehide();
             location.pathname = home;
-            const back = S.shareSky({dataset:{}},weather);
+            const back = S.shareSky({dataset:{}});
             return [view.dataset.scene,back.scene,back.sunny===start.sunny];
           }
           return [roundTrip(false),roundTrip(true)];
         })()''')
         self.assertEqual(result, [['sunny','sunny',True],['storm','sunny',True]])
+
+    def test_sky_survives_other_screens_until_current_weather_arrives(self):
+        result = run('''(() => {
+          const events = {}, saved = {};
+          window.addEventListener = (name, fn) => events[name] = fn;
+          global.sessionStorage = {setItem(k,v){saved[k]=v},getItem(k){return saved[k]}};
+          const home = S.shareSky({dataset:{scene:'sunny',sunny:'palm'}});
+          events.pagehide();
+          Date.now = () => 600000 + new Date().getTime();
+          const back = S.shareSky({dataset:{}});
+          const initial = {...back};
+          S.applySky(back,{code:0});
+          const unchanged = back.sunny;
+          S.applySky(back,{code:61});
+          return [initial,unchanged,back];
+        })()''')
+        self.assertEqual(result, [{'scene':'sunny','sunny':'palm'},'palm',{'scene':'rain'}])
 
     def test_rain_timing(self):
         self.assertEqual(run('["rain","stop","start"].map(state=>S.skyScene({code:2,nowcast:{state,mins:15}}))'),

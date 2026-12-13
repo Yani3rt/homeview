@@ -44,7 +44,7 @@
 .wx-arc .sol-track>svg path:first-of-type{stroke:#ffdbab;stroke-width:2}
 .wx-arc .sol-dot{width:1.25vh;height:1.25vh;margin:-.625vh}
 .wx-arc .sun{width:7.5vh;height:7.5vh;margin:-3.75vh}
-.wx-symbol{position:absolute;width:6.4vh;height:6.4vh;margin:-10.5vh 0 0 -3.2vh;animation:sol-rise .5s var(--ease) backwards}
+.wx-symbol{position:absolute;width:6.4vh;height:6.4vh;margin:-10.5vh 0 0 -3.2vh}
 .wx-symbol svg,.wx-icon svg{width:100%;height:100%;overflow:visible}
 .wx-symbol svg *,.wx-icon svg *{stroke:currentColor;fill:none;stroke-width:1.1}
 .wx-symbol.icon-partly,.wx-symbol.icon-sun{color:var(--sun-symbol,#ffe6b6)}

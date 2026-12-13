@@ -29,14 +29,58 @@
     state.scene=scene;
   }
 
-  // Pass only the current sky to the other screen, including its sunny variant.
-  function shareSky(sky,destination){
+  // One sky per page. Discard late image loads when a different day is selected.
+  var pendingSky=null;
+  function showSky(sky,next){
+    var scene=next.scene,sunny=next.sunny,key=sunny||scene;
+    if(!scene)return;
+    if(sky.dataset.scene===scene&&sky.dataset.sunny===sunny){
+      pendingSky=null;
+      return;
+    }
+    function paint(){
+      if(sunny)sky.dataset.sunny=sunny;
+      else delete sky.dataset.sunny;
+      sky.dataset.scene=scene;
+    }
+    if(!sky.dataset.scene){paint();return;}
+    if(pendingSky&&pendingSky.key===key)return;
+    var image=new Image();
+    pendingSky={key:key,image:image};
+    image.src='/frame/hv/launch/skies/'+key+'.webp'+(key==='cold'?'?v=2':'');
+    image.decode().then(function(){
+      if(!pendingSky||pendingSky.image!==image)return;
+      pendingSky=null;
+      var previous=sky.querySelector('.previous-sky');
+      if(previous)previous.remove();
+      if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        var layer=document.createElement('div');
+        layer.className='previous-sky';
+        layer.style.background=getComputedStyle(sky).background;
+        sky.prepend(layer);
+        // Give the browser a frame to rasterize both backgrounds before blending.
+        requestAnimationFrame(function(){
+          requestAnimationFrame(function(){
+            if(!layer.isConnected)return;
+            layer.animate([{opacity:1},{opacity:0}],{
+              duration:450,easing:'ease-out',fill:'forwards'
+            }).onfinish=function(){layer.remove();};
+          });
+        });
+      }
+      paint();
+    },function(){
+      if(pendingSky&&pendingSky.image===image)pendingSky=null;
+    });
+  }
+
+  // Keep the last live scene for this tab across any number of intervening screens.
+  function shareSky(sky,canBrowseForecasts){
     var state=sky.dataset;
     function restore(){
       try{
         var saved=JSON.parse(sessionStorage.getItem('hv-current-sky'));
-        sessionStorage.removeItem('hv-current-sky');
-        if(!saved||saved.to!==location.pathname||Date.now()-saved.at>30000)return;
+        if(!saved||!saved.scene)return;
         if(saved.sunny)state.sunny=saved.sunny;
         else delete state.sunny;
         state.scene=saved.scene;
@@ -44,12 +88,12 @@
     }
     restore();
     // Weather can display another day's forecast while tracking today's sky.
-    var current=destination==='/frame/hv/'?{scene:state.scene,sunny:state.sunny}:state;
+    var current=canBrowseForecasts?{scene:state.scene,sunny:state.sunny}:state;
     window.addEventListener('pagehide',function(){
       if(!current.scene)return;
       try{
         sessionStorage.setItem('hv-current-sky',JSON.stringify({
-          to:destination,scene:current.scene,sunny:current.sunny,at:Date.now()
+          scene:current.scene,sunny:current.sunny
         }));
       }catch(e){}
     });
@@ -251,5 +295,5 @@
     };
   }
 
-  window.Solarium={shareSky:shareSky,applySky:applySky,skyScene:skyScene,nextSunrise:nextSunrise,point:point,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,tide:tide,agenda:agenda,nextDay:nextDay};
+  window.Solarium={showSky:showSky,shareSky:shareSky,applySky:applySky,skyScene:skyScene,nextSunrise:nextSunrise,point:point,timeline:timeline,horizon:horizon,weatherPoint:weatherPoint,dayPoint:dayPoint,forecast:forecast,tide:tide,agenda:agenda,nextDay:nextDay};
 })();

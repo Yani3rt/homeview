@@ -128,7 +128,7 @@
         var time=now?'Now':(hr%12||12)+(hr<12?' AM':' PM');
         if(slot&&hr===0)time=dayName(x.t.slice(0,10)).slice(0,3)+' · '+time;
         marks+='<i class="'+(now?'sun':'sol-dot')+'" style="'+pos+'"></i>';
-        if(x.code!=null)marks+='<span class="wx-symbol icon-'+kind+'" style="'+pos+';animation-delay:'+(slot%6)*45+'ms">'+outline(kind)+'</span>';
+        if(x.code!=null)marks+='<span class="wx-symbol icon-'+kind+'" style="'+pos+'">'+outline(kind)+'</span>';
         labels+='<span class="wx-hour" style="left:'+f*100+'%"><small>'+time+'</small>'+deg(x.temp_f)+
           '<span class="wx-chance'+(pct>0?' wet':'')+'">'+drop+rainPct(pct)+'</span></span>';
       });
@@ -203,15 +203,14 @@
     if(!day)selected=null;
     var stale=failed||f.stale,tides=D.tides;
     // A future day's summary represents daytime. Only Today uses the live nowcast.
-    var sky=scene.parentNode.dataset,current=Solarium.currentSky;
+    var sky=scene.parentNode,current=Solarium.currentSky;
     Solarium.applySky(current,w,HV.cfg.temp_unit,stale||(f.warnings||[]).length);
+    var next=current;
     if(day){
-      Solarium.applySky(sky,{code:day.code,temp_f:day.hi_f,is_day:1},HV.cfg.temp_unit);
-    }else{
-      if(current.sunny)sky.sunny=current.sunny;
-      else delete sky.sunny;
-      sky.scene=current.scene;
+      next={scene:sky.dataset.scene,sunny:sky.dataset.sunny};
+      Solarium.applySky(next,{code:day.code,temp_f:day.hi_f,is_day:1},HV.cfg.temp_unit);
     }
+    Solarium.showSky(sky,next);
     var hours=(day?day.hours||[]:w.hours24||w.hourly||[]).filter(function(x){return x&&x.t&&x.temp_f!=null;});
     var data,temperature,summary,liveInfo='';
     if(day){

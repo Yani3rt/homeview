@@ -70,6 +70,29 @@
     return null;
   }
   var sky=document.querySelector('.sky');
+  // The forecast gives wall-clock times in the same zone as HV.local().
+  var ambient=sky.querySelector('.ambient');
+  function daylight(w){
+    function minutes(value){
+      var match=/T(\d\d):(\d\d)/.exec(value);
+      return match?Number(match[1])*60+Number(match[2]):NaN;
+    }
+    var rise=minutes(w.sunrise),set=minutes(w.sunset);
+    if(!(set>rise))return;
+    var t=HV.local(),now=t.h*60+t.mi;
+    var fromRise=now-rise,toSet=set-now,edge=Math.min(fromRise,toSet);
+    var warm=Math.max(0,1-Math.abs(edge-20)/85);
+    var twilight=Math.max(0,1-Math.abs(edge+8)/44);
+    var day=Math.min(1,Math.max(0,edge/100));
+    var afternoon=(now-rise)/(set-rise);
+    ambient.style.setProperty('--light',fromRise<toSet?'255,157,111':'255,165,62');
+    ambient.style.setProperty('--warm',warm*.32);
+    ambient.style.setProperty('--rose',twilight*.34);
+    ambient.style.setProperty('--blue',day*Math.max(0,1-afternoon*2)*.22);
+    ambient.style.setProperty('--bright',day*Math.min(1,afternoon*2)*.13);
+    ambient.toggleAttribute('data-day',edge>=0);
+  }
+
   function weather(){
     var w=d.frame&&d.frame.weather,ready=w&&w.temp_f!=null;
     text('temp',ready?Math.round(w.temp_f)+'°':'–°');
@@ -80,7 +103,10 @@
       failed.frame||d.frame?'Forecast unavailable':'Weather');
     var ind=ready?indoor(w):null;
     var stale=d.frame&&(d.frame.stale||(d.frame.warnings||[]).length);
-    Solarium.applySky(sky.dataset,w,HV.cfg.temp_unit,stale);
+    var next={scene:sky.dataset.scene,sunny:sky.dataset.sunny};
+    Solarium.applySky(next,w,HV.cfg.temp_unit,stale);
+    Solarium.showSky(sky,next);
+    if(w)daylight(w);
     var showCooler=!!(ready&&!stale&&ind&&ind.cooler);
     var indoorText=ready&&stale?'Last known forecast':ind&&!showCooler?ind.text:'';
     text('indoor',indoorText);
