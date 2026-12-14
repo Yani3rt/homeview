@@ -176,7 +176,7 @@
 
   /* screens a command can open */
   HV.SCREENS={standby:'/frame/hv/standby/',timer:'/frame/hv/timer/',dinner:'/frame/hv/dinner/',
-    shopping:'/frame/hv/shopping/',today:'/frame/hv/today/',calendar:'/frame/hv/calendar/',weather:'/frame/hv/weather/',launcher:'/frame/hv/',
+    shopping:'/frame/hv/shopping/',today:'/frame/hv/today/',calendar:'/frame/hv/calendar/',weather:'/frame/hv/weather/',home:'/frame/hv/',launcher:'/frame/hv/',
     meals:'/frame/hv/meals/',music:'/frame/hv/music/',photos:'/frame/hv/photos/',night:'/frame/hv/night/',camera:'/frame/hv/camera/',ha:'/frame/hv/ha/'};
   // Solarium pages supply their own actions on the left, with stable navigation on the right.
   HV.solariumShell=function(opts){

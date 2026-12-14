@@ -314,7 +314,7 @@ curl -X POST http://<server>:8806/api/hv/command \
   -d '{"action": "open", "screen": "dinner"}'
 ```
 
-Screens: `dinner`, `shopping`, `standby`, `today`, `timer`, `meals`, `weather`, `calendar`, `music`, `photos`, `camera`, `ha`. Timers start the same way at `/api/hv/timer` with `{"action": "start", "label": "Pasta", "seconds": 600}`. Use the returned `timer.id` to send `{"action":"pause","id":"…"}` to the same endpoint. Other actions are `resume`, `extend` (one minute) and `cancel`.
+Screens: `home`, `dinner`, `shopping`, `standby`, `today`, `timer`, `meals`, `weather`, `calendar`, `music`, `photos`, `camera`, `ha`. Timers start the same way at `/api/hv/timer` with `{"action": "start", "label": "Pasta", "seconds": 600}`. Use the returned `timer.id` to send `{"action":"pause","id":"…"}` to the same endpoint. Other actions are `resume`, `extend` (one minute) and `cancel`.
 
 ### From Home Assistant (configuration.yaml):
 

@@ -8,7 +8,7 @@ Every frame polls GET /api/hv/state (small, ETag'd by cond.js) every few seconds
 
 Writes (POST, JSON):
   /api/hv/timer    {"action":"start","label":"Pasta","seconds":600} | {"action":"pause|resume|extend|cancel","id":"..."}
-  /api/hv/command  {"action":"open","screen":"dinner|shopping|standby|today|timer|meals|camera|..."}
+  /api/hv/command  {"action":"open","screen":"home|dinner|shopping|standby|today|timer|meals|camera|..."}
      e.g. from a phone shortcut or a home automation:  curl -X POST -H 'Origin: http://<host>:<port>' ...
 
 Nothing here talks to a device: it only keeps a small JSON state file, so a bad request can at worst
@@ -24,7 +24,7 @@ MAX_TIMERS = 6
 MAX_SECONDS = 6 * 3600
 _lock = threading.Lock()
 
-SCREENS = ('dinner', 'shopping', 'standby', 'today', 'timer', 'meals', 'weather', 'calendar', 'music', 'photos', 'camera', 'ha')
+SCREENS = ('home', 'dinner', 'shopping', 'standby', 'today', 'timer', 'meals', 'weather', 'calendar', 'music', 'photos', 'camera', 'ha')
 
 
 def _state_file():

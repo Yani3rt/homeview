@@ -1,5 +1,5 @@
 """hv_api: timers and remote commands, against a temp data folder (no server, no devices)."""
-import io, json, tempfile, time, unittest
+import io, json, re, tempfile, time, unittest
 from pathlib import Path
 from unittest import mock
 import hv_api as HV
@@ -110,6 +110,16 @@ class HVTest(unittest.TestCase):
         c1 = self.post('/api/hv/command', {'action': 'open', 'screen': 'dinner'}).out['command']
         c2 = self.post('/api/hv/command', {'action': 'open', 'screen': 'standby'}).out['command']
         self.assertEqual(c2['seq'], c1['seq'] + 1)
+
+    def test_command_opens_home(self):
+        self.assertEqual(self.post('/api/hv/command', {'action': 'open', 'screen': 'home'}).out['command']['screen'], 'home')
+
+    def test_every_command_screen_has_a_frame_page(self):
+        js = (Path(__file__).parent / 'frame/hv/hv.js').read_text()
+        pages = dict(re.findall(r"(\w+):'(/frame/hv/[^']*)'", re.search(r'HV\.SCREENS=\{(.*?)\};', js, re.S).group(1)))
+        for screen in HV.SCREENS:
+            self.assertIn(screen, pages)
+        self.assertEqual(pages['home'], '/frame/hv/')
 
     def test_browser_write_needs_same_origin(self):
         self.assertEqual(self.post('/api/hv/command', {'action': 'open', 'screen': 'dinner'}, origin='http://evil').code, 403)
