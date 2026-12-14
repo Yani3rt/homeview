@@ -47,6 +47,13 @@
 #ink-cat[data-pose=fall] .hind{transform:rotate(26deg) scaleY(1.25)}
 #ink-cat[data-pose=fall] .front{transform:rotate(-30deg) scaleY(1.3)}
 
+/* The firefly the cat chases along the dock. */
+#ink-firefly{position:absolute;left:0;bottom:0;pointer-events:none;opacity:0;
+  transition-property:transform,opacity;transition-timing-function:cubic-bezier(.45,.05,.4,1),ease}
+#ink-firefly[data-lit]{opacity:1}
+#ink-firefly i{position:absolute;left:-.6vh;top:-.6vh;width:1.2vh;height:1.2vh;border-radius:50%;
+  background:#fff0b8;box-shadow:0 0 .9vh .45vh rgba(255,214,120,.7),0 0 3vh 1.3vh rgba(255,208,115,.25)}
+
 /* Always animated, even under reduced motion: see hv.css. */
 #ink-cat{transition-property:transform;transition-timing-function:cubic-bezier(.32,.07,.68,.93)}
 #ink-cat:not([data-pose=held],[data-pose=fall]) .cat{transition:transform .45s var(--ease)}
@@ -218,3 +225,6 @@
   0%{opacity:0;transform:translateY(6px) scale(.6)}
   25%{opacity:1}
   100%{opacity:0;transform:translate(3px,-16px) scale(1.6)}}
+#ink-firefly i{animation:cat-bob 1.1s ease-in-out infinite alternate,cat-glimmer 2.3s ease-in-out infinite}
+@keyframes cat-bob{from{transform:translate(-.5vh,.5vh)}to{transform:translate(.5vh,-.7vh)}}
+@keyframes cat-glimmer{50%{opacity:.6}}

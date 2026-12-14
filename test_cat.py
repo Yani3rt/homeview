@@ -26,7 +26,11 @@ function where(){
 }
 const turn = () => parseFloat(cat.style['--turn']);
 global.window = {innerWidth: W};
-global.document = {getElementById: () => cat, addEventListener(n, fn){this.change = fn;}};
+const bug = {dataset: {}, style: {}};
+const lit = () => 'lit' in bug.dataset;
+const bugAt = () => parseFloat(/translate\(([-\d.e]+)vw/.exec(bug.style.transform)[1]);
+global.document = {getElementById: id => id === 'ink-firefly' ? bug : cat,
+    addEventListener(n, fn){this.change = fn;}};
 let clock = 0;
 global.performance = {now: () => clock};
 let timer, frame, seed = 42;
@@ -77,7 +81,11 @@ const seen = new Set(), counts = {};
 let last;
 for(let i = 0; i < 600; i++){
     let pose = step();
-    if(pose === 'crouch'){
+    if(pose === 'tilt' && lit()){
+        chase();
+        pose = 'chase';
+    }
+    else if(pose === 'crouch'){
         assert.equal(step(), 'jump');  // a pounce ends in a leap
         pose = 'pounce';
     }
@@ -89,11 +97,36 @@ for(let i = 0; i < 600; i++){
     if(pose === 'jump' || pose === 'pounce') assert.equal(cat.style.transitionDelay, '110ms');
     else if(pose === 'walk' || pose === 'run') assert.equal(cat.style.transitionDelay, '0ms');
     counts[pose] = (counts[pose] || 0) + 1;
-    assert.equal(step(), 'sit');
+    if(pose !== 'chase') assert.equal(step(), 'sit');
 }
 assert.ok(counts.walk > counts.run);
 assert.deepEqual(seen, new Set(['walk', 'run', 'jump', 'play', 'purr', 'sleep',
-    'stretch', 'groom', 'yawn', 'pounce', 'tilt']));
+    'stretch', 'groom', 'yawn', 'pounce', 'tilt', 'chase']));
+assert.ok(counts.chase >= 10);
+
+// One chase, start to finish: tilt at the firefly, then crouch, pounce and dash after it
+// along the dock, until it drifts up out of reach. Always just ahead, never behind.
+function chase(){
+    const d = bugAt() > where()[0] ? 1 : -1;
+    let pose, rounds = 0;
+    while((pose = step()) === 'crouch'){
+        rounds++;
+        assert.ok(lit());
+        assert.ok((bugAt() - where()[0]) * d > 0);
+        const before = bugAt();
+        assert.equal(step(), 'jump');
+        assert.equal(bug.style.transitionDelay, '330ms,0ms');  // slips away at the top of the leap
+        assert.ok((bugAt() - before) * d > 0);
+        assert.ok(['run', 'walk'].includes(step()));
+        assert.ok((bugAt() - where()[0]) * d > 0);
+        const [x, y] = where();
+        assert.ok(x >= 10 && x <= 86 && y === 0);
+    }
+    assert.ok(rounds <= 4);
+    assert.equal(pose, 'tilt');  // watches it drift off
+    assert.ok(!lit());
+    assert.equal(step(), 'sit');
+}
 """)
 
     def test_thrown_cat_lands_on_its_paws(self):
@@ -132,6 +165,16 @@ for(const fling of [[40, -30], [-55, -10], [70, 20], [0, 0]]){
     const [x] = where();
     assert.ok(x >= 10 && x <= 86);
 }
+""")
+
+    def test_grabbing_mid_chase_scares_off_the_firefly(self):
+        self.run_node(r"""
+while(!(step() === 'crouch' && lit()));
+const at = bug.style.transform;
+grab();
+assert.ok(!lit());
+assert.equal(bug.style.transform, at);  // fades in place
+assert.equal(bug.style.transitionDuration, '0ms,400ms');
 """)
 
     def test_boop_pet_and_wake(self):
