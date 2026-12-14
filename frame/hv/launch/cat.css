@@ -1,0 +1,75 @@
+/* The bottom of the sky is the top edge of the dock. */
+#ink-cat{position:absolute;left:0;bottom:0;pointer-events:none}
+#ink-cat svg{display:block;width:11vh;margin-left:-5.5vh;overflow:visible;
+  transform:scaleX(var(--facing,1));filter:drop-shadow(0 -1px 0 rgba(255,241,205,.32))}
+#ink-cat :is(.cat,.coat){transform-origin:44px 52px}
+#ink-cat .tail{transform-origin:38px 47px}
+#ink-cat .head{transform-origin:51px 27px}
+#ink-cat .eyes{transform-origin:51px 20px}
+#ink-cat :is(.legs,.paw,.lids,.purr,.spark){opacity:0}
+#ink-cat:is([data-pose=purr],[data-pose=sleep]) .eyes{opacity:0}
+#ink-cat:is([data-pose=purr],[data-pose=sleep]) .lids{opacity:1}
+#ink-cat[data-pose=sleep] .head{transform:translate(7px,22px) rotate(9deg)}
+#ink-cat[data-pose=sleep] .coat{transform:translate(-5px,6px) scale(1.32,.85)}
+#ink-cat[data-pose=sleep] .tail{transform:translateX(1px) scaleY(.8)}
+
+@media(prefers-reduced-motion:no-preference){
+  #ink-cat{transition-property:transform;transition-timing-function:cubic-bezier(.32,.07,.68,.93)}
+  #ink-cat :is(.head,.coat,.tail){transition:transform .3s var(--ease)}
+  #ink-cat .legs{transition:opacity .1s}
+  #ink-cat[data-pose=sit] .eyes{animation:cat-blink .18s 1.2s}
+  #ink-cat[data-pose=sit] .tail{animation:cat-flick 1s .35s ease-in-out 2}
+  #ink-cat[data-pose=sleep] .cat{animation:cat-breathe 3s ease-in-out 4}
+  #ink-cat[data-pose=purr] .head{animation:cat-nuzzle 1.2s ease-in-out 3}
+  #ink-cat[data-pose=purr] .purr{transform-origin:51px 15px;animation:cat-hum .6s ease-out 6}
+  #ink-cat[data-pose=play] .spark{animation:cat-firefly 3s ease-in-out}
+  #ink-cat[data-pose=play] .paw{transform-origin:54px 40px;animation:cat-swat 3s ease-in-out}
+  #ink-cat[data-pose=play] .head{transform:rotate(13deg)}
+  #ink-cat[data-pose=play] .tail{animation:cat-flick .6s ease-in-out 5}
+
+  #ink-cat:is([data-pose=run],[data-pose=jump]) .legs{opacity:1}
+  #ink-cat:is([data-pose=run],[data-pose=jump]) .head{transform:translate(12px,5px) rotate(3deg)}
+  #ink-cat:is([data-pose=run],[data-pose=jump]) .coat{transform:translate(-2px,-9px) scale(1.39,.65)}
+  #ink-cat:is([data-pose=run],[data-pose=jump]) .tail{transform:translate(-7px,-13px) rotate(28deg)}
+  #ink-cat:is([data-pose=run],[data-pose=jump]) .eyes{transform:translateX(3px) scaleX(.75)}
+  #ink-cat .hind{transform-origin:32px 37px;--reach:rotate(52deg) scaleY(1.4)}
+  #ink-cat .front{transform-origin:55px 36px;--reach:rotate(-65deg) scaleY(1.6)}
+  #ink-cat[data-pose=run] .cat{animation:cat-bound .3s linear var(--strides)}
+  #ink-cat[data-pose=run] .legs path{animation:cat-stride .3s ease-in-out var(--strides)}
+  #ink-cat[data-pose=run] .legs .front{animation-delay:-.15s}
+  #ink-cat[data-pose=run] .legs .far{animation-delay:-.05s}
+  #ink-cat[data-pose=run] .legs .front.far{animation-delay:-.2s}
+  #ink-cat[data-pose=jump] .cat{animation:cat-leap .78s}
+  #ink-cat[data-pose=jump] .legs path{animation:cat-reach .78s ease-in-out}
+  #ink-cat[data-pose=jump] .legs .far{animation-delay:-.07s}
+
+  @keyframes cat-blink{50%{transform:scaleY(.08)}}
+  @keyframes cat-flick{45%{transform:rotate(24deg)}}
+  @keyframes cat-breathe{50%{transform:scaleY(1.07)}}
+  @keyframes cat-nuzzle{50%{transform:translateY(3px) rotate(-12deg)}}
+  @keyframes cat-hum{0%{transform:scale(.85)}30%{opacity:.85}100%{transform:scale(1.12)}}
+  @keyframes cat-firefly{
+    0%{transform:translate(7px,-20px)}
+    15%,85%{opacity:1}
+    30%,72%{transform:translate(-7px,-1px)}
+    45%{transform:translate(4px,-17px)}
+    100%{transform:translate(6px,-30px)}}
+  @keyframes cat-swat{
+    15%,55%,90%{opacity:0;transform:rotate(0) scale(.4)}
+    23%,40%,65%,80%{opacity:1}
+    30%,72%{transform:rotate(-76deg) scale(1.35)}}
+  @keyframes cat-stride{
+    0%,100%{transform:rotate(0)}
+    24%{transform:rotate(54deg)}
+    50%{transform:rotate(0) scaleY(.65)}
+    76%{transform:rotate(-54deg)}}
+  @keyframes cat-bound{
+    25%{transform:translateY(-3px) scaleX(1.06)}
+    75%{transform:scale(.94,1.04)}}
+  @keyframes cat-reach{45%{transform:var(--reach)}}
+  @keyframes cat-leap{
+    0%{animation-timing-function:ease-in}
+    15%{transform:scale(1.06,.8);animation-timing-function:ease-out}
+    47%{transform:translateY(-38px) scaleX(1.1);animation-timing-function:ease-in}
+    85%{transform:scale(1.07,.82);animation-timing-function:ease-out}}
+}
