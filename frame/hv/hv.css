@@ -64,7 +64,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
   border-radius:var(--r-pill);padding:14px 24px;font-size:19px;font-weight:600;z-index:60;opacity:0;transition:opacity .25s}
 .hv-toast.on{opacity:1}
 
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* The Home cat is exempt: it is tiny, and a still cat is no easter egg. */
+@media (prefers-reduced-motion:reduce){:not(#ink-cat,#ink-cat *){animation:none!important;transition:none!important}}
 
 /* ---------- building blocks (see DESIGN.md) ---------- */
 .hv-screen{position:fixed;inset:0;padding:11vh 4.5vw 11vh;overflow:hidden;display:flex;flex-direction:column;gap:3vh}
@@ -194,7 +195,7 @@ html.look-glass .hv-alert-close{background:rgba(255,255,255,.14);color:#fff}
 .sol-dock a,.solarium button{transition:opacity .18s,transform .22s var(--ease)}
 .sol-dock a:active,.solarium button:active{opacity:.72;transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){
-  .solarium *,.solarium *::before,.solarium *::after{animation:none!important;transition:none!important}
+  .solarium :not(#ink-cat,#ink-cat *),.solarium *::before,.solarium *::after{animation:none!important;transition:none!important}
 }
 .solarium .sun{position:relative;width:8.5vh;height:8.5vh;border-radius:50%;
   background:radial-gradient(circle,rgba(255,204,131,.55),rgba(255,166,102,.13) 71%);

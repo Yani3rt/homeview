@@ -1,75 +1,220 @@
 /* The bottom of the sky is the top edge of the dock. */
 #ink-cat{position:absolute;left:0;bottom:0;pointer-events:none}
+#ink-cat:is([data-pose=held],[data-pose=fall]){z-index:2}
 #ink-cat svg{display:block;width:11vh;margin-left:-5.5vh;overflow:visible;
+  pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
   transform:scaleX(var(--facing,1));filter:drop-shadow(0 -1px 0 rgba(255,241,205,.32))}
-#ink-cat :is(.cat,.coat){transform-origin:44px 52px}
+#ink-cat :is(.cat,.coat,.curl){transform-origin:44px 52px}
+#ink-cat .trunk{transform-origin:44px 42px}
 #ink-cat .tail{transform-origin:38px 47px}
 #ink-cat .head{transform-origin:51px 27px}
 #ink-cat .eyes{transform-origin:51px 20px}
-#ink-cat :is(.legs,.paw,.lids,.purr,.spark){opacity:0}
-#ink-cat:is([data-pose=purr],[data-pose=sleep]) .eyes{opacity:0}
-#ink-cat:is([data-pose=purr],[data-pose=sleep]) .lids{opacity:1}
+#ink-cat .mouth{transform-origin:52.5px 25px}
+#ink-cat .paw{transform-origin:54px 40px}
+#ink-cat .hind{transform-origin:35px 34px}
+#ink-cat .front{transform-origin:56px 34px}
+#ink-cat .heart{transform-box:fill-box;transform-origin:center}
+#ink-cat :is(.legs,.paw,.lids,.purr,.spark,.mouth,.tongue,.heart,.trunk,.curl){opacity:0}
+/* Three bodies: sitting (coat), on the move (trunk) and curled asleep (curl). */
+#ink-cat:is([data-pose=walk],[data-pose=run],[data-pose=jump],[data-pose=fall],[data-pose=stretch],[data-pose=crouch]) .coat,
+#ink-cat[data-pose=sleep] .coat{opacity:0}
+#ink-cat:is([data-pose=walk],[data-pose=run],[data-pose=jump],[data-pose=fall],[data-pose=stretch],[data-pose=crouch]) .trunk,
+#ink-cat[data-pose=sleep] .curl{opacity:1}
+#ink-cat:is([data-pose=purr],[data-pose=sleep],[data-pose=pet],[data-pose=love],
+  [data-pose=groom],[data-pose=yawn],[data-pose=stretch],[data-pose=shake]) .eyes{opacity:0}
+#ink-cat:is([data-pose=purr],[data-pose=sleep],[data-pose=pet],[data-pose=love],
+  [data-pose=groom],[data-pose=yawn],[data-pose=stretch],[data-pose=shake]) .lids{opacity:1}
 #ink-cat[data-pose=sleep] .head{transform:translate(7px,22px) rotate(9deg)}
 #ink-cat[data-pose=sleep] .coat{transform:translate(-5px,6px) scale(1.32,.85)}
+#ink-cat:not([data-pose=sleep]) .curl{transform:translate(4px,-4px) scale(.75,1.25)}
 #ink-cat[data-pose=sleep] .tail{transform:translateX(1px) scaleY(.8)}
 
-@media(prefers-reduced-motion:no-preference){
-  #ink-cat{transition-property:transform;transition-timing-function:cubic-bezier(.32,.07,.68,.93)}
-  #ink-cat :is(.head,.coat,.tail){transition:transform .3s var(--ease)}
-  #ink-cat .legs{transition:opacity .1s}
-  #ink-cat[data-pose=sit] .eyes{animation:cat-blink .18s 1.2s}
-  #ink-cat[data-pose=sit] .tail{animation:cat-flick 1s .35s ease-in-out 2}
-  #ink-cat[data-pose=sleep] .cat{animation:cat-breathe 3s ease-in-out 4}
-  #ink-cat[data-pose=purr] .head{animation:cat-nuzzle 1.2s ease-in-out 3}
-  #ink-cat[data-pose=purr] .purr{transform-origin:51px 15px;animation:cat-hum .6s ease-out 6}
-  #ink-cat[data-pose=play] .spark{animation:cat-firefly 3s ease-in-out}
-  #ink-cat[data-pose=play] .paw{transform-origin:54px 40px;animation:cat-swat 3s ease-in-out}
-  #ink-cat[data-pose=play] .head{transform:rotate(13deg)}
-  #ink-cat[data-pose=play] .tail{animation:cat-flick .6s ease-in-out 5}
+/* Scooped up by the scruff: long body, dangling feet, swinging from the hand. */
+#ink-cat:is([data-pose=held],[data-pose=fall]) .legs{opacity:1}
+#ink-cat:is([data-pose=held],[data-pose=fall],[data-pose=startle],[data-pose=crouch]) .eyes{transform:scale(1.2)}
+#ink-cat[data-pose=held] .cat{transform-origin:51px 12px;transform:rotate(calc(var(--turn,0deg)*var(--facing,1)))}
+#ink-cat[data-pose=held] .coat{transform-origin:44px 22px;transform:scale(.86,1.3)}
+#ink-cat[data-pose=held] .head{transform:rotate(-4deg)}
+#ink-cat[data-pose=held] .hind{transform:translate(3px,16px) rotate(6deg)}
+#ink-cat[data-pose=held] .hind.far{transform:translate(8px,17px) rotate(-4deg)}
+#ink-cat[data-pose=held] .front{transform:translate(-2px,12px)}
+#ink-cat[data-pose=held] .front.far{transform:translate(-7px,12px)}
+#ink-cat[data-pose=held] .tail{transform:translate(4px,8px) rotate(-62deg)}
 
-  #ink-cat:is([data-pose=run],[data-pose=jump]) .legs{opacity:1}
-  #ink-cat:is([data-pose=run],[data-pose=jump]) .head{transform:translate(12px,5px) rotate(3deg)}
-  #ink-cat:is([data-pose=run],[data-pose=jump]) .coat{transform:translate(-2px,-9px) scale(1.39,.65)}
-  #ink-cat:is([data-pose=run],[data-pose=jump]) .tail{transform:translate(-7px,-13px) rotate(28deg)}
-  #ink-cat:is([data-pose=run],[data-pose=jump]) .eyes{transform:translateX(3px) scaleX(.75)}
-  #ink-cat .hind{transform-origin:32px 37px;--reach:rotate(52deg) scaleY(1.4)}
-  #ink-cat .front{transform-origin:55px 36px;--reach:rotate(-65deg) scaleY(1.6)}
-  #ink-cat[data-pose=run] .cat{animation:cat-bound .3s linear var(--strides)}
-  #ink-cat[data-pose=run] .legs path{animation:cat-stride .3s ease-in-out var(--strides)}
-  #ink-cat[data-pose=run] .legs .front{animation-delay:-.15s}
-  #ink-cat[data-pose=run] .legs .far{animation-delay:-.05s}
-  #ink-cat[data-pose=run] .legs .front.far{animation-delay:-.2s}
-  #ink-cat[data-pose=jump] .cat{animation:cat-leap .78s}
-  #ink-cat[data-pose=jump] .legs path{animation:cat-reach .78s ease-in-out}
-  #ink-cat[data-pose=jump] .legs .far{animation-delay:-.07s}
+/* Falling: it rights itself and reaches for the ground. */
+#ink-cat[data-pose=fall] .cat{transform-origin:44px 38px;transform:rotate(calc(var(--turn,0deg)*var(--facing,1)))}
+#ink-cat[data-pose=fall] .hind{transform:rotate(26deg) scaleY(1.25)}
+#ink-cat[data-pose=fall] .front{transform:rotate(-30deg) scaleY(1.3)}
 
-  @keyframes cat-blink{50%{transform:scaleY(.08)}}
-  @keyframes cat-flick{45%{transform:rotate(24deg)}}
-  @keyframes cat-breathe{50%{transform:scaleY(1.07)}}
-  @keyframes cat-nuzzle{50%{transform:translateY(3px) rotate(-12deg)}}
-  @keyframes cat-hum{0%{transform:scale(.85)}30%{opacity:.85}100%{transform:scale(1.12)}}
-  @keyframes cat-firefly{
-    0%{transform:translate(7px,-20px)}
-    15%,85%{opacity:1}
-    30%,72%{transform:translate(-7px,-1px)}
-    45%{transform:translate(4px,-17px)}
-    100%{transform:translate(6px,-30px)}}
-  @keyframes cat-swat{
-    15%,55%,90%{opacity:0;transform:rotate(0) scale(.4)}
-    23%,40%,65%,80%{opacity:1}
-    30%,72%{transform:rotate(-76deg) scale(1.35)}}
-  @keyframes cat-stride{
-    0%,100%{transform:rotate(0)}
-    24%{transform:rotate(54deg)}
-    50%{transform:rotate(0) scaleY(.65)}
-    76%{transform:rotate(-54deg)}}
-  @keyframes cat-bound{
-    25%{transform:translateY(-3px) scaleX(1.06)}
-    75%{transform:scale(.94,1.04)}}
-  @keyframes cat-reach{45%{transform:var(--reach)}}
-  @keyframes cat-leap{
-    0%{animation-timing-function:ease-in}
-    15%{transform:scale(1.06,.8);animation-timing-function:ease-out}
-    47%{transform:translateY(-38px) scaleX(1.1);animation-timing-function:ease-in}
-    85%{transform:scale(1.07,.82);animation-timing-function:ease-out}}
-}
+/* Always animated, even under reduced motion: see hv.css. */
+#ink-cat{transition-property:transform;transition-timing-function:cubic-bezier(.32,.07,.68,.93)}
+#ink-cat:not([data-pose=held],[data-pose=fall]) .cat{transition:transform .45s var(--ease)}
+#ink-cat .head{transition:transform .3s var(--ease)}
+#ink-cat :is(.coat,.trunk,.curl){transition:transform .3s var(--ease),opacity .14s}
+#ink-cat .tail{transition:transform .3s var(--ease),stroke-width .2s}
+#ink-cat :is(.legs path,.paw){transition:transform .25s var(--ease)}
+#ink-cat .legs{transition:opacity .1s}
+#ink-cat[data-pose=sit] .eyes{animation:cat-blink .18s 1.2s}
+#ink-cat[data-pose=sit] .tail{animation:cat-flick 1s .35s ease-in-out 2}
+#ink-cat[data-pose=sleep] .cat{animation:cat-breathe 3s ease-in-out 4}
+#ink-cat:is([data-pose=purr],[data-pose=pet]) .head{animation:cat-nuzzle 1.2s ease-in-out 3}
+#ink-cat:is([data-pose=purr],[data-pose=pet]) .purr{transform-origin:51px 15px;animation:cat-hum .6s ease-out 6}
+#ink-cat[data-pose=pet] :is(.head,.purr){animation-iteration-count:infinite}
+#ink-cat[data-pose=play] .spark{animation:cat-firefly 3s ease-in-out}
+#ink-cat[data-pose=play] .paw{animation:cat-swat 3s ease-in-out}
+#ink-cat[data-pose=play] .head{transform:rotate(13deg)}
+#ink-cat[data-pose=play] .tail{animation:cat-flick .6s ease-in-out 5}
+
+#ink-cat:is([data-pose=walk],[data-pose=run],[data-pose=jump],[data-pose=fall],[data-pose=stretch]) .legs{opacity:1}
+#ink-cat:is([data-pose=walk],[data-pose=run],[data-pose=jump],[data-pose=fall]) .head{transform:translate(13px,5px) rotate(2deg)}
+#ink-cat:is([data-pose=walk],[data-pose=run],[data-pose=jump],[data-pose=fall],[data-pose=stretch]) .coat{transform:translate(-2px,-9px) scale(1.39,.65)}
+#ink-cat:is([data-pose=walk],[data-pose=run],[data-pose=jump],[data-pose=fall]) .tail{transform:translate(-9px,-20px) rotate(32deg)}
+#ink-cat:is([data-pose=walk],[data-pose=run],[data-pose=jump]) .eyes{transform:translateX(3px) scaleX(.8)}
+
+/* Walk: four-beat, each paw swings forward lifted, then stays planted while the body passes over it. */
+#ink-cat[data-pose=walk]{transition-timing-function:linear}
+#ink-cat[data-pose=walk] .cat{transform-origin:44px 52px;animation:cat-amble .3s ease-in-out infinite}
+#ink-cat[data-pose=walk] .legs path{animation:cat-step .6s infinite}
+#ink-cat[data-pose=walk] .legs .front{animation-delay:-.15s}
+#ink-cat[data-pose=walk] .legs .hind.far{animation-delay:-.3s}
+#ink-cat[data-pose=walk] .legs .front.far{animation-delay:-.45s}
+#ink-cat[data-pose=walk] .tail{animation:cat-sway 1.2s ease-in-out infinite alternate}
+#ink-cat[data-pose=walk] .head{animation:cat-nod .6s ease-in-out infinite}
+
+/* Run: a gallop that gathers the paws under the body, then stretches long. */
+#ink-cat[data-pose=run] .cat{animation:cat-bound .32s linear var(--strides)}
+#ink-cat[data-pose=run] .trunk{animation:cat-flex .32s ease-in-out var(--strides)}
+#ink-cat[data-pose=run] .legs .hind{animation:cat-gallop-hind .32s ease-in-out var(--strides)}
+#ink-cat[data-pose=run] .legs .front{animation:cat-gallop-front .32s ease-in-out var(--strides)}
+#ink-cat[data-pose=run] .legs .far{animation-delay:-.035s}
+
+/* Jump: crouch, spring off the hind legs, reach out, then front paws down for the landing. */
+#ink-cat[data-pose=jump] .cat{animation:cat-leap .78s}
+#ink-cat[data-pose=jump] .trunk{transform-origin:44px 36px;animation:cat-arch .78s ease-in-out}
+#ink-cat[data-pose=jump] .legs .hind{animation:cat-leap-hind .78s ease-in-out}
+#ink-cat[data-pose=jump] .legs .front{animation:cat-leap-front .78s ease-in-out}
+#ink-cat[data-pose=jump] .legs .far{animation-delay:-.03s}
+
+/* Held and falling. */
+#ink-cat[data-pose=held] .legs path{animation:cat-paddle .42s ease-in-out infinite alternate}
+#ink-cat[data-pose=held] .legs .far{animation-delay:-.21s}
+#ink-cat[data-pose=held] .tail{animation:cat-sway 1.3s ease-in-out infinite alternate}
+#ink-cat[data-pose=fall] .tail{animation:cat-sway .5s ease-in-out infinite alternate}
+#ink-cat[data-pose=land] .cat{animation:cat-land .4s var(--ease)}
+#ink-cat[data-pose=shake] .cat{transform-origin:44px 40px;animation:cat-shake .8s ease-in-out}
+#ink-cat[data-pose=shake] .head{animation:cat-shake .2s ease-in-out 4}
+
+/* Play-bow stretch: paws reaching out flat, chest down, rump up on straight hind legs, tail high. */
+#ink-cat[data-pose=stretch] .trunk{transform:translate(0,1px) rotate(16deg)}
+#ink-cat[data-pose=stretch] .hind{transform:translate(2px,-3px) rotate(-6deg) scaleY(1.5)}
+#ink-cat[data-pose=stretch] .front{transform:translate(1px,10px) rotate(-78deg) scaleY(1.6)}
+#ink-cat[data-pose=stretch] .front.far{transform:translate(-3px,10px) rotate(-80deg) scaleY(1.5)}
+#ink-cat[data-pose=stretch] .head{transform:translate(15px,16px) rotate(-6deg)}
+#ink-cat[data-pose=stretch] .tail{transform:translate(-7px,-17px) rotate(52deg)}
+
+/* Grooming: paw up, head bobbing, a flick of pink tongue. */
+#ink-cat[data-pose=groom] .paw{opacity:1;transform:rotate(-100deg)}
+#ink-cat[data-pose=groom] .head{animation:cat-lick .9s ease-in-out 4}
+#ink-cat[data-pose=groom] .tongue{animation:cat-tongue .9s 4}
+
+#ink-cat[data-pose=yawn] .head{transform:translateY(-1px) rotate(-8deg)}
+#ink-cat[data-pose=yawn] .coat{transform:scaleY(1.04)}
+#ink-cat[data-pose=yawn] :is(.mouth,.tongue){animation:cat-yawn 1.7s ease-in-out}
+
+#ink-cat[data-pose=tilt] .head{animation:cat-tilt 2.4s ease-in-out}
+#ink-cat[data-pose=tilt] .tail{animation:cat-flick .8s .6s ease-in-out 2}
+
+/* Pounce: crouch low, wiggle, then leap (the leap is a jump). */
+#ink-cat[data-pose=crouch] .trunk{transform:translate(0,9px) scale(1.05,.78)}
+#ink-cat[data-pose=crouch] .head{transform:translate(12px,10px)}
+#ink-cat[data-pose=crouch] .tail{transform:translate(-7px,1px) rotate(-14deg);animation:cat-twitch .3s ease-in-out infinite alternate}
+#ink-cat[data-pose=crouch] .cat{transform-origin:62px 52px;animation:cat-wiggle .16s .35s ease-in-out infinite alternate}
+
+/* Boops and pets. */
+#ink-cat:is([data-pose=love],[data-pose=pet]) .heart{animation:cat-heart 1.6s ease-out}
+#ink-cat:is([data-pose=love],[data-pose=pet]) .heart.b{animation-delay:.45s}
+#ink-cat[data-pose=pet] .heart{animation-iteration-count:infinite}
+#ink-cat[data-pose=love] .head{animation:cat-nuzzle 1s ease-in-out 2}
+#ink-cat[data-pose=startle] .cat{animation:cat-hop .7s var(--ease)}
+#ink-cat[data-pose=startle] .tail{stroke-width:8;transform:rotate(30deg)}
+
+@keyframes cat-blink{50%{transform:scaleY(.08)}}
+@keyframes cat-flick{45%{transform:rotate(24deg)}}
+@keyframes cat-breathe{50%{transform:scaleY(1.07)}}
+@keyframes cat-nuzzle{50%{transform:translateY(3px) rotate(-12deg)}}
+@keyframes cat-hum{0%{transform:scale(.85)}30%{opacity:.85}100%{transform:scale(1.12)}}
+@keyframes cat-firefly{
+  0%{transform:translate(7px,-20px)}
+  15%,85%{opacity:1}
+  30%,72%{transform:translate(-7px,-1px)}
+  45%{transform:translate(4px,-17px)}
+  100%{transform:translate(6px,-30px)}}
+@keyframes cat-swat{
+  15%,55%,90%{opacity:0;transform:rotate(0) scale(.4)}
+  23%,40%,65%,80%{opacity:1}
+  30%,72%{transform:rotate(-76deg) scale(1.35)}}
+@keyframes cat-step{
+  0%{transform:rotate(22deg)}
+  18%{transform:rotate(2deg) scaleY(.78)}
+  36%{transform:rotate(-20deg);animation-timing-function:linear}
+  100%{transform:rotate(22deg)}}
+@keyframes cat-amble{50%{transform:translateY(-1px)}}
+@keyframes cat-nod{50%{transform:translate(13px,6px) rotate(3deg)}}
+@keyframes cat-gallop-hind{
+  0%,100%{transform:rotate(48deg) scaleY(1.2)}
+  50%{transform:rotate(-24deg) scaleY(.82)}}
+@keyframes cat-gallop-front{
+  0%,100%{transform:rotate(-52deg) scaleY(1.22)}
+  50%{transform:rotate(24deg) scaleY(.82)}}
+@keyframes cat-flex{
+  0%,100%{transform:scaleX(1.06)}
+  50%{transform:scale(.92,1.06)}}
+@keyframes cat-bound{
+  0%,50%,100%{transform:translateY(-4px)}
+  25%{transform:translateY(0) rotate(3deg)}
+  75%{transform:translateY(0) rotate(-3deg)}}
+@keyframes cat-leap{
+  0%{animation-timing-function:ease-in}
+  14%{transform:scale(1.05,.84);animation-timing-function:ease-out}
+  45%{transform:translateY(-36px) rotate(-9deg)}
+  58%{transform:translateY(-38px) rotate(0)}
+  76%{transform:translateY(-14px) rotate(8deg);animation-timing-function:ease-in}
+  88%{transform:scale(1.06,.86);animation-timing-function:ease-out}}
+@keyframes cat-arch{
+  14%{transform:scale(.94,1.04)}
+  45%,58%{transform:scaleX(1.12)}
+  88%{transform:scale(.96,1.03)}}
+@keyframes cat-leap-hind{
+  14%{transform:rotate(-34deg) scaleY(.7)}
+  42%{transform:rotate(58deg) scaleY(1.3)}
+  70%{transform:rotate(-12deg) scaleY(.85)}
+  88%{transform:rotate(-20deg) scaleY(.75)}}
+@keyframes cat-leap-front{
+  14%{transform:rotate(18deg) scaleY(.75)}
+  42%{transform:rotate(-70deg) scaleY(1.4)}
+  70%{transform:rotate(-14deg) scaleY(1.3)}
+  88%{transform:rotate(8deg) scaleY(.8)}}
+/* These use the standalone rotate property so they layer over each pose's transform. */
+@keyframes cat-paddle{from{rotate:-14deg}to{rotate:12deg}}
+@keyframes cat-sway{from{rotate:-12deg}to{rotate:14deg}}
+@keyframes cat-twitch{from{rotate:-6deg}to{rotate:10deg}}
+@keyframes cat-wiggle{from{rotate:-2.5deg}to{rotate:1.5deg}}
+@keyframes cat-tilt{20%,42%{rotate:-17deg}60%,82%{rotate:13deg}}
+@keyframes cat-shake{20%,60%{rotate:-7deg}40%,80%{rotate:7deg}}
+@keyframes cat-land{0%{transform:scale(1.16,.74)}55%{transform:scale(.96,1.05)}}
+@keyframes cat-hop{
+  25%{transform:translateY(-11px) scale(.94,1.1)}
+  55%{transform:scale(1.1,.86)}
+  80%{transform:scale(.98,1.02)}}
+@keyframes cat-lick{
+  0%,100%{transform:translate(1px,2px) rotate(8deg)}
+  50%{transform:translate(2px,4px) rotate(15deg)}}
+@keyframes cat-tongue{35%,65%{opacity:1}}
+@keyframes cat-yawn{
+  0%,100%{opacity:0;transform:scaleY(.2)}
+  25%,70%{opacity:1;transform:scaleY(1)}}
+@keyframes cat-heart{
+  0%{opacity:0;transform:translateY(6px) scale(.6)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translate(3px,-16px) scale(1.6)}}
