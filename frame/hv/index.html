@@ -6,12 +6,12 @@
 <title>Solarium · Home</title>
 <link rel="stylesheet" href="/frame/hv/hv.css?v=13">
 <link rel="stylesheet" href="/frame/hv/sky.css?v=4">
-<link rel="stylesheet" href="/frame/hv/launch/launch.css?v=54">
+<link rel="stylesheet" href="/frame/hv/launch/launch.css?v=62">
 <link rel="stylesheet" href="/frame/hv/launch/context.css?v=1">
 <link rel="stylesheet" href="/frame/hv/launch/ambient.css?v=4">
 <link rel="stylesheet" href="/frame/hv/launch/visitors.css?v=1">
 <link rel="stylesheet" href="/frame/hv/launch/cat.css?v=8">
-<script src="/frame/hv/solarium.js?v=21"></script>
+<script src="/frame/hv/solarium.js?v=23"></script>
 <link rel="stylesheet" href="/frame/hv/navigation.css?v=2">
 <script src="/frame/hv/navigation.js?v=2"></script>
 </head>
@@ -23,14 +23,17 @@
     <div class="visitor"></div>
   </div>
   <script>Solarium.currentSky=Solarium.shareSky(document.currentScript.parentNode);</script>
-  <a class="readout clock" href="/frame/hv/today/" aria-label="Today" aria-describedby="time date">
-    <span class="digits" id="time"></span>
-    <span class="dateline" id="date"></span>
-  </a>
+  <div class="readout clock">
+    <a href="/frame/hv/today/" aria-label="Today" aria-describedby="time date">
+      <span class="digits" id="time"></span>
+      <span class="dateline" id="date"></span>
+    </a>
+    <a id="today-events" href="/frame/hv/calendar/?open=0" hidden></a>
+  </div>
   <a class="readout weather" href="/frame/hv/weather/">
     <span class="digits" id="temp">–°</span>
     <span id="conditions">Weather</span>
-    <span id="indoor"></span>
+    <span class="weather-details"><span id="indoor"></span><span id="solar-time" hidden><span></span></span></span>
     <span id="cooler" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 18h8a2 2 0 1 1-2 2"/></svg>Cooler outside</span>
   </a>
   <div class="warnings">
@@ -73,17 +76,17 @@
   <div id="ink-firefly" aria-hidden="true"><i></i></div>
   <div class="orbit">
     <a id="track" href="/frame/hv/calendar/" aria-label="Open calendar"></a>
+    <div id="rain-hours" aria-hidden="true"></div>
     <div id="events"></div>
     <a id="rain" class="horizon-note" href="/frame/hv/weather/" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/></svg>
       <span></span>
     </a>
-    <a id="solar" class="horizon-note" href="/frame/hv/weather/" hidden>
+    <a id="solar" href="/frame/hv/weather/" hidden>
       <svg viewBox="0 0 28 28" aria-hidden="true">
         <path d="M2 21h24M6 25h16M7 21a7 7 0 0 1 14 0M2 16h1.5M5 10l2 2m14 0 2-2m1.5 6H26"/>
         <path class="direction" d="M14 11V2m-4 4 4-4 4 4"/>
       </svg>
-      <span></span>
     </a>
     <a id="now" aria-label="Open calendar" href="/frame/hv/calendar/">
       <span class="sun"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" pathLength="100" id="progress"/></svg></span>
@@ -126,8 +129,8 @@
 <script src="/frame/shared/cond.js?v=1"></script>
 <script src="/frame/hv/hv.js?v=31"></script>
 <script src="/frame/hv/faces/sched.js?v=4"></script>
-<script src="/frame/hv/launch/context.js?v=1"></script>
-<script src="/frame/hv/launch/launch.js?v=66"></script>
+<script src="/frame/hv/launch/context.js?v=2"></script>
+<script src="/frame/hv/launch/launch.js?v=71"></script>
 <script src="/frame/hv/launch/visitors.js?v=1"></script>
 <script src="/frame/hv/launch/cat.js?v=5"></script>
 </body>

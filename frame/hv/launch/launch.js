@@ -87,53 +87,92 @@
     forecastTrack(!stale&&w);
   }
 
-  // Draw wet intervals along the same path as the calendar. Keep its lower
-  // edge free for the sun time and forecast so they never cover event names.
+  $('solar-time').prepend($('solar').querySelector('svg').cloneNode(true));
   var lastTrack='';
   function forecastTrack(w){
     var t=HV.local(),wall=key(t)+'T'+HV.pad(t.h)+':'+HV.pad(t.mi);
     var forecast=Solarium.horizonWeather(w||{},wall),sun=forecast.sun,rain=forecast.rain;
     var solar=$('solar'),note=$('rain'),n=w&&w.nowcast;
-    var signature=JSON.stringify([forecast,n]);
+    var signature=JSON.stringify([forecast,n,rain.length?wall:null]);
     if(signature===lastTrack)return;
     lastTrack=signature;
-    function position(el,x){
-      el.style.left=100*x+'%';
-      el.style.top=100*Solarium.point(x).y+'%';
-    }
-    solar.hidden=!sun;
-    var sunX=sun&&future(sun.minute/360);
+    var detail=$('solar-time');
+    detail.hidden=!sun;
+    solar.hidden=!sun||sun.minute>360;
+    var sunX=solar.hidden?null:future(sun.minute/360);
     if(sun){
       var hour=+sun.time.slice(0,2),time=((hour%12)||12)+sun.time.slice(2)+(hour<12?' AM':' PM');
-      position(solar,sunX);
-      solar.classList.toggle('setting',!sun.rise);
-      solar.setAttribute('aria-label',(sun.rise?'Sunrise ':'Sunset ')+time);
-      solar.querySelector('span').textContent=time;
+      var label=(sun.rise?'Sunrise ':'Sunset ')+time;
+      detail.classList.toggle('setting',!sun.rise);
+      detail.setAttribute('aria-label',label);
+      detail.querySelector('span').textContent=time;
+      if(!solar.hidden){
+        solar.style.left=100*sunX+'%';
+        solar.style.top=100*Solarium.point(sunX).y+'%';
+        solar.classList.toggle('setting',!sun.rise);
+        solar.setAttribute('aria-label',label);
+      }
+    }
+    // Label the start of each clock hour that contains forecast rain.
+    var hours='';
+    if(rain.length){
+      for(var i=1;i<=6;i++){
+        var minute=60*i-t.mi;
+        if(!rain.some(function(r){return r.start<minute+60&&r.end>minute;}))continue;
+        var h=(t.h+i)%24;
+        var point=Solarium.point(future(minute/360));
+        var nearSun=sunX!==null&&Math.abs(point.x-sunX)<.033;
+        hours+='<span class="'+(nearSun?'near-sun':'')+'" style="left:'+100*point.x+'%;top:'+100*point.y+'%">'+
+          (h%12||12)+'<small>'+(h<12?'AM':'PM')+'</small></span>';
+      }
+    }
+    $('rain-hours').classList.toggle('wet',rain.length>0);
+    $('rain-hours').innerHTML=hours;
+    function duration(minutes){
+      var h=Math.floor(minutes/60),m=minutes%60;
+      return h?h+'h'+(m?' '+m+'m':''):m+'m';
     }
     var caption='';
-    if(n&&n.state==='start')caption=n.mins>0?'Rain in '+n.mins+'m':'Rain starting now';
-    if(n&&n.state==='stop')caption='Rain easing in '+n.mins+'m';
+    if(n&&n.state==='start')caption=n.mins>0?'Rain in '+duration(n.mins):'Rain starting now';
+    if(n&&n.state==='stop')caption='Rain easing in '+duration(n.mins);
     if(n&&n.state==='rain')caption='Raining now';
     if(!caption&&rain.length){
       var mins=rain[0].start;
-      caption=mins?'Rain in '+(mins>=60?Math.floor(mins/60)+'h ':'')+(mins%60?mins%60+'m':''):'Rain expected';
+      caption=mins?'Rain in '+duration(mins):'Rain expected';
     }
     note.hidden=!caption;
     if(caption){
-      var x=rain.length?future((rain[0].start+rain[0].end)/720):.4;
+      // Keep the caption centered on the first shower across intensity changes.
+      var end=rain.length?rain[0].end:0;
+      for(var i=1;i<rain.length&&rain[i].start===end;i++)end=rain[i].end;
+      var x=rain.length?future((rain[0].start+end)/720):.4;
       x=Math.max(.37,Math.min(.77,x));
-      if(sun&&Math.abs(x-sunX)<.16)x=sunX<.57?sunX+.17:sunX-.17;
-      position(note,x);
+      note.style.left=100*x+'%';
+      // Clear the low side of the curve across the countdown's width.
+      var edge=x<.5?Math.max(.3,x-.08):Math.min(.84,x+.08);
+      note.style.top=100*Solarium.point(edge).y+'%';
       note.querySelector('span').textContent=caption;
     }
     var line=$('track').querySelector('svg'),old=$('wet');
     if(old)old.remove();
     if(!rain.length)return;
-    var rects=rain.map(function(r){
-      return '<rect x="'+1000*future(r.start/360)+'" width="'+1.5*(r.end-r.start)+'" height="120"/>';
-    }).join('');
-    line.insertAdjacentHTML('beforeend','<g id="wet"><clipPath id="showers">'+rects+'</clipPath>'+
-      '<path d="'+line.querySelector('path').getAttribute('d')+'" clip-path="url(#showers)" transform="translate(0 5)"/></g>');
+    // Follow the arc with Weather's fine, fading strokes. Reuse one SVG streak.
+    var marks='';
+    rain.forEach(function(r){
+      var start=future(r.start/360),width=future(r.end/360)-start;
+      var spacing=[0,10,6.5,4.5][r.level];
+      var count=Math.max(1,Math.round(1000*width/spacing));
+      for(var i=0;i<count;i++){
+        var x=start+(i+.5)*width/count;
+        marks+='<use href="#rain-streak" x="'+(1000*x).toFixed(1)+'" y="'+
+          (13+100*Solarium.point(x).y).toFixed(1)+'"/>';
+      }
+    });
+    line.insertAdjacentHTML('beforeend','<g id="wet"><defs>'+
+      '<linearGradient id="rain-fade" x2="0" y2="1">'+
+      '<stop stop-color="#c4e2ff" stop-opacity="0"/><stop offset=".2" stop-color="#c4e2ff" stop-opacity=".48"/><stop offset="1" stop-color="#c4e2ff" stop-opacity="0"/>'+
+      '</linearGradient><path id="rain-streak" d="M0 0l-11 32" stroke="url(#rain-fade)" vector-effect="non-scaling-stroke"/>'+
+      '</defs>'+marks+'</g>');
   }
 
   function onTimeline(e,now,todayKey){

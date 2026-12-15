@@ -22,6 +22,7 @@ const local = d => ({
     y:d.getFullYear(), mo:d.getMonth()+1, d:d.getDate(), h:d.getHours(), dow:d.getDay()
 });
 global.HV = {
+    esc:s => s.replaceAll('&','&amp;'), calColor:() => '#abc',
     local, pad:n => String(n).padStart(2,'0'),
     hm:d => (local(d).h%12 || 12)+':'+HV.pad(d.getMinutes()),
     ampm:d => local(d).h < 12 ? 'AM' : 'PM',
@@ -35,6 +36,7 @@ const cases = JSON.parse(require('fs').readFileSync(0,'utf8'));
 console.log(JSON.stringify(cases.map(({now,data,failed}) => {
     Solarium.homeContext(data,failed || {},Date.parse(now));
     return {
+        today:nodes['today-events']?.innerHTML || '',
         quiet, label:nodes['next-day'].textContent, event:nodes['next-events'].textContent,
         link:nodes['upcoming-link'].href, more:nodes['next-more'].hidden?'':nodes['next-more'].textContent,
         action:nodes['context-link'].hidden?null:[nodes['context-title'].textContent,
@@ -53,6 +55,27 @@ def render(data, *times, failed=None):
 
 @unittest.skipUnless(shutil.which('node'), 'requires Node')
 class HomeContextTest(unittest.TestCase):
+    def test_home_schedule_keeps_finished_events_until_local_midnight(self):
+        data = {'frame': {'calendar_events': [
+            {'title': 'Tomorrow', 'start': '2026-12-15T05:00:00Z'},
+            {'title': 'Coffee & tea', 'start': '2026-12-14T13:00:00Z', 'end': '2026-12-14T14:00:00Z'},
+            {'title': 'Overnight', 'start': '2026-12-13T23:00:00-05:00', 'end': '2026-12-14T06:00:00Z'},
+            {'title': 'Yesterday', 'start': '2026-12-13', 'end': '2026-12-14', 'all_day': True},
+            {'title': 'Holiday', 'cal': 'holidays', 'start': '2026-12-14', 'all_day': True},
+        ]}}
+        morning, late, midnight, empty = render(data, '2026-12-14T07:00', '2026-12-14T23:59',
+                                                '2026-12-15T00:00', '2026-12-16T00:00')
+        html = late['today']
+        self.assertEqual(morning['today'], html)
+        self.assertLess(html.index('Holiday'), html.index('Overnight'))
+        self.assertLess(html.index('Overnight'), html.index('Coffee &amp; tea'))
+        self.assertIn('8:00 AM', html)
+        self.assertNotIn('Yesterday', html)
+        self.assertNotIn('Tomorrow', html)
+        self.assertIn('Tomorrow', midnight['today'])
+        self.assertNotIn('Coffee', midnight['today'])
+        self.assertEqual(empty['today'], '')
+
     def test_dayparts_and_midnight(self):
         data = {'frame': {'calendar_events': [
             {'title': 'PE', 'start': '2026-12-14', 'all_day': True},

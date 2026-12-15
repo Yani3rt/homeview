@@ -228,9 +228,27 @@ class HorizonTest(unittest.TestCase):
              'min15': [{'t': '2026-05-14T17:15', 'mm': 0.09}, {'t': '2026-05-14T17:30', 'mm': 0.1}],
              'sunrise': '2026-05-14T06:57', 'sunset': '2026-05-14T19:50'}
         result = run(f'S.horizonWeather({json.dumps(w)},"2026-05-14T17:07")')
-        self.assertEqual(result['rain'], [{'start': 0, 'end': 8}, {'start': 23, 'end': 113},
-                                          {'start': 353, 'end': 360}])
+        self.assertEqual(result['rain'], [{'start': 0, 'end': 8, 'level': 1},
+                                          {'start': 23, 'end': 53, 'level': 1},
+                                          {'start': 53, 'end': 113, 'level': 3},
+                                          {'start': 353, 'end': 360, 'level': 1}])
         self.assertEqual(result['sun'], {'minute': 163, 'time': '19:50', 'rise': False})
+
+    def test_rain_density_follows_amounts_and_falls_back_to_hourly_codes(self):
+        w = {'hours24': [{'t': '2026-12-15T16:00', 'code': 65},
+                         {'t': '2026-12-15T17:00', 'code': 63}],
+             'min15': [{'t': f'2026-12-15T16:{i*15:02}', 'mm': mm}
+                       for i, mm in enumerate([0, 0.2, 1.9, 9.4])]}
+        rain = run(f'S.horizonWeather({json.dumps(w)},"2026-12-15T16:00").rain')
+        self.assertEqual([(r['start'], r['end'], r['level']) for r in rain],
+                         [(15, 30, 1), (30, 45, 2), (45, 60, 3), (60, 120, 2)])
+
+    def test_solar_readout_looks_beyond_track_and_switches_after_sunset(self):
+        w = {'sunset': '2026-12-15T17:41', 'next_sunrise': '2026-12-16T07:04'}
+        self.assertEqual(run(f'S.horizonWeather({json.dumps(w)},"2026-12-15T10:00").sun'),
+                         {'minute': 461, 'time': '17:41', 'rise': False})
+        self.assertEqual(run(f'S.horizonWeather({json.dumps(w)},"2026-12-15T17:42").sun'),
+                         {'minute': 802, 'time': '07:04', 'rise': True})
 
     def test_horizon_sunrise_and_missing_forecast(self):
         self.assertEqual(run('S.horizonWeather({},"2026-05-15T06:30")'), {'rain': [], 'sun': None})

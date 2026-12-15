@@ -1,4 +1,4 @@
-/* Two stable dock slots. Keep the calendar on the left as priorities change. */
+/* Home calendar and contextual dock slots. */
 (function(){
   'use strict';
   function $(id){return document.getElementById(id);}
@@ -16,10 +16,31 @@
     var t=HV.local(new Date(value));
     return t.y+'-'+HV.pad(t.mo)+'-'+HV.pad(t.d);
   }
+  function yesterday(t){
+    return new Date(Date.UTC(t.y,t.mo-1,t.d-1)).toISOString().slice(0,10);
+  }
+
+  var lastToday='';
+  function showToday(frame,t){
+    // nextDay starts after its reference date and includes overnight events.
+    var day=Solarium.nextDay(yesterday(t),frame.calendar_events||[],dateKey);
+    var items=day&&day.offset===1?day.items:[];
+    var html=items.map(function(e){
+      var start=new Date(e.start);
+      var when=e.all_day?'All day':HV.hm(start)+' '+HV.ampm(start);
+      return '<span><i style="background-color:'+HV.esc(HV.calColor(e.cal))+'"></i>'+
+        '<time>'+when+'</time><b>'+HV.esc(e.title)+'</b></span>';
+    }).join('');
+    if(html===lastToday)return;
+    var list=$('today-events');
+    list.innerHTML=lastToday=html;
+    list.hidden=!html;
+  }
+
   function schedule(frame,now,t,tomorrow){
     // nextDay looks strictly after its reference date. Use yesterday during
     // daytime so today's remaining appointments and all-day reminders qualify.
-    var reference=new Date(Date.UTC(t.y,t.mo-1,t.d-(tomorrow?0:1))).toISOString().slice(0,10);
+    var reference=tomorrow?dateKey(now):yesterday(t);
     // Only start times count for tomorrow's appointments. An overnight
     // event isn't a new appointment. Feed timestamps may include a UTC offset.
     var events=(frame.calendar_events||[]).filter(function(e){
@@ -45,6 +66,7 @@
   Solarium.homeContext=function(data,failed,now){
     var t=HV.local(new Date(now)),h=t.h,quiet=h>=21||h<6;
     var frame=data.frame,evening=h>=17&&h<21,calendar=HV.SCREENS.calendar;
+    if(frame)showToday(frame,t);
     var next=frame&&schedule(frame,now,t,h>=17);
     var label=h>=17?'Tomorrow':'Today',offset=h>=17?1:0;
     var summary=failed.frame?'Unavailable':'Loading…',extra=0,reminder='';
