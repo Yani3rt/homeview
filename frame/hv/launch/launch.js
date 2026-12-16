@@ -16,6 +16,106 @@
   function status(name){return failed[name]?'Unavailable':'Loading…';}
 
   HV.solariumShell({active:'launcher',more:$('more')}).appendChild($('summaries').content);
+  var satellite=$('satellite-map'),view=$('satellite-view'),photo=view.querySelector('img');
+  var stage=$('map-stage'),maps=satellite.querySelectorAll('[data-map]');
+  var play=$('play-loop'),playing,loopTimer,refreshId,request,drag,mapIndex;
+  var scans=[],position=0;
+  function scheduleFrame(){
+    clearTimeout(loopTimer);
+    if(!playing||scans.length<2)return;
+    loopTimer=setTimeout(function(){
+      position=(position+1)%scans.length;
+      showFrame();
+    },position===scans.length-1?1400:350);
+  }
+  function showFrame(){
+    clearTimeout(loopTimer);
+    if(!scans.length)return;
+    var stamp=scans[position];
+    photo.onload=function(){
+      view.hidden=false;
+      text('satellite-status',at(stamp*1000)+' · '+(position+1)+' / '+scans.length);
+      scheduleFrame();
+    };
+    photo.onerror=function(){
+      view.hidden=true;
+      text('satellite-status','Satellite unavailable');
+      clearTimeout(refreshId);
+      refreshId=setTimeout(loadScans,15000);
+    };
+    photo.src='/api/satellite-'+maps[mapIndex].dataset.map+'/'+stamp+'.jpg';
+  }
+  function loadScans(){
+    clearTimeout(refreshId);
+    if(request)request.abort();
+    request=new AbortController();
+    var signal=request.signal;
+    fetch('/api/satellite-loop',{signal:signal}).then(function(r){
+      if(!r.ok)throw Error('No satellite loop');
+      return r.json();
+    }).then(function(times){
+      if(signal.aborted)return;
+      if(!times.length)throw Error('Loop building');
+      var current=times.indexOf(scans[position]);
+      scans=times;
+      position=current<0?times.length-1:current;
+      showFrame();
+      refreshId=setTimeout(loadScans,600000);
+    }).catch(function(){
+      if(signal.aborted)return;
+      if(!scans.length)text('satellite-status','Satellite unavailable');
+      refreshId=setTimeout(loadScans,30000);
+    });
+  }
+  function setPlaying(value){
+    playing=value;
+    play.textContent=value?'Ⅱ Pause':'▶ Play';
+    scheduleFrame();
+  }
+  play.onclick=function(){setPlaying(!playing);};
+  function clearMap(){
+    clearTimeout(refreshId);
+    clearTimeout(loopTimer);
+    photo.onload=photo.onerror=null;
+    if(request)request.abort();
+    photo.removeAttribute('src');
+    view.hidden=true;
+    scans=[];
+    drag=null;
+  }
+  function selectMap(index){
+    mapIndex=index;
+    maps.forEach(function(button,i){button.setAttribute('aria-pressed',i===mapIndex);});
+    stage.classList.toggle('wide',index===1);
+    photo.alt=maps[index].textContent+' · NOAA GOES East satellite';
+    view.hidden=true;
+    text('satellite-status','Loading satellite…');
+    showFrame();
+  }
+  maps.forEach(function(button,i){
+    button.onclick=function(){if(i!==mapIndex)selectMap(i);};
+  });
+  stage.onpointerdown=function(e){
+    if(!e.isPrimary||e.button!==0)return;
+    stage.setPointerCapture(e.pointerId);
+    drag=e;
+  };
+  stage.onpointercancel=function(){drag=null;};
+  stage.onpointerup=function(e){
+    if(!drag||drag.pointerId!==e.pointerId)return;
+    var dx=e.clientX-drag.clientX,dy=e.clientY-drag.clientY;
+    drag=null;
+    if(Math.abs(dx)<45||Math.abs(dx)<1.4*Math.abs(dy))return;
+    selectMap(1-mapIndex);
+  };
+  $('satellite').onclick=function(){
+    satellite.showModal();
+    setPlaying(true);
+    selectMap(0);
+    loadScans();
+  };
+  satellite.onclose=clearMap;
+
   $('track').innerHTML=Solarium.horizon(Solarium.point,22);
   var nowPoint=Solarium.point(.22),tonightPoint=Solarium.point(.92);
   $('now').style.left=100*nowPoint.x+'%';

@@ -6,7 +6,7 @@
 <title>Solarium · Home</title>
 <link rel="stylesheet" href="/frame/hv/hv.css?v=13">
 <link rel="stylesheet" href="/frame/hv/sky.css?v=4">
-<link rel="stylesheet" href="/frame/hv/launch/launch.css?v=68">
+<link rel="stylesheet" href="/frame/hv/launch/launch.css?v=73">
 <link rel="stylesheet" href="/frame/hv/launch/context.css?v=1">
 <link rel="stylesheet" href="/frame/hv/launch/ambient.css?v=4">
 <link rel="stylesheet" href="/frame/hv/launch/visitors.css?v=1">
@@ -31,12 +31,18 @@
     <strong id="tomorrow-label" hidden>TOMORROW:</strong>
     <a id="today-events" href="/frame/hv/calendar/?open=0" hidden></a>
   </div>
-  <a class="readout weather" href="/frame/hv/weather/">
-    <span class="digits" id="temp">–°</span>
-    <span id="conditions">Weather</span>
-    <span class="weather-details"><span id="indoor"></span><span id="solar-time" hidden><span></span></span></span>
-    <span id="cooler" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 18h8a2 2 0 1 1-2 2"/></svg>Cooler outside</span>
-  </a>
+  <div class="readout weather">
+    <a href="/frame/hv/weather/">
+      <span class="digits" id="temp">–°</span>
+      <span id="conditions">Weather</span>
+      <span class="weather-details"><span id="indoor"></span><span id="solar-time" hidden><span></span></span></span>
+      <span id="cooler" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 13h15a2.5 2.5 0 1 1-2.5 2.5M3 18h8a2 2 0 1 1-2 2"/></svg>Cooler outside</span>
+    </a>
+    <button id="satellite" type="button" aria-haspopup="dialog" aria-controls="satellite-map">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l7 7-4 4-7-7zM7 10L4 7l3-3 3 3-3 3m7 7 3 3 3-3-3-3-3 3M10 11l3-3m-2-2 4 4M15 5a5 5 0 0 1 4 4M15 1a9 9 0 0 1 8 8"/></svg>
+      Satellite
+    </button>
+  </div>
   <div class="warnings">
     <button id="alert" hidden></button>
     <a id="storm" hidden></a>
@@ -99,6 +105,21 @@
     </a>
   </div>
 </main>
+<dialog id="satellite-map" aria-label="Florida Keys weather maps">
+  <div id="map-stage">
+    <div id="satellite-view" hidden>
+      <img alt="" draggable="false">
+      <span>Key West</span>
+    </div>
+    <div id="satellite-status"></div>
+  </div>
+  <div id="map-controls">
+    <button id="play-loop">Ⅱ Pause</button>
+    <button data-map="loop">Keys</button>
+    <button data-map="wide">Regional</button>
+    <form method="dialog"><button aria-label="Close weather maps" autofocus>×</button></form>
+  </div>
+</dialog>
 <button id="more" aria-label="More" type="button" aria-haspopup="dialog" aria-controls="menu">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="4" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="20" cy="12" r="1.6"/>
@@ -131,7 +152,7 @@
 <script src="/frame/hv/hv.js?v=31"></script>
 <script src="/frame/hv/faces/sched.js?v=4"></script>
 <script src="/frame/hv/launch/context.js?v=3"></script>
-<script src="/frame/hv/launch/launch.js?v=71"></script>
+<script src="/frame/hv/launch/launch.js?v=76"></script>
 <script src="/frame/hv/launch/visitors.js?v=1"></script>
 <script src="/frame/hv/launch/cat.js?v=5"></script>
 </body>

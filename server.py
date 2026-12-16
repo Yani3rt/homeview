@@ -24,6 +24,7 @@ import config
 import frame_api
 import ha_api
 import reminders_sync
+import satellite_api
 import settings_api
 import tides_api
 import storms_api
@@ -104,7 +105,7 @@ class Handler(SimpleHTTPRequestHandler):
         if route in ("/api/frame", "/api/frame/"):
             self._json(weather_api.frame_doc())
             return
-        for mod in (hv_api, settings_api, meals_api, spotify_api, frame_api, camera_api, ha_api, reminders_sync, tides_api, storms_api):
+        for mod in (hv_api, settings_api, meals_api, spotify_api, frame_api, camera_api, ha_api, reminders_sync, tides_api, storms_api, satellite_api):
             if mod.dispatch_get(self, route):
                 return
         if route.startswith("/api/"):
@@ -192,6 +193,7 @@ def main(argv=None):
     bind, port = a.bind or srv_conf.get("bind", "0.0.0.0"), a.port or int(srv_conf.get("port", 8806))
     srv = FrameServer((bind, port), partial(Handler, directory=str(ROOT)))
     reminders_sync.start()
+    satellite_api.start()
     print(f"HomeView -> http://{'localhost' if bind in ('0.0.0.0', '') else bind}:{port}/frame/hv/", flush=True)
     try:
         srv.serve_forever()

@@ -49,6 +49,46 @@ class ServerTest(unittest.TestCase):
             h["Origin"] = "http://" + self.host
         return self.req("POST", path, json.dumps(obj), h)
 
+    def test_satellite_survives_failed_refresh(self):
+        self.enterContext(temp_config())
+        from io import BytesIO
+        from PIL import Image
+        import satellite_api
+
+        manifest = "/api/satellite-loop"
+        self.assertEqual(json.loads(self.req("GET", manifest)[2]), [])
+        source = BytesIO()
+        image = Image.new("L", (4000, 4000), 90)
+        image.paste(255, (1024, 0, 4000, 4000))
+        image.save(source, "JPEG")
+        source.seek(0)
+        scan = 1797446400
+        with mock.patch.object(satellite_api, "latest_scan", return_value=("test", scan)), \
+                mock.patch("satellite_api.urllib.request.urlopen", return_value=source) as fetch:
+            satellite_api.refresh()
+            fetch.assert_called_once()
+        with mock.patch("satellite_api.urllib.request.urlopen", side_effect=OSError("offline")):
+            with self.assertRaises(OSError):
+                satellite_api.refresh()
+        self.assertEqual(json.loads(self.req("GET", manifest)[2]), [scan])
+        for scale, pixel in (("loop", 90), ("wide", 255)):
+            status, mime, data, _ = self.req("GET", f"/api/satellite-{scale}/{scan}.jpg")
+            self.assertEqual((status, mime), (200, "image/jpeg"))
+            with Image.open(BytesIO(data)) as crop:
+                self.assertEqual(crop.size, (1024, 640))
+                self.assertEqual(crop.getpixel((800, 320)), pixel)
+        self.assertEqual(self.req("GET", "/api/satellite-loop/../config.json")[0], 404)
+
+    def test_loop_only_lists_paired_images_from_last_four_hours(self):
+        self.enterContext(temp_config())
+        import satellite_api
+        scan = 1797446400
+        for scale in ("loop", "wide"):
+            for age in (0, 600, 14400):
+                (satellite_api.history(scale) / f"{scan-age}.jpg").touch()
+        (satellite_api.history("loop") / f"{scan+600}.jpg").touch()
+        self.assertEqual(json.loads(self.req("GET", "/api/satellite-loop")[2]), [scan-600, scan])
+
     def test_every_screen_answers(self):
         pages = sorted(p.parent.name for p in (server.ROOT / "frame" / "hv").glob("*/index.html"))
         self.assertGreater(len(pages), 10)
