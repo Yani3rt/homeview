@@ -36,7 +36,8 @@ const cases = JSON.parse(require('fs').readFileSync(0,'utf8'));
 console.log(JSON.stringify(cases.map(({now,data,failed}) => {
     Solarium.homeContext(data,failed || {},Date.parse(now));
     return {
-        today:nodes['today-events']?.innerHTML || '',
+        today:nodes['today-events']?.hidden?'':nodes['today-events']?.innerHTML || '',
+        scheduleLink:nodes['today-events']?.href, tomorrowLabel:nodes['tomorrow-label']?.hidden===false,
         quiet, label:nodes['next-day'].textContent, event:nodes['next-events'].textContent,
         link:nodes['upcoming-link'].href, more:nodes['next-more'].hidden?'':nodes['next-more'].textContent,
         action:nodes['context-link'].hidden?null:[nodes['context-title'].textContent,
@@ -55,7 +56,7 @@ def render(data, *times, failed=None):
 
 @unittest.skipUnless(shutil.which('node'), 'requires Node')
 class HomeContextTest(unittest.TestCase):
-    def test_home_schedule_keeps_finished_events_until_local_midnight(self):
+    def test_home_schedule_switches_at_local_dayparts(self):
         data = {'frame': {'calendar_events': [
             {'title': 'Tomorrow', 'start': '2026-12-15T05:00:00Z'},
             {'title': 'Coffee & tea', 'start': '2026-12-14T13:00:00Z', 'end': '2026-12-14T14:00:00Z'},
@@ -63,8 +64,12 @@ class HomeContextTest(unittest.TestCase):
             {'title': 'Yesterday', 'start': '2026-12-13', 'end': '2026-12-14', 'all_day': True},
             {'title': 'Holiday', 'cal': 'holidays', 'start': '2026-12-14', 'all_day': True},
         ]}}
-        morning, late, midnight, empty = render(data, '2026-12-14T07:00', '2026-12-14T23:59',
-                                                '2026-12-15T00:00', '2026-12-16T00:00')
+        early, morning, late, afternoon, evening, night, empty = render(
+            data, '2026-12-14T04:59', '2026-12-14T05:00', '2026-12-14T14:59',
+            '2026-12-14T15:00', '2026-12-14T22:59', '2026-12-14T23:00', '2026-12-15T15:00')
+        self.assertEqual(early['today'], '')
+        self.assertEqual(morning['scheduleLink'], '/calendar/?open=0')
+        self.assertFalse(morning['tomorrowLabel'])
         html = late['today']
         self.assertEqual(morning['today'], html)
         self.assertLess(html.index('Holiday'), html.index('Overnight'))
@@ -72,8 +77,13 @@ class HomeContextTest(unittest.TestCase):
         self.assertIn('8:00 AM', html)
         self.assertNotIn('Yesterday', html)
         self.assertNotIn('Tomorrow', html)
-        self.assertIn('Tomorrow', midnight['today'])
-        self.assertNotIn('Coffee', midnight['today'])
+        self.assertEqual(afternoon['scheduleLink'], '/calendar/?open=1')
+        self.assertTrue(afternoon['tomorrowLabel'])
+        self.assertIn('Tomorrow', afternoon['today'])
+        self.assertNotIn('Coffee', afternoon['today'])
+        self.assertEqual(afternoon['today'], evening['today'])
+        self.assertEqual(night['today'], '')
+        self.assertFalse(night['tomorrowLabel'])
         self.assertEqual(empty['today'], '')
 
     def test_dayparts_and_midnight(self):

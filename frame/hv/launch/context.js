@@ -20,10 +20,12 @@
     return new Date(Date.UTC(t.y,t.mo-1,t.d-1)).toISOString().slice(0,10);
   }
 
-  var lastToday='';
-  function showToday(frame,t){
+  var lastSchedule='';
+  function showSchedule(frame,t,now){
     // nextDay starts after its reference date and includes overnight events.
-    var day=Solarium.nextDay(yesterday(t),frame.calendar_events||[],dateKey);
+    var visible=t.h>=5&&t.h<23,tomorrow=t.h>=15;
+    var reference=tomorrow?dateKey(now):yesterday(t);
+    var day=visible&&Solarium.nextDay(reference,frame.calendar_events||[],dateKey);
     var items=day&&day.offset===1?day.items:[];
     var html=items.map(function(e){
       var start=new Date(e.start);
@@ -31,10 +33,12 @@
       return '<span><i style="background-color:'+HV.esc(HV.calColor(e.cal))+'"></i>'+
         '<time>'+when+'</time><b>'+HV.esc(e.title)+'</b></span>';
     }).join('');
-    if(html===lastToday)return;
-    var list=$('today-events');
-    list.innerHTML=lastToday=html;
+    var list=$('today-events'),url=HV.SCREENS.calendar+'?open='+(tomorrow?1:0);
+    if(list.getAttribute('href')!==url)list.scrollTop=0;
+    link(list,url);
+    if(html!==lastSchedule)list.innerHTML=lastSchedule=html;
     list.hidden=!html;
+    $('tomorrow-label').hidden=!html||!tomorrow;
   }
 
   function schedule(frame,now,t,tomorrow){
@@ -66,7 +70,7 @@
   Solarium.homeContext=function(data,failed,now){
     var t=HV.local(new Date(now)),h=t.h,quiet=h>=21||h<6;
     var frame=data.frame,evening=h>=17&&h<21,calendar=HV.SCREENS.calendar;
-    if(frame)showToday(frame,t);
+    if(frame)showSchedule(frame,t,now);
     var next=frame&&schedule(frame,now,t,h>=17);
     var label=h>=17?'Tomorrow':'Today',offset=h>=17?1:0;
     var summary=failed.frame?'Unavailable':'Loading…',extra=0,reminder='';
